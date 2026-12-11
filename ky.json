@@ -1,7 +1,7 @@
 {
-  "ver": "3.5.1",
+  "ver": "3.5.6",
   "ghi": "Cập nhật 3.5.1: Cảnh báo xung đột đa tác giả, Bảo Khố 7 cột & chọn số lượng",
-  "doi": 14,
+  "doi": 15,
   "moi": [
     "Thêm hệ thống quét & cảnh báo đỏ chống crash đối với các mod cũ hoặc mod khác tác giả trùng chức năng (Hậu cung, Linh căn, Túi đồ, Kế thừa...) và đè dữ liệu lõi.",
     "Nâng cấp bộ kiểm tra cập nhật tự động đọc trực tiếp phiên bản từ tệp ky.json trên GitHub Raw.",
