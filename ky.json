@@ -1,0 +1,11 @@
+{
+  "ver": "3.5.1",
+  "ghi": "Cập nhật 3.5.1: Cảnh báo xung đột đa tác giả, Bảo Khố 7 cột & chọn số lượng",
+  "doi": 14,
+  "moi": [
+    "Thêm hệ thống quét & cảnh báo đỏ chống crash đối với các mod cũ hoặc mod khác tác giả trùng chức năng (Hậu cung, Linh căn, Túi đồ, Kế thừa...) và đè dữ liệu lõi.",
+    "Nâng cấp bộ kiểm tra cập nhật tự động đọc trực tiếp phiên bản từ tệp ky.json trên GitHub Raw.",
+    "Hoàn thiện Bảo Khố 7 cột vuông vắn kèm ảnh gốc vật phẩm, khóa chống cuộn ngang toàn khung và hộp thoại chọn số lượng (thanh trượt, ô nhập số, Tất cả) khi Gửi Kho hoặc Lấy Ra.",
+    "Tối ưu 6 Tab Lớn phân tầng, chia 10 Tiên Thiên Khí Vận thành 4 phẩm cấp và tinh chỉnh Kiếm Tâm Thông Minh."
+  ]
+}
