@@ -1,11 +1,11 @@
 {
-  "ver": "3.5.6",
-  "ghi": "Cập nhật 3.5.1: Cảnh báo xung đột đa tác giả, Bảo Khố 7 cột & chọn số lượng",
-  "doi": 15,
+  "ver": "3.5.7",
+  "ghi": "Cập nhật 3.5.7: Quay Tiên Thiên Khí Vận theo tỷ lệ & Đan Đạo Chí Tôn cảm ngộ theo hạng mẻ",
+  "doi": 16,
   "moi": [
-    "Thêm hệ thống quét & cảnh báo đỏ chống crash đối với các mod cũ hoặc mod khác tác giả trùng chức năng (Hậu cung, Linh căn, Túi đồ, Kế thừa...) và đè dữ liệu lõi.",
-    "Nâng cấp bộ kiểm tra cập nhật tự động đọc trực tiếp phiên bản từ tệp ky.json trên GitHub Raw.",
-    "Hoàn thiện Bảo Khố 7 cột vuông vắn kèm ảnh gốc vật phẩm, khóa chống cuộn ngang toàn khung và hộp thoại chọn số lượng (thanh trượt, ô nhập số, Tất cả) khi Gửi Kho hoặc Lấy Ra.",
-    "Tối ưu 6 Tab Lớn phân tầng, chia 10 Tiên Thiên Khí Vận thành 4 phẩm cấp và tinh chỉnh Kiếm Tâm Thông Minh."
+    "Nâng cấp hệ thống Tiên Thiên Khí Vận: tự động ngẫu nhiên khi nhập kiếp theo tỷ lệ (Địa 45%, Thánh 35%, Thần 15%, Tiên 5%), 2 lượt đầu Nghịch Thiên Cải Mệnh miễn phí và bảo hiểm 10/20 lượt.",
+    "Tích hợp Mã Bảo Mật Modder (Thiên Đạo Lệnh Bài) ngay trong tab Khí Vận giúp mở khóa chọn nhanh mọi khí vận và quay test tỷ lệ miễn phí.",
+    "Hoàn thiện cơ chế Đan Đạo Chí Tôn: tăng tỷ lệ thành đan Thượng & Cực hạng, tự động cảm ngộ bồi dưỡng chỉ số bản nguyên theo chất lượng mẻ đan (Hạ/Trung/Thượng/Cực).",
+    "Bổ sung công cụ Giải Trừ Kẹt Trận / Sự Kiện và hoàn thiện luồng Thiên Uy dọa lui đồng bộ lõi chiến đấu."
   ]
 }
