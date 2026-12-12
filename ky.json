@@ -1,11 +1,11 @@
 {
-  "ver": "3.8.1",
-  "ghi": "Cập nhật 3.8.0: Đại Hội Tuyển Đồ theo Uy Danh, Tự Thăng Chức Trưởng Lão, Thăng Tầng Thế Lực & Nâng cấp Tài Thần",
-  "doi": 19,
+  "ver": "4.1.0",
+  "ghi": "Cập nhật 4.1.0: Bí Cảnh Nạp Bảo Khố, Ghế 9-18-∞ & Xuất Sơn, Du Lịch 3 Cấp Độ Biến Cố, Tấu Chương Khẩn & Cáo Thị Cập Nhật",
+  "doi": 21,
   "moi": [
-    "Ra mắt Đại Hội Tuyển Đồ 3 Vòng Khảo Hạch (10 năm/lần): tự động dò tìm thiếu niên 8–28 tuổi quanh sơn môn theo tầm Uy Danh (đạt Uy Chấn Thiên Hạ chiêu mộ toàn bản đồ), đưa đệ tử trúng tuyển vào ghế Nội môn, cộng dồn Ngoại môn & Tạp dịch kèm sử sách bản môn.",
-    "Bổ sung cơ chế Tự Động Thăng Chức & Mở Rộng Ghế Nhân Sự hàng năm: đệ tử nội môn đạt Trúc Cơ Hậu kỳ tự thăng Đại đệ tử, đạt Kết Đan Hậu kỳ / Nguyên Anh tự thăng Trưởng lão (khóa trần bậc Trưởng lão).",
-    "Hoàn thiện Thăng Tầng Thế Lực & Cống Hiến Ngân Khố: đồng bộ cấp bậc thực tế lên bản đồ và giao diện gốc, thêm quét Linh Mạch & Thánh Địa Khai Tông.",
-    "Nâng cấp Khí Vận Tài Thần Giáng Thế: thu nhập tự động 1.000–80.000 LT/năm theo cảnh giới, cộng dồn đủ số năm khi bế quan dài hạn, tương thích kiếp kế thừa và tối ưu cảm ứng chống chạm đúp trên Android."
+    "Bí Cảnh & Bảo Khố đồng bộ: kỳ trân thám hiểm Bí Cảnh nạp thẳng vào Bảo Khố, cộng điểm cống hiến và lưu nhật ký tự động.",
+    "Mở rộng ghế nhân sự 9-18-∞ & Xuất Sơn hành tẩu: 9 Trưởng lão, 18 Đại đệ tử, Nội môn mở rộng động (+8 ghế trống dự phòng); đệ tử đủ tu vi hoặc thâm niên tự xuất sơn nhường ghế cho lớp sau.",
+    "Du lịch & Xuất sơn 3 cấp độ biến cố: đồng bộ Uy danh và Ngân khố với lõi game; AI Chấp Pháp Đường tự xử chuyện nhỏ, Hội Đồng Trưởng Lão bỏ phiếu chuyện lớn, và gửi Tấu Chương Khẩn lên Chưởng môn quyết định đại họa.",
+    "Đại Hội Tuyển Đồ & Cáo Thị Tân Phiên Bản: lọc chuẩn tu sĩ dưới Trúc Cơ, ghi sử ký khi bế mạc ảm đạm, sửa lỗi 3 Bảng Xếp Hạng và tự hiện bảng cáo thị tính năng mới tự tắt sau 10 giây."
   ]
 }
