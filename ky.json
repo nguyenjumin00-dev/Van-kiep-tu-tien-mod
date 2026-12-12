@@ -1,11 +1,11 @@
 {
-  "ver": "3.5.7",
-  "ghi": "Cập nhật 3.5.7: Quay Tiên Thiên Khí Vận theo tỷ lệ & Đan Đạo Chí Tôn cảm ngộ theo hạng mẻ",
-  "doi": 16,
+  "ver": "3.8.0",
+  "ghi": "Cập nhật 3.8.0: Đại Hội Tuyển Đồ theo Uy Danh, Tự Thăng Chức Trưởng Lão, Thăng Tầng Thế Lực & Nâng cấp Tài Thần",
+  "doi": 18,
   "moi": [
-    "Nâng cấp hệ thống Tiên Thiên Khí Vận: tự động ngẫu nhiên khi nhập kiếp theo tỷ lệ (Địa 45%, Thánh 35%, Thần 15%, Tiên 5%), 2 lượt đầu Nghịch Thiên Cải Mệnh miễn phí và bảo hiểm 10/20 lượt.",
-    "Tích hợp Mã Bảo Mật Modder (Thiên Đạo Lệnh Bài) ngay trong tab Khí Vận giúp mở khóa chọn nhanh mọi khí vận và quay test tỷ lệ miễn phí.",
-    "Hoàn thiện cơ chế Đan Đạo Chí Tôn: tăng tỷ lệ thành đan Thượng & Cực hạng, tự động cảm ngộ bồi dưỡng chỉ số bản nguyên theo chất lượng mẻ đan (Hạ/Trung/Thượng/Cực).",
-    "Bổ sung công cụ Giải Trừ Kẹt Trận / Sự Kiện và hoàn thiện luồng Thiên Uy dọa lui đồng bộ lõi chiến đấu."
+    "Ra mắt Đại Hội Tuyển Đồ 3 Vòng Khảo Hạch (10 năm/lần): tự động dò tìm thiếu niên 8–28 tuổi quanh sơn môn theo tầm Uy Danh (đạt Uy Chấn Thiên Hạ chiêu mộ toàn bản đồ), đưa đệ tử trúng tuyển vào ghế Nội môn, cộng dồn Ngoại môn & Tạp dịch kèm sử sách bản môn.",
+    "Bổ sung cơ chế Tự Động Thăng Chức & Mở Rộng Ghế Nhân Sự hàng năm: đệ tử nội môn đạt Trúc Cơ Hậu kỳ tự thăng Đại đệ tử, đạt Kết Đan Hậu kỳ / Nguyên Anh tự thăng Trưởng lão (khóa trần bậc Trưởng lão).",
+    "Hoàn thiện Thăng Tầng Thế Lực & Cống Hiến Ngân Khố: đồng bộ cấp bậc thực tế lên bản đồ và giao diện gốc, thêm quét Linh Mạch & Thánh Địa Khai Tông.",
+    "Nâng cấp Khí Vận Tài Thần Giáng Thế: thu nhập tự động 1.000–80.000 LT/năm theo cảnh giới, cộng dồn đủ số năm khi bế quan dài hạn, tương thích kiếp kế thừa và tối ưu cảm ứng chống chạm đúp trên Android."
   ]
 }
