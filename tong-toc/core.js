@@ -6,7 +6,7 @@
       var TT = null, MOD = null, WIN = null, FAB = null;
   var lastValidRunSnapshot = null, lastSnapshotNam = -1;
         var MOD_ID = 'thien_dao_tong_toc';
-    var MOD_VER = '1.2.3';
+    var MOD_VER = '1.3.0';
   var GH_USER = 'nguyenjumin00-dev', GH_REPO = 'Van-kiep-tu-tien-mod';
   var GH_BASE = 'https://raw.githubusercontent.com/' + GH_USER + '/' + GH_REPO + '/main/tong-toc/';
   var LS_KEY = 'mod:' + MOD_ID + ':cfg';
@@ -1079,7 +1079,7 @@
       else renderDiaMachSub(body, run, redraw);
 
     }
-    WIN.append(head, tabBar, body); document.body.appendChild(WIN); redraw();
+        WIN.append(head, statBar, tabBar, body); redraw();
    }
 
       function moQuanChienNpc(n1, n2, tieuDe, onXong) {
