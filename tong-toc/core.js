@@ -1030,23 +1030,39 @@
     ve(); ov.onclick = function (e) { if (e.target === ov) ov.remove(); };
     box.append(nav, body, btn('✦ Đã Lĩnh Hội (Đóng)', function () { ov.remove(); }, true)); ov.append(box); document.body.appendChild(ov);
   }
-  function toggleWindow() {
-
+    function toggleWindow() {
     if (WIN) { WIN.remove(); WIN = null; return; }
     var isMob = window.innerWidth <= 768;
+    var THEME = {
+      tong_mon: { pri: '#5b21b6', bd: '#d97706', bg: '#f5f0ff', hd: 'linear-gradient(90deg,#3b0764,#5b21b6)', bar: '#ede9fe' },
+      gia_toc: { pri: '#15803d', bd: '#059669', bg: '#eefbf3', hd: 'linear-gradient(90deg,#064e3b,#15803d)', bar: '#dcfce7' },
+      bao_kho: { pri: '#8a2b1d', bd: '#b45309', bg: '#fdf6e7', hd: 'linear-gradient(90deg,#451a03,#8a2b1d)', bar: '#efe6d2' }
+    };
     WIN = el('div', isMob
-      ? 'position:fixed;inset:0;width:100vw;height:100dvh;z-index:2147482300;background:#f3ead6;color:#2b241d;display:flex;flex-direction:column;font-family:"Noto Serif",Georgia,serif;overflow:hidden;padding-top:env(safe-area-inset-top);'
-      : 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,720px);height:min(86vh,700px);z-index:2147482300;background:#f3ead6;color:#2b241d;border:2px solid #7a1f1a;border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.45);display:flex;flex-direction:column;font-family:"Noto Serif",Georgia,serif;overflow:hidden;');
-        var head = el('div', 'display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid #cbbd9f;background:#efe6d2;flex-shrink:0;');
-    head.append(el('span', 'font-size:17px;', '☯'), el('span', 'flex:1;font-weight:700;font-size:13.5px;color:#7a1f1a;', 'Thiên Đạo : Tông Môn & Gia Tộc v' + MOD_VER), btn('📖', function () { moCamNangTanThu(); }, false), btn('🔄', function () { checkUpdate(true); }, false), btn('✕', function () { WIN.remove(); WIN = null; }, false));
-    var tabBar = el('div', 'display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:6px 8px;border-bottom:1px solid #cbbd9f;background:#e8dcc0;flex-shrink:0;');
+      ? 'position:fixed;inset:0;width:100vw;height:100dvh;z-index:2147482300;background:#fdf6e7;color:#2b241d;display:flex;flex-direction:column;font-family:"Noto Serif",Georgia,serif;overflow:hidden;padding-top:env(safe-area-inset-top);'
+      : 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(94vw,740px);height:min(88vh,720px);z-index:2147482300;background:#fdf6e7;color:#2b241d;border:2px solid #b45309;border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.55);display:flex;flex-direction:column;font-family:"Noto Serif",Georgia,serif;overflow:hidden;');
+    var head = el('div', 'display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1.5px solid #d4af37;background:linear-gradient(90deg,#451a03,#8a2b1d);flex-shrink:0;');
+    head.append(el('span', 'font-size:17px;', '☯'), el('span', 'flex:1;font-weight:700;font-size:13.5px;color:#fef3c7;text-shadow:0 1px 2px rgba(0,0,0,.5);', 'Thiên Đạo : Tông Môn & Gia Tộc v' + MOD_VER), btn('📖', function () { moCamNangTanThu(); }, false), btn('🔄', function () { checkUpdate(true); }, false), btn('✕', function () { WIN.remove(); WIN = null; }, false));
+    var statBar = el('div', 'display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:5px 8px;background:#291d16;color:#fef3c7;border-bottom:1px solid #b45309;font-size:10.5px;text-align:center;flex-shrink:0;');
+    var tabBar = el('div', 'display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:6px 8px;border-bottom:1px solid #cbbd9f;background:#efe6d2;flex-shrink:0;');
     var body = el('div', 'flex:1;overflow-y:auto;padding:10px;display:grid;align-content:start;gap:8px;font-size:12px;-webkit-overflow-scrolling:touch;');
-        function redraw() {
-      tabBar.innerHTML = ''; body.innerHTML = '';
+    function redraw() {
+      tabBar.innerHTML = ''; statBar.innerHTML = ''; body.innerHTML = '';
       var st = safe(function () { return TT.state(); }, null), run = st && st.run;
       if (!run || !run.nhanVat || run.ketThuc) { body.append(el('div', 'text-align:center;color:#6b6558;padding:14px;', 'Hãy vào kiếp tu luyện rồi mở lại.')); return; }
+      var th = THEME[CFG.mainTab] || THEME.bao_kho, fac = getMyFaction(run), bk = initBaoKho(getData(run));
+      var ltTm = fac ? num(fac.adm.treasury != null ? fac.adm.treasury : (fac.adm.nganKho || 0)) + ' LT' : 'Chưa lập';
+      var soDoBk = Object.keys(bk.items || {}).filter(function (k) { return (bk.items[k] || 0) > 0; }).length;
+      WIN.style.background = th.bg; if (!isMob) WIN.style.borderColor = th.bd; head.style.background = th.hd; tabBar.style.background = th.bar;
+      [['🏛 Kho Tông Môn', ltTm], ['💰 Quỹ Bảo Khố', num(bk.lt || 0) + ' LT'], ['📦 Sức Chứa Kho', soDoBk + '/' + (bk.maxSlots || 100) + ' ô']].forEach(function (s) {
+        var boxS = el('div', 'padding:3px 4px;background:rgba(255,255,255,.08);border:1px solid rgba(212,175,55,.35);border-radius:5px;');
+        boxS.append(el('div', 'color:#fcd34d;font-size:9.5px;', s[0]), el('div', 'font-weight:700;color:#fff;font-size:11px;', s[1]));
+        statBar.append(boxS);
+      });
       [['tong_mon', '🏛 Tông Môn'], ['gia_toc', '🌳 Gia Tộc'], ['bao_kho', '📦 Bảo Khố & Địa Mạch']].forEach(function (t) {
-        tabBar.append(btn(t[1], function () { CFG.mainTab = t[0]; saveCfg(); redraw(); }, CFG.mainTab === t[0]));
+        var act = CFG.mainTab === t[0], tClr = (THEME[t[0]] || th).pri, bT = btn(t[1], function () { CFG.mainTab = t[0]; saveCfg(); redraw(); }, act);
+        bT.style.borderColor = tClr; if (act) bT.style.background = tClr; else bT.style.color = tClr;
+        tabBar.append(bT);
       });
       var xd = quetXungDot();
       if (xd.length) body.append(el('div', 'padding:7px;background:#fef2f2;border:1px solid #dc2626;border-radius:6px;color:#991b1b;font-size:11px;', '🚨 Cảnh báo xung đột:\n' + xd.join('\n')));
