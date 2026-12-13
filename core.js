@@ -1070,9 +1070,9 @@ box.append(inpUrl, rBtn); ov.append(box); document.body.appendChild(ov);
         var grid = el('div', 'display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:2px;');
         KHI_VAN.forEach(function (x) {
           var xt = KV_TIER[x.tier] || KV_TIER.thanh, isSel = x.id === kv.id;
-          var xb = btn((isSel ? '★ ' : '') + '[' + xt.ten.replace(' Phẩm', '') + '] ' + x.ten, function () {
+                    var xb = btn((isSel ? '★ ' : '') + '[' + xt.ten.replace(' Phẩm', '') + '] ' + x.ten, function () {
             if (!CFG.modderUnlocked) { toast('🔒 [' + xt.ten + '] ' + x.ten + ': ' + x.moTa); return; }
-            var seed = (run && run.seed) || 'default';
+            var seed = ((run && run.seed) || 'default') + ((run && run.kiep > 1) ? ('_k' + run.kiep) : '');
             if (!CFG.kvBySeed) CFG.kvBySeed = {};
             CFG.kvBySeed[seed] = x.id; saveCfg();
             TT.game.modAction(MOD_ID, 'doi_khi_van', { kvId: x.id });
@@ -2330,8 +2330,8 @@ if (typeof out.bodyHp === 'number' && out.bodyHp < 0) out.bodyHp = 0;
   if (window.__TD_EXT_LOADED) return;
   window.__TD_EXT_LOADED = true;
 
-  var EXT_ID = 'thien_dao_van_phap_quy_tong_ext';
-  var MOD_ID = 'thien_dao_van_phap_quy_tong';
+    var EXT_ID = 'thien_dao_van_phap_quy_tong_ext';
+  var MOD_ID = 'thien_dao_van_phap_quy_tong_core';
   var KIEM_ID = 'item.thien_dao_van_phap_quy_tong_kiem';
   var GIAP_ID = 'item.thien_dao_van_phap_quy_tong_giap';
   var CP_ID = 'item.thien_dao_van_phap_quy_tong_cong_phap';
@@ -2765,7 +2765,7 @@ if (typeof out.bodyHp === 'number' && out.bodyHp < 0) out.bodyHp = 0;
         var npcs = run.npc || {}, pool = layDeTuTongMon(run, sid);
         if (pool.length < 2) { if (!auto) bao('Tông môn hiện chỉ có ' + pool.length + ' đệ tử tại vị, cần tối thiểu 2 đệ tử để khai mở Đại Bỉ!'); return; }
         pool.sort(function (a, b) { return (typeof tinhDiemNpc === 'function' ? tinhDiemNpc(npcs[b]).chienLuc - tinhDiemNpc(npcs[a]).chienLuc : (Number(npcs[b].canhGioi) || 0) - (Number(npcs[a].canhGioi) || 0)); });
-        var top3 = pool.slice(0, 3), mdChinh = (run.modData && run.modData['thien_dao_van_phap_quy_tong']) || {}, bk = mdChinh.baoKho || { items: {} };
+                var top3 = pool.slice(0, 3), mdChinh = (run.modData && run.modData[MOD_ID]) || {}, bk = mdChinh.baoKho || { items: {} };
         var khoIds = Object.keys(bk.items || {}).filter(function (k) { return (bk.items[k] || 0) > 0; }).sort(function (a, b) { var da = tt.content && tt.content.items && tt.content.items.get(a), db = tt.content && tt.content.items && tt.content.items.get(b); return ((db && db.pham_cap) || 1) - ((da && da.pham_cap) || 1); });
         var hangTen = ['Khôi Thủ (Hạng 1)', 'Á Quân (Hạng 2)', 'Quý Quân (Hạng 3)'], quaLog = [];
         top3.forEach(function (nid, idx) {
@@ -3795,12 +3795,13 @@ function quetLinhMachChuan(tt, force) {
           }
         }
         
-        if (bodyTxt.indexOf('Thể chất') !== -1) {
+               if (bodyTxt.indexOf('Thể chất') !== -1) {
           var mdChinh = (st.run.modData && st.run.modData[MOD_ID]) || {};
           var cfgRaw = safe(function () { return JSON.parse(localStorage.getItem('mod:' + MOD_ID + ':cfg') || '{}'); }, {});
-          var seedNow = (st.run && st.run.seed) || 'default';
-          var kvId = (cfgRaw.kvBySeed && cfgRaw.kvBySeed[seedNow]) || mdChinh.kvId || 'thien_menh';
+          var seedNow = ((st.run && st.run.seed) || 'default') + ((st.run && st.run.kiep > 1) ? ('_k' + st.run.kiep) : '');
+          var kvId = mdChinh.kvId || (cfgRaw.kvBySeed && cfgRaw.kvBySeed[seedNow]) || 'thien_menh';
           var elKvCu = document.getElementById('td-ext-kv-row');
+
                             var KV_MAP = {
             thien_menh: ['[Tiên Phẩm] Thiên Mệnh Chi Tử', 'Khí vận +5, đột phá +15%, Thiên Uy trấn áp đầu trận & đi đường nhặt bảo vật chuẩn cảnh giới.', '#b91c1c'],
             hon_nguyen: ['[Tiên Phẩm] Hỗn Nguyên Đạo Thai', 'Khai thông +2 ô kinh mạch, linh lực kinh mạch +25%, đột phá +10%.', '#b91c1c'],
@@ -3896,11 +3897,12 @@ function quetLinhMachChuan(tt, force) {
 // === HOÀN THIỆN TAM BẢO: KHAI BÁO VẬT PHẨM & SỨC MẠNH TẤN CẤP ===
 (function () {
   'use strict';
-  if (window.__TD_TAM_BAO_POWER_LOADED) return;
+    if (window.__TD_TAM_BAO_POWER_LOADED) return;
   window.__TD_TAM_BAO_POWER_LOADED = true;
 
-  var MOD_ID = 'thien_dao_van_phap_quy_tong';
+  var MOD_ID = 'thien_dao_van_phap_quy_tong_core';
   var KIEM_ID = 'item.thien_dao_van_phap_quy_tong_kiem';
+
   var GIAP_ID = 'item.thien_dao_van_phap_quy_tong_giap';
   var CP_ID = 'item.thien_dao_van_phap_quy_tong_cong_phap';
   var TB_SET = new Set([KIEM_ID, GIAP_ID, CP_ID]);
@@ -4043,9 +4045,10 @@ nv.phamChat = Array(12).fill(pcOk.indexOf(pcGoc) !== -1 ? pcGoc : 'kha');
     } catch (_) {}
     nv.daoLu = []; nv.nhanMach = []; nv.drugUses = {}; nv.thuongThe = 0; nv.lifespanLost = 0; nv.thoNguyenThem = 0;
     if (nv.chiSo) nv.chiSo.tam_ma = 0;
-    if (con.noiGap) runTarget.viTri = con.noiGap;
-    var md = runTarget.modData && runTarget.modData['thien_dao_van_phap_quy_tong'];
+        if (con.noiGap) runTarget.viTri = con.noiGap;
+    var md = runTarget.modData && runTarget.modData['thien_dao_van_phap_quy_tong_core'];
           if (md) {
+
       delete md.kvId; delete md.kvAppliedStats; delete md.kvClaimed; delete md.kvRolls; delete md.kvPity; delete md.guardianPartner;
       if (md.tamQuyenId === conId) delete md.tamQuyenId;
       var poolKv = ['thien_menh', 'hon_nguyen', 'dan_thanh', 'ngo_tinh', 'thien_luan', 'kiem_dao', 'luyen_khi', 'van_phap', 'truong_sinh', 'tai_than'];
