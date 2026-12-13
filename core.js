@@ -545,8 +545,17 @@ var UPDATE_URL = 'https://raw.githubusercontent.com/' + GITHUB_USER + '/' + GITH
         if ((times === 10 && args.tier === 'thien' && s === 9) || (grade >= 6 && h.random() < (grade === 8 ? 0.45 : 0.28))) {
           var manh = (nv.kinhMach && nv.kinhMach.manh) || [];
           var owned = new Set(Object.keys(nv.tuiDo || {}).filter(function (k) { return (nv.tuiDo[k] || 0) > 0; }).concat(manh.map(function (m) { return m.item; })));
-          var chuaCo = TAM_BAO_IDS.filter(function (id) { return !owned.has(id); }), poolTB = chuaCo.length ? chuaCo : TAM_BAO_IDS;
-          item = tt.content.items.get(poolTB[Math.floor(h.random() * poolTB.length)]);
+                    var chuaCo = TAM_BAO_IDS.filter(function (id) { return !owned.has(id); }), poolTB = chuaCo.length ? chuaCo : TAM_BAO_IDS;
+          var pickTbId = poolTB[Math.floor(h.random() * poolTB.length)];
+          item = tt.content.items.get(pickTbId);
+          if (!item) {
+            var TB_FALLBACK = {};
+            TB_FALLBACK[KIEM_ID] = { id: KIEM_ID, ten: 'Huyết Ngục Ma Kiếm', loai: 'phap_khi', pham_cap: 1, canh_gioi: 0, he: ['vo_sac'], hinh: ['X'], gia: 25, tag: ['kiem'], bi_dong: { an_tuc: 8 }, chieu: { ten: 'Huyết Ảnh Trảm', phi: 1, hoi: 0, uy: 1, dang: 'cong' }, mo_ta: 'Chí bảo sát phạt trong Tam Bảo.' };
+            TB_FALLBACK[GIAP_ID] = { id: GIAP_ID, ten: 'Hoàng Kim Long Lân Giáp', loai: 'phap_khi', pham_cap: 1, canh_gioi: 0, he: ['vo_sac'], hinh: ['X'], gia: 25, tag: ['the'], bi_dong: { an_tuc: 8 }, chieu: { ten: 'Long Lân Hộ Thể', phi: 1, hoi: 0, uy: 1, dang: 'thu' }, mo_ta: 'Chí bảo hộ thân trong Tam Bảo.' };
+            TB_FALLBACK[CP_ID] = { id: CP_ID, ten: 'Tử Viêm Ma Điển', loai: 'cong_phap', pham_cap: 1, canh_gioi: 0, he: ['vo_sac'], hinh: ['X'], gia: 25, linh_luc: 0.55, toc_do: 0.08, bi_dong: { an_tuc: 8 }, mo_ta: 'Chí bảo tâm pháp trong Tam Bảo.' };
+            item = TB_FALLBACK[pickTbId];
+            if (item && typeof tt.content.items.set === 'function') tt.content.items.set(pickTbId, item);
+          }
         } else {
           var pool = allItems.filter(function (it) { return it.pham_cap === grade && !TAM_BAO_SET.has(it.id) && it.loai !== 'lenh_bai' && it.loai !== 'dac_san'; });
           if (pool.length) item = pool[Math.floor(h.random() * pool.length)];
@@ -3923,8 +3932,8 @@ function quetLinhMachChuan(tt, force) {
     return id === KIEM_ID ? tb.kiem.pham : (id === GIAP_ID ? tb.giap.pham : (id === CP_ID ? tb.cp.pham : 1));
   }
 
-  (window.tuTienMods = window.tuTienMods || []).push({
-    id: MOD_ID + '_tambao_core', name: 'Thiên Đạo : Tam Bảo Bản Nguyên', version: '1.0.0', author: 'Thiên Đạo', apiVersion: 1,
+    (window.tuTienMods = window.tuTienMods || []).push({
+    id: 'thien_dao_tambao_core', name: 'Thiên Đạo : Tam Bảo Bản Nguyên', version: '1.0.0', author: 'Thiên Đạo', apiVersion: 1,
     boot: function (tt, mod) {
       
       mod.modify('itemTile', function (inp) {
