@@ -1079,7 +1079,9 @@
       else renderDiaMachSub(body, run, redraw);
 
     }
-        WIN.append(head, statBar, tabBar, body); redraw();
+         WIN.append(head, statBar, tabBar, body);
+    document.body.appendChild(WIN);
+    redraw();
    }
 
       function moQuanChienNpc(n1, n2, tieuDe, onXong) {
@@ -1263,7 +1265,10 @@
     var apply = function () { b.style.left = pos.x + 'px'; b.style.top = pos.y + 'px'; }; apply();
     b.addEventListener('pointerdown', function (e) { drag = { x: e.clientX, y: e.clientY, px: pos.x, py: pos.y, moved: false }; safe(function () { b.setPointerCapture(e.pointerId); }); });
     b.addEventListener('pointermove', function (e) { if (!drag) return; var dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (!drag.moved && Math.hypot(dx, dy) > 6) drag.moved = true; if (drag.moved) { pos = clamp(drag.px + dx, drag.py + dy); apply(); } });
-    b.addEventListener('pointerup', function (e) { if (!drag) return; e.preventDefault(); var m = drag.moved; drag = null; if (m) { CFG.fabPos = pos; saveCfg(); } else toggleWindow(); });
+        var lastOpen = 0, openMenu = function () { var t = Date.now(); if (t - lastOpen < 350) return; lastOpen = t; toggleWindow(); };
+    b.addEventListener('pointerup', function (e) { if (!drag) return; var m = drag.moved; drag = null; if (m) { CFG.fabPos = pos; saveCfg(); } else openMenu(); });
+    b.addEventListener('pointercancel', function () { drag = null; });
+    b.onclick = function (e) { e.preventDefault(); e.stopPropagation(); openMenu(); };
     window.addEventListener('resize', function () { pos = clamp(pos.x, pos.y); apply(); });
     document.body.appendChild(b); FAB = b;
   }
