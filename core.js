@@ -4,7 +4,7 @@
   window.__THIEN_DAO_QUY_TONG_LOADED = true;
 
     var TT = null, MOD = null, WIN = null, FAB = null;
-  var MOD_ID = 'thien_dao_van_phap_quy_tong';
+    var MOD_ID = 'thien_dao_van_phap_quy_tong_core';
                        var MOD_VER = '5.0.2';
   var UPDATE_NOTES = [
     '• Khai Tông Lập Phái · Quyền Uy Vô Thượng: Mở rộng điện đường 9 Trưởng lão – 18 Đại đệ tử, khai mở Đại Hội Tuyển Đồ, Đại Bỉ Tông Môn & Bí Cảnh 10 năm thu nạp kỳ trân.',
