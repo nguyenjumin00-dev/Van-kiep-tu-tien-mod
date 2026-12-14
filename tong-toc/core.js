@@ -324,12 +324,14 @@ function taoThePhanToc(run, pt, idx, redraw) {
     if (con.noiGap) runMoi.viTri = con.noiGap;
     delete runMoi.npc[conId]; delete runMoi.mainConsort; runMoi.quanHe = {}; runMoi.thuOan = {}; runMoi.companions = []; delete runMoi.beQuanDo;
     if (runMoi.family) { runMoi.family.members = (runMoi.family.members || []).filter(function (mid) { return mid !== conId; }); runMoi.family.pending = []; }
+        dMoi.disciples = []; dMoi.anKy = []; dMoi.guardianPartner = null;
     Object.keys(runMoi.npc).forEach(function (nid) {
       var n = runMoi.npc[nid]; if (!n || n.song === false || n.daChet) return;
-      delete n.tinhY; delete n.dinhNhan; delete n.master; delete n.quanHe;
+      delete n.tinhY; delete n.dinhNhan; delete n.master; delete n.quanHe; delete n._thanTruyen; delete n.suPhu;
       if (n.danhPhan === 'dao_lu') { n.danhPhan = 'truong_boi'; n._laChaMe = true; delete n._vaiVeHauCung; n.haoCam = 85; }
       else if (['con', 'con_cai', 'chau', 'hau_due'].indexOf(n.danhPhan) !== -1) { n.danhPhan = 'ket_nghia'; n._huynhDe = true; n.haoCam = 80; }
-      else { if (n.danhPhan !== 'do_de' && n.danhPhan !== 'de_tu') delete n.danhPhan; n.haoCam = 0; }
+      else if (n.danhPhan === 'do_de' || n.danhPhan === 'de_tu') { n.danhPhan = 'dong_mon'; n.haoCam = 40; }
+      else { delete n.danhPhan; n.haoCam = 0; }
     });
     ghiGiaTocKySu(runMoi, nam, 'ke_thua', '👑 Đời thứ ' + gp.doiHienTai + ': ' + nv.ten + ' chính thức kế thừa đại thống Bản Gia, toàn bộ tài sản đời trước đã quy nhập Bảo Khố.');
 
@@ -1169,10 +1171,19 @@ function taoThePhanToc(run, pt, idx, redraw) {
       }
     });
   }
-    function layDanhSachSlotHopLe() {
-    var w = safe(function () { return TT.game.readCtx().world; }, null);
+        function layDanhSachSlotHopLe() {
+    var w = safe(function () { return TT.game.readCtx().world; }, null), r = safe(function () { return TT.state().run; }, null);
     var arr = (w && Array.isArray(w.slots)) ? w.slots : ((TT.map && Array.isArray(TT.map.slots)) ? TT.map.slots : []);
-    return arr.map(function (x) { return typeof x === 'string' ? x : (x && x.id); }).filter(function (id) { return id && id !== 'root'; });
+    var out = arr.map(function (x) { return typeof x === 'string' ? x : (x && x.id); }).filter(function (id) { return typeof id === 'string' && id.indexOf('slot.') === 0; });
+    if (!out.length && r && r.noiChon) out = Object.keys(r.noiChon).filter(function (id) { return id.indexOf('slot.') === 0; });
+    if (r && out.length) {
+      if (!r.viTri || String(r.viTri).indexOf('slot.') !== 0) r.viTri = out[0];
+      Object.keys(r.npc || {}).forEach(function (k) {
+        var n = r.npc[k]; if (!n) return;
+        ['oHienTai', 'noiGap', 'noiO', 'que'].forEach(function (f) { if (n[f] && String(n[f]).indexOf('slot.') !== 0) n[f] = r.viTri; });
+      });
+    }
+    return out;
   }
   function xuLyLinhHonAnKy(r, namNay, d, fac) {
     var anList = Array.isArray(d.anKy) ? d.anKy : [], npcs = r.npc || {};
