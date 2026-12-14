@@ -1,4 +1,4 @@
 {
-  "ver": "1.3.0",
-  "note": "Nâng cấp giao diện HUD Tu Tiên 3 sắc thái riêng biệt cho từng tab (Tử Kim - Thanh Ngọc - Hổ Phách), tối ưu Android & PC, bổ sung thanh hiển thị nhanh Kho Tông Môn, Quỹ Bảo Khố và Sức Chứa Kho."
+  "ver": "2.0.0",
+  "note": "Bản v2.0.0: Tách riêng tab Hộ Đạo & Sư Đồ, bổ sung chú giải từng Tab & Chức năng khi mới cài đặt, bảo vệ save Tuyệt Mệnh & Phân Tộc đổi đồ miễn phí."
 }
