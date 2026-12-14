@@ -2053,8 +2053,26 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
           });
         }
 
-        if (r.tongMon && r.tongMon.realm && r.tongMon.realm.open && namNay < r.tongMon.realm.openUntil) {
+                if (r.tongMon && r.tongMon.realm && r.tongMon.realm.open && namNay < r.tongMon.realm.openUntil) {
           (r.tongMon.realm.explorers || []).forEach(function (nid) { var n = r.npc && r.npc[nid]; if (n && n.song !== false) n.tuVi = (Number(n.tuVi) || 0) + 180 * ((Number(n.canhGioi) || 0) + 1); });
+        }
+        var tqNpc = d.tamQuyenId && r.npc && r.npc[d.tamQuyenId];
+        if (tqNpc && tqNpc.song !== false && !tqNpc.daChet && !d.daiHoi) {
+          if (Array.isArray(d.biCanhTop3) && d.biCanhTop3.length > 0) {
+            setTimeout(function () { TT.game.modAction(MOD_ID, 'tm_su_kien', { act: 'bi_canh' }); }, 360);
+          } else if (fac && (!d.lastDaiBi || namNay - d.lastDaiBi >= 10)) {
+            setTimeout(function () { TT.game.modAction(MOD_ID, 'tm_su_kien', { act: 'dai_bi' }); }, 360);
+          }
+          var admsTq = r.admin || {}, kList = Object.keys(admsTq);
+          var hasSect = kList.some(function (k) { var v = admsTq[k]; return v && v.kind === 'sect' && (v.role === 'head' || v.role === 'ancestor' || v.isPlayer) && Number(v.treasury != null ? v.treasury : (v.nganKho || 0)) >= 1000; });
+          var hasClan = kList.some(function (k) { var v = admsTq[k]; return v && v.kind === 'clan' && (v.role === 'head' || v.role === 'ancestor' || v.isPlayer) && Number(v.treasury != null ? v.treasury : (v.nganKho || 0)) >= 1000; });
+          var actDh = (hasSect && (!d.lastTuyenDo || namNay - d.lastTuyenDo >= 10)) ? 'tuyen_do' : ((hasClan && (!d.lastChieuHien || namNay - d.lastChieuHien >= 10)) ? 'chieu_hien' : '');
+          if (actDh) {
+            setTimeout(function () {
+              TT.game.modAction(MOD_ID, 'tm_su_kien', { act: actDh });
+              if (d.daiHoi) { TT.game.modAction(MOD_ID, 'tm_su_kien', { act: 'vong_dh' }); TT.game.modAction(MOD_ID, 'tm_su_kien', { act: 'vong_dh' }); TT.game.modAction(MOD_ID, 'tm_su_kien', { act: 'vong_dh' }); TT.game.modAction(MOD_ID, 'tm_su_kien', { act: 'be_mac_dh' }); }
+            }, 480);
+          }
         }
       });
             mod.addAction('tm_van_tong_dk', function (ctx, p) {
