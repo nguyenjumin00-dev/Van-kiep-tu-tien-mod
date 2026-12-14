@@ -215,15 +215,28 @@ function taoThePhanToc(run, pt, idx, redraw) {
     return r.modData[MOD_ID];
   }
 
-    function tenDiaDanh(run, slotId) {
+        function tenDiaDanh(run, slotId) {
   if (!slotId) return 'Du phương vô định';
   var sid = typeof slotId === 'object' ? (slotId.id || slotId.slot || '') : String(slotId);
-  if (!sid) return 'Du phương vô định';
+  if (!sid || sid === 'root') return 'Du phương vô định';
+  var fl = run && run.factionLive;
+  if (fl) { var fk = Object.keys(fl).find(function (k) { return fl[k] && fl[k].slot === sid && (fl[k].ten || fl[k].name); }); if (fk) return fl[fk].ten || fl[fk].name; }
   var nc = run && run.noiChon && run.noiChon[sid];
-  if (nc && (nc.tenMoi || nc.ten)) return nc.tenMoi || nc.ten;
+  if (nc && (nc.tenMoi || nc.ten) && nc.ten !== sid) return nc.tenMoi || nc.ten;
+  var inf = safe(function () { return TT.game.readCtx().world.info(sid); }, null);
+  var wTen = (inf && (inf.ten || (inf.diaDanh && inf.diaDanh.ten))) || '';
+  if (wTen && wTen !== sid && wTen.indexOf('slot.') !== 0) return wTen;
+  var ct = TT && TT.content && TT.content.noiChon && TT.content.noiChon.get(sid);
+  if (ct && ct.ten && ct.ten !== sid) return ct.ten;
   var wSl = TT && TT.map && ((TT.map.data && TT.map.data.slots) || TT.map.slots);
   var sl = Array.isArray(wSl) ? wSl.find(function (x) { return x && x.id === sid; }) : (wSl && wSl[sid]);
-  return (sl && (sl.ten || sl.name)) || sid;
+  if (sl && (sl.ten || sl.name) && (sl.ten || sl.name) !== sid) return sl.ten || sl.name;
+  var h = 0; for (var i = 0; i < sid.length; i++) h = (h * 31 + sid.charCodeAt(i)) >>> 0;
+  var T1 = ['Thanh', 'Huyền', 'Tử', 'Bích', 'Vân', 'Linh', 'Hàn', 'Xích', 'Thương', 'Ngọc', 'Lạc', 'Thiên', 'Cổ', 'Thái', 'Đan', 'Bạch'];
+  var T2 = ['Vân', 'Thủy', 'Sơn', 'Hà', 'Tiêu', 'Phong', 'Nguyệt', 'Lâm', 'Dương', 'Trạch', 'Lăng', 'Khê', 'Hải', 'Thạch', 'Yên', 'Cảnh'];
+  var DUOI = { kinh_do: 'Kinh Đô', thanh: 'Thành', tran: 'Trấn', thon: 'Thôn', phuong_thi: 'Phường Thị', linh_mach: 'Linh Mạch', khoang_mach: 'Khoáng Mạch', nui: 'Sơn', rung: 'Lâm', coc: 'Cốc', dong: 'Động', dam: 'Trạch', thac: 'Bộc', dinh: 'Phong' };
+  var lo = (inf && inf.diaDanh && inf.diaDanh.loai) || (nc && nc.loai) || (sl && sl.loai) || '';
+  return T1[h % 16] + ' ' + T2[(h >>> 4) % 16] + ' ' + (DUOI[lo] || 'Trấn');
 }
 
   function layDanhSachNPC(run, boLoc) {
