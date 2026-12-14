@@ -309,9 +309,11 @@ function taoThePhanToc(run, pt, idx, redraw) {
     nv.canhGioi = Number(con.canhGioi) || 0; nv.tieuCanhGioi = Number(con.tieuCanhGioi) || 0; nv.tuVi = Number(con.tuVi) || 0;
     var lcCon = con.spiritRoot || con.linhCan; if (lcCon && lcCon.pham) nv.linhCan = JSON.parse(JSON.stringify(lcCon));
     if (con.constitution || con.theChat) nv.theChat = con.constitution || con.theChat;
-        var pcOk = ['phe', 'pham', 'thuong', 'kha', 'tot', 'thien_tai', 'thien_kieu'], pcGoc = Array.isArray(con.phamChat) ? con.phamChat[0] : con.phamChat;
+                var pcOk = ['phe', 'pham', 'thuong', 'kha', 'tot', 'thien_tai', 'thien_kieu'];
+    var pcGoc = Array.isArray(con.phamChat) ? con.phamChat.find(function (x) { return pcOk.indexOf(x) !== -1; }) : con.phamChat;
     var pcChon = pcOk.indexOf(pcGoc) !== -1 ? pcGoc : 'kha', baseStat = 8 + (Number(con.canhGioi) || 0) * 2 + (pcChon === 'thien_kieu' ? 5 : (pcChon === 'thien_tai' ? 3 : 0));
     nv.phamChat = Array(12).fill(pcChon);
+    nv.xuatThan = getMyFaction(runMoi) ? 'hau_boi_tong_mon' : 'the_gia';
     nv.chiSo = { can_cot: baseStat, ngo_tinh: baseStat, than_thuc: baseStat, than_phap: baseStat, khi_van: 10, dao_tam: 10, tam_ma: 0 };
     var dMoi = getData(runMoi), bkMoi = initBaoKho(dMoi);
     bkMoi.lt = (bkMoi.lt || 0) + Math.max(0, Math.floor(Number(nv.linhThach) || 0));
@@ -2031,18 +2033,20 @@ function taoThePhanToc(run, pt, idx, redraw) {
     },
         ready: function (tt) {
       TT = tt; mountFab();
-      safe(function () {
+           safe(function () {
         var ch = tt.core && tt.core['character/character'];
         if (ch && typeof ch.tocDoTuLuyen === 'function' && !ch._tdPatchedSpeed) {
           ch._tdPatchedSpeed = true; var origVd = ch.tocDoTuLuyen;
-          ch.tocDoTuLuyen = function (e) {
+          ch.tocDoTuLuyen = function (ctx) {
+            var r = ctx && ctx.run, nv = (r && r.nhanVat) || ctx, okPc = ['phe', 'pham', 'thuong', 'kha', 'tot', 'thien_tai', 'thien_kieu'];
+            if (nv && r && Number(r.kiep) > 1 && (!nv.xuatThan || nv.xuatThan === 'tieu_thuong')) {
+              nv.xuatThan = getMyFaction(r) ? 'hau_boi_tong_mon' : 'the_gia';
+            }
             var res = origVd.apply(this, arguments);
             if (typeof res === 'number' && isFinite(res)) return res;
-            if (e && typeof e === 'object') {
-              var mapPc = { phe: 'ha', pham: 'trung', thuong: 'trung', kha: 'thuong', tot: 'thuong', thien_tai: 'cuc', thien_kieu: 'cuc' };
-              var cur = Array.isArray(e.phamChat) ? e.phamChat[0] : e.phamChat;
-              var val = ['ha', 'trung', 'thuong', 'cuc'].indexOf(cur) !== -1 ? cur : (mapPc[cur] || 'trung');
-              e.phamChat = Array(12).fill(val);
+            if (nv && typeof nv === 'object') {
+              var raw = Array.isArray(nv.phamChat) ? nv.phamChat.find(function (x) { return okPc.indexOf(x) !== -1; }) : nv.phamChat;
+              nv.phamChat = Array(12).fill(okPc.indexOf(raw) !== -1 ? raw : 'kha');
             }
             var retry = origVd.apply(this, arguments);
             return (typeof retry === 'number' && isFinite(retry)) ? retry : 1;
@@ -2050,7 +2054,7 @@ function taoThePhanToc(run, pt, idx, redraw) {
         }
       });
       safe(function () {
-        var fac = tt.core && tt.core['world/faction'];
+        var fac = tt.core && tt.core['world/faction'];        
         if (fac && typeof fac.computeScale === 'function' && !fac._tdScalePatched) {
           fac._tdScalePatched = true; var origScale = fac.computeScale;
           fac.computeScale = function (e, n) {
