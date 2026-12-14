@@ -1983,8 +1983,8 @@ function taoThePhanToc(run, pt, idx, redraw) {
             var tg = (sk.indexOf('inner_disciple.') === 0 && (cg > 2 || (cg === 2 && tcg >= 2))) ? 'core_disciple' : ((isCore && (cg > 3 || (cg === 3 && tcg >= 2))) ? 'elder' : '');
             var nSk = tg ? nextS(tg, tg === 'elder' ? 9 : 18) : '';
             if (nSk) { delete seats[sk]; seats[nSk] = nid; n.factionRank = tg; n.seat = nSk; n._namGiuGhe = namNay; toast('🎊 ' + n.ten + ' đột phá, thăng làm ' + (tg === 'elder' ? 'Trưởng lão' : 'Đại đệ tử') + '!'); }
-            if (n._busyYear === namNay || Math.random() >= 0.28) return; n._busyYear = namNay;
-            var wSl = (TT.map && ((TT.map.data && TT.map.data.slots) || TT.map.slots)) || {}, sKs = Array.isArray(wSl) ? wSl.map(function (x) { return x && x.id; }).filter(Boolean) : Object.keys(wSl);
+                        if (n._busyYear === namNay || Math.random() >= 0.28) return; n._busyYear = namNay;
+            var sKs = layDanhSachSlotHopLe();
             var des = sKs.length ? sKs[Math.floor(Math.random() * sKs.length)] : '', vung = tenDiaDanh(r, des), ttinh = n.tamTinh || 'trong_nghia', rl = Math.random(), msgSk = '', lootTxt = '';
             if (des) { n.noiGap = des; n.oHienTai = des; }
             if (allIt.length && Math.random() < 0.65) { var pl = allIt.filter(function (it) { return (it.pham_cap || 1) <= Math.min(7, cg + 1); }), pk = (pl.length ? pl : allIt)[Math.floor(Math.random() * (pl.length || allIt.length))]; if (pk) { bk.items[pk.id] = (bk.items[pk.id] || 0) + 1; bk.congHien[nid] = (bk.congHien[nid] || 0) + (pk.pham_cap || 1) * 35; lootTxt = ' & nộp [' + pk.ten + '] vào Bảo Khố'; } }
