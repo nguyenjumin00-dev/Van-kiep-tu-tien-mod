@@ -618,7 +618,7 @@ function taoThePhanToc(run, pt, idx, redraw) {
       if (!fac) { toast('Chưa nắm quyền Tông Chủ / Gia Chủ!'); return 'khong_tick'; }
       var a = fac.adm, namNow = Math.floor(Number(run.nam || 1000)), curLt = Number(a.treasury != null ? a.treasury : (a.nganKho || 0));
 
-        var timTheLuc = function (k) { var ad = (run && run.admin) || {}, id = Object.keys(ad).find(function (x) { var v = ad[x]; return v && v.kind === k && (v.role === 'head' || v.role === 'ancestor' || v.isPlayer); }); return id ? { id: id, adm: ad[id], live: (run.factionLive && run.factionLive[id]) || {}, ov: (run.factionOverlay && run.factionOverlay[id]) || {} } : null; };
+      var timTheLuc = function (k) { var ad = (run && run.admin) || {}, ids = Object.keys(ad).filter(function (x) { var v = ad[x]; return v && v.kind === k && (v.role === 'head' || v.role === 'ancestor' || v.isPlayer); }), id = ids.find(function (x) { var v = ad[x]; return Number(v.treasury != null ? v.treasury : (v.nganKho || 0)) >= 1000; }) || ids[0]; return id ? { id: id, adm: ad[id], live: (run.factionLive && run.factionLive[id]) || {}, ov: (run.factionOverlay && run.factionOverlay[id]) || {} } : null; };
 if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
   var isCh = p.act === 'chieu_hien', fDh = timTheLuc(isCh ? 'clan' : 'sect') || fac, lastKey = isCh ? 'lastChieuHien' : 'lastTuyenDo', tenDh = isCh ? 'Đại Hội Chiêu Hiền' : 'Đại Hội Tuyển Đồ';
   if (d[lastKey] && namNow - d[lastKey] < 10) { toast('⏳ ' + tenDh + ' 10 năm mở 1 lần (còn ' + (10 - (namNow - d[lastKey])) + ' năm)!'); return 'khong_tick'; }
@@ -2070,7 +2070,7 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
           if (actDh) {
             setTimeout(function () {
               TT.game.modAction(MOD_ID, 'tm_su_kien', { act: actDh });
-              if (d.daiHoi) { TT.game.modAction(MOD_ID, 'tm_su_kien', { act: 'vong_dh' }); TT.game.modAction(MOD_ID, 'tm_su_kien', { act: 'vong_dh' }); TT.game.modAction(MOD_ID, 'tm_su_kien', { act: 'vong_dh' }); TT.game.modAction(MOD_ID, 'tm_su_kien', { act: 'be_mac_dh' }); }
+if (d.daiHoi) { var gDh = 0; while (d.daiHoi && (Number(d.daiHoi.step) || 0) < 3 && gDh++ < 3) { TT.game.modAction(MOD_ID, 'tm_su_kien', { act: 'vong_dh' }); } TT.game.modAction(MOD_ID, 'tm_su_kien', { act: 'be_mac_dh' }); }
             }, 480);
           }
         }
