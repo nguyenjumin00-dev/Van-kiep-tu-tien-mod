@@ -1,5 +1,4 @@
 {
-  "id": "thien_dao_tong_toc",
-  "ver": "2.3.0",
-  "note": "Bản v2.3.0: Vá nút Tab Hậu Cung & Xếp Hạng, giới hạn Song Tu Cầu Tự 1 lần/năm, nâng cấp Linh Hồn Ấn Ký 3 phương án ứng cứu, Vạn Bảo Các lọc phẩm cấp & hợp nhất Linh Điền Động Phủ - Gia Tộc."
+  "ver": "2.1.0",
+  "note": "Bản v2.1.0: Bổ sung Bảng Xếp Hạng Phân Tộc theo Điểm Thế Lực tại tab Xếp Hạng, giữ Top 3 Phân Tộc mạnh nhất ở mục Phân Tộc & vá dứt điểm lỗi vận hành Tông Môn."
 }
