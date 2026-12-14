@@ -1735,14 +1735,11 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
         boxTt.append(rTt);
       });
       body.append(boxTt);
-        function mountFab() {
+          function mountFab() {
     if (FAB || !document.body) return;
     var b = el('button', 'position:fixed;z-index:2147482180;width:48px;height:48px;padding:0;border-radius:50%;border:2px solid #f59e0b;background:radial-gradient(circle at 35% 30%,#991b1b,#450a0a);display:grid;place-items:center;box-shadow:0 4px 12px rgba(0,0,0,.55),inset 0 0 0 2px #fde68a;touch-action:none;user-select:none;cursor:pointer;', '');
-    b.innerHTML = '<svg width="32" height="32" viewBox="0 0 64 64" style="pointer-events:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6));">' +
-      '<circle cx="32" cy="32" r="28" fill="none" stroke="#fde68a" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.85"/>' +
-      '<circle cx="32" cy="32" r="21" fill="#450a0a" stroke="#f59e0b" stroke-width="2.2"/>' +
-      '<path d="M32 11 A21 21 0 0 1 32 53 A10.5 10.5 0 0 1 32 32 A10.5 10.5 0 0 0 32 11 Z" fill="#fef3c7"/>' +
-      '<circle cx="32" cy="21.5" r="3.4" fill="#7a1f1a"/><circle cx="32" cy="42.5" r="3.4" fill="#fef3c7"/></svg>';
+    var yy = el('div', 'width:26px;height:26px;border-radius:50%;border:1.5px solid #f59e0b;background:radial-gradient(circle at 50% 25%,#7a1f1a 11%,#fef3c7 12% 49%,transparent 50%),radial-gradient(circle at 50% 75%,#fef3c7 11%,#7a1f1a 12% 49%,transparent 50%),linear-gradient(90deg,#fef3c7 50%,#7a1f1a 50%);pointer-events:none;box-shadow:0 1px 3px rgba(0,0,0,.5);', '');
+    b.appendChild(yy);
       var sel = el('select', 'width:100%;padding:5px;border:1px solid #6b5a45;background:#fffaf0;'); sel.append(el('option', '', '-- Chọn thành viên thế lực --'));
       layDanhSachNPC(run, 'gia_toc').forEach(function (it) { var o = el('option', '', it.npc.ten + ' (' + tenCanhGioi(it.npc.canhGioi, it.npc.tieuCanhGioi) + ')'); o.value = it.key; sel.append(o); });
       sel.value = selDoDeTm; sel.onchange = function () { selDoDeTm = sel.value; };
