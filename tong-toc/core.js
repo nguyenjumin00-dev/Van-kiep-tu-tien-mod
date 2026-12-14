@@ -265,14 +265,14 @@ function taoThePhanToc(run, pt, idx, redraw) {
     d.giaTocKySu.unshift({ nam: Math.floor(Number(nam || (run && run.nam) || 1000)), loai: loai || 'gia_toc', text: vanBan });
     if (d.giaTocKySu.length > 60) d.giaTocKySu.length = 60;
   }
-    function timThanhThiTrongPhanToc(run, d) {
+        function timThanhThiTrongPhanToc(run, d) {
     var used = new Set((d.phanTocList || []).map(function (x) { return x.slot; }).filter(Boolean));
     Object.values((run && run.factionOverlay) || {}).forEach(function (f) { if (f && f.slot) used.add(f.slot); });
     var world = safe(function () { return TT.game.readCtx().world; }, null);
-    var wSl = (world && world.slots) || (TT && TT.map && ((TT.map.data && TT.map.data.slots) || TT.map.slots)) || {};
-    var arr = Array.isArray(wSl) ? wSl : Object.keys(wSl).map(function (k) { return Object.assign({ id: k }, wSl[k]); });
+    var wSl = (world && Array.isArray(world.slots)) ? world.slots : [];
+    var arr = wSl.length ? wSl : layDanhSachSlotHopLe().map(function (id) { return { id: id }; });
     return arr.filter(function (s) {
-      if (!s || !s.id || used.has(s.id)) return false;
+      if (!s || !s.id || String(s.id).indexOf('slot.') !== 0 || used.has(s.id)) return false;
       var inf = world && typeof world.info === 'function' ? safe(function () { return world.info(s.id); }, null) : null;
       var nc = run && run.noiChon && run.noiChon[s.id], lo = (inf && inf.diaDanh && inf.diaDanh.loai) || (nc && nc.loai) || s.loai || '';
       return ['kinh_do', 'thanh', 'tran', 'phuong_thi'].indexOf(lo) !== -1;
@@ -822,9 +822,14 @@ function taoThePhanToc(run, pt, idx, redraw) {
       if (!dsTv.length) { if (!isAuto) toast('Chưa có thành viên đủ 8 tuổi để lịch luyện!'); return 'khong_tick'; }
       if (!isAuto) { var phi = dsTv.length * 100, nv = run && run.nhanVat; if ((bk.lt || 0) >= phi) bk.lt -= phi; else if (nv && (nv.linhThach || 0) >= phi) nv.linhThach -= phi; else { toast('Cần ' + num(phi) + ' LT lộ phí xuất hành!'); return 'khong_tick'; } bk.lastManualYear = nam; }
           var allIt = (TT.content && TT.content.items) ? Array.from(TT.content.items.values()).filter(function (it) { return it && it.loai !== 'lenh_bai'; }) : [];
-      var wSl = (TT.map && ((TT.map.data && TT.map.data.slots) || TT.map.slots)) || {}, sArr = Array.isArray(wSl) ? wSl : Object.keys(wSl).map(function (k) { return Object.assign({ id: k }, wSl[k]); });
-      var thiTran = sArr.filter(function (s) { var nc = run.noiChon && run.noiChon[s.id], lo = (nc && nc.loai) || s.loai || ''; return ['kinh_do', 'thanh', 'tran', 'phuong_thi'].indexOf(lo) !== -1; });
-      var timChoGan = function (sid) { var p = Array.isArray(wSl) ? wSl.find(function (x) { return x && x.id === sid; }) : wSl[sid]; if (!p) return null; return thiTran.find(function (t) { return Math.hypot((t.x || 0) - (p.x || 0), (t.y || 0) - (p.y || 0)) <= 45; }) || null; };
+            var world = safe(function () { return TT.game.readCtx().world; }, null), sArr = (world && Array.isArray(world.slots)) ? world.slots : [];
+      var thiTran = sArr.filter(function (s) {
+        if (!s || !s.id || String(s.id).indexOf('slot.') !== 0) return false;
+        var inf = world && typeof world.info === 'function' ? safe(function () { return world.info(s.id); }, null) : null;
+        var nc = run.noiChon && run.noiChon[s.id], lo = (inf && inf.diaDanh && inf.diaDanh.loai) || (nc && nc.loai) || s.loai || '';
+        return ['kinh_do', 'thanh', 'tran', 'phuong_thi'].indexOf(lo) !== -1;
+      });
+      var timChoGan = function (sid) { var p = sArr.find(function (x) { return x && x.id === sid; }); if (!p) return null; return thiTran.find(function (t) { return Math.hypot((t.x || 0) - (p.x || 0), (t.y || 0) - (p.y || 0)) <= 45; }) || null; };
       var coLenh = Boolean(bk.targetId || bk.targetTen), tongLt = 0, soVat = 0;
       dsTv.forEach(function (id) {
         if (isAuto && Math.random() > (coLenh ? 0.85 : 0.45)) return;
@@ -1942,9 +1947,15 @@ function taoThePhanToc(run, pt, idx, redraw) {
         var r = safe(function () { return TT.state().run; }, null), d = r ? getData(r) : {};
         return Math.min(1, Math.max(0, val + (d.guardianPartner ? 0.10 : 0)));
       });
-      tt.on('timePass', function () {
+            tt.on('timePass', function () {
         var r = safe(function () { return TT.state().run; }, null); if (!r || r.ketThuc || !r.nhanVat) return;
+        var nvFix = r.nhanVat, mapPc = { phe: 'ha', kem: 'ha', vo: 'ha', pham: 'trung', thuong: 'trung', kha: 'thuong', tot: 'thuong', thien_tai: 'cuc', thien_kieu: 'cuc' }, okPc = ['ha', 'trung', 'thuong', 'cuc'];
+        if (!Array.isArray(nvFix.phamChat) || nvFix.phamChat.some(function (x) { return okPc.indexOf(x) === -1; })) {
+          var rawPc = Array.isArray(nvFix.phamChat) ? nvFix.phamChat.find(function (x) { return x && (okPc.indexOf(x) !== -1 || mapPc[x]); }) : nvFix.phamChat;
+          nvFix.phamChat = Array(12).fill(okPc.indexOf(rawPc) !== -1 ? rawPc : (mapPc[rawPc] || 'trung'));
+        }
         dongBoTenTongMonBanDo(r); var namNay = Math.floor(Number(r.nam || 1000)), d = getData(r), fac = getMyFaction(r);
+
         if (layDanhSachNPC(r, 'con_chau').length > 0 && (namNay !== lastSnapshotNam || !lastValidRunSnapshot)) { lastValidRunSnapshot = JSON.parse(JSON.stringify(r)); lastSnapshotNam = namNay; safe(function () { localStorage.setItem('mod:' + MOD_ID + ':backup_run', JSON.stringify(lastValidRunSnapshot)); }); }
         if (d._lastGtYear === namNay) return; d._lastGtYear = namNay;
                 var bk = initBaoKho(d), sn = initSanNghiep(d);
