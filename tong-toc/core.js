@@ -309,10 +309,11 @@ function taoThePhanToc(run, pt, idx, redraw) {
     nv.canhGioi = Number(con.canhGioi) || 0; nv.tieuCanhGioi = Number(con.tieuCanhGioi) || 0; nv.tuVi = Number(con.tuVi) || 0;
     var lcCon = con.spiritRoot || con.linhCan; if (lcCon && lcCon.pham) nv.linhCan = JSON.parse(JSON.stringify(lcCon));
     if (con.constitution || con.theChat) nv.theChat = con.constitution || con.theChat;
-                var pcOk = ['phe', 'pham', 'thuong', 'kha', 'tot', 'thien_tai', 'thien_kieu'];
-    var pcGoc = Array.isArray(con.phamChat) ? con.phamChat.find(function (x) { return pcOk.indexOf(x) !== -1; }) : con.phamChat;
-    var pcChon = pcOk.indexOf(pcGoc) !== -1 ? pcGoc : 'kha', baseStat = 8 + (Number(con.canhGioi) || 0) * 2 + (pcChon === 'thien_kieu' ? 5 : (pcChon === 'thien_tai' ? 3 : 0));
-    nv.phamChat = Array(12).fill(pcChon);
+                        var pcMap = { phe: 'ha', kem: 'ha', vo: 'ha', pham: 'trung', thuong: 'trung', kha: 'thuong', tot: 'thuong', thien_tai: 'cuc', thien_kieu: 'cuc' };
+    var pcGoc = Array.isArray(con.phamChat) ? con.phamChat.find(function (x) { return x && (pcMap[x] || ['ha', 'trung', 'thuong', 'cuc'].indexOf(x) !== -1); }) : con.phamChat;
+    var pcWJ = ['ha', 'trung', 'thuong', 'cuc'].indexOf(pcGoc) !== -1 ? pcGoc : (pcMap[pcGoc] || 'trung');
+    var baseStat = 8 + (Number(con.canhGioi) || 0) * 2 + (pcWJ === 'cuc' ? 5 : (pcWJ === 'thuong' ? 2 : 0));
+    nv.phamChat = Array(12).fill(pcWJ);
     nv.xuatThan = getMyFaction(runMoi) ? 'hau_boi_tong_mon' : 'the_gia';
     nv.chiSo = { can_cot: baseStat, ngo_tinh: baseStat, than_thuc: baseStat, than_phap: baseStat, khi_van: 10, dao_tam: 10, tam_ma: 0 };
     var dMoi = getData(runMoi), bkMoi = initBaoKho(dMoi);
@@ -2044,24 +2045,22 @@ function taoThePhanToc(run, pt, idx, redraw) {
     },
         ready: function (tt) {
       TT = tt; mountFab();
-           safe(function () {
+                 safe(function () {
         var ch = tt.core && tt.core['character/character'];
         if (ch && typeof ch.tocDoTuLuyen === 'function' && !ch._tdPatchedSpeed) {
-          ch._tdPatchedSpeed = true; var origVd = ch.tocDoTuLuyen;
-          ch.tocDoTuLuyen = function (ctx) {
-            var r = ctx && ctx.run, nv = (r && r.nhanVat) || ctx, okPc = ['phe', 'pham', 'thuong', 'kha', 'tot', 'thien_tai', 'thien_kieu'];
-            if (nv && r && Number(r.kiep) > 1 && (!nv.xuatThan || nv.xuatThan === 'tieu_thuong')) {
-              nv.xuatThan = getMyFaction(r) ? 'hau_boi_tong_mon' : 'the_gia';
+          ch._tdPatchedSpeed = true;
+          var fixNv = function (nv) {
+            if (!nv || typeof nv !== 'object') return;
+            var mapPc = { phe: 'ha', kem: 'ha', vo: 'ha', pham: 'trung', thuong: 'trung', kha: 'thuong', tot: 'thuong', thien_tai: 'cuc', thien_kieu: 'cuc' };
+            var ok = ['ha', 'trung', 'thuong', 'cuc'];
+            if (!Array.isArray(nv.phamChat) || nv.phamChat.some(function (x) { return ok.indexOf(x) === -1; })) {
+              var raw = Array.isArray(nv.phamChat) ? nv.phamChat.find(function (x) { return x && (ok.indexOf(x) !== -1 || mapPc[x]); }) : nv.phamChat;
+              nv.phamChat = Array(12).fill(ok.indexOf(raw) !== -1 ? raw : (mapPc[raw] || 'trung'));
             }
-            var res = origVd.apply(this, arguments);
-            if (typeof res === 'number' && isFinite(res)) return res;
-            if (nv && typeof nv === 'object') {
-              var raw = Array.isArray(nv.phamChat) ? nv.phamChat.find(function (x) { return okPc.indexOf(x) !== -1; }) : nv.phamChat;
-              nv.phamChat = Array(12).fill(okPc.indexOf(raw) !== -1 ? raw : 'kha');
-            }
-            var retry = origVd.apply(this, arguments);
-            return (typeof retry === 'number' && isFinite(retry)) ? retry : 1;
           };
+          ['tocDoTuLuyen', 'rawCultivationSpeed'].forEach(function (fn) {
+            if (typeof ch[fn] === 'function') { var orig = ch[fn]; ch[fn] = function (e, n) { fixNv(e && e.run ? e.run.nhanVat : e); return orig.apply(this, arguments); }; }
+          });
         }
       });
       safe(function () {
