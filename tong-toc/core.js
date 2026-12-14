@@ -2029,8 +2029,26 @@ function taoThePhanToc(run, pt, idx, redraw) {
       });
       window.__TD_TT_API = { el: el, btn: btn, toast: toast, safe: safe, getData: getData, layDanhSachNPC: layDanhSachNPC };
     },
-    ready: function (tt) {
+        ready: function (tt) {
       TT = tt; mountFab();
+      safe(function () {
+        var ch = tt.core && tt.core['character/character'];
+        if (ch && typeof ch.tocDoTuLuyen === 'function' && !ch._tdPatchedSpeed) {
+          ch._tdPatchedSpeed = true; var origVd = ch.tocDoTuLuyen;
+          ch.tocDoTuLuyen = function (e) {
+            var res = origVd.apply(this, arguments);
+            if (typeof res === 'number' && isFinite(res)) return res;
+            if (e && typeof e === 'object') {
+              var mapPc = { phe: 'ha', pham: 'trung', thuong: 'trung', kha: 'thuong', tot: 'thuong', thien_tai: 'cuc', thien_kieu: 'cuc' };
+              var cur = Array.isArray(e.phamChat) ? e.phamChat[0] : e.phamChat;
+              var val = ['ha', 'trung', 'thuong', 'cuc'].indexOf(cur) !== -1 ? cur : (mapPc[cur] || 'trung');
+              e.phamChat = Array(12).fill(val);
+            }
+            var retry = origVd.apply(this, arguments);
+            return (typeof retry === 'number' && isFinite(retry)) ? retry : 1;
+          };
+        }
+      });
       safe(function () {
         var fac = tt.core && tt.core['world/faction'];
         if (fac && typeof fac.computeScale === 'function' && !fac._tdScalePatched) {
