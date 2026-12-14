@@ -1,4 +1,4 @@
 {
-  "ver": "2.0.0",
-  "note": "Bản v2.0.0: Tách riêng tab Hộ Đạo & Sư Đồ, bổ sung chú giải từng Tab & Chức năng khi mới cài đặt, bảo vệ save Tuyệt Mệnh & Phân Tộc đổi đồ miễn phí."
+  "ver": "2.1.0",
+  "note": "Bản v2.1.0: Bổ sung Bảng Xếp Hạng Phân Tộc theo Điểm Thế Lực tại tab Xếp Hạng, giữ Top 3 Phân Tộc mạnh nhất ở mục Phân Tộc & vá dứt điểm lỗi vận hành Tông Môn."
 }
