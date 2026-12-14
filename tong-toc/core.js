@@ -569,14 +569,18 @@ function taoThePhanToc(run, pt, idx, redraw) {
         nv.tuVi = Math.max(0, (Number(nv.tuVi) || 0) - phiTv);
         if (Math.random() < 0.55) ghiSu('⚡ Thần Thông Vạn Lý hiển uy! Kiếm quang xé rách hư không đẩy lui cường địch, cứu nguy cho ' + ak.npcTen + ' tại ' + ak.vungTen + '!');
         else { if (npc) npc.thuongThe = Math.min(3, (Number(npc.thuongThe) || 0) + 1); ghiSu('💥 Thần Thông Vạn Lý bị chặn đứng (55%)! ' + ak.npcTen + ' mang thương tích phá vòng vây thoát khỏi ' + ak.vungTen + '!'); }
-      } else if (loai === 'than_hanh') {
+            } else if (loai === 'than_hanh') {
         nv.lifespanLost = (Number(nv.lifespanLost) || 0) + 15;
         if (nv.chiSo) nv.chiSo.can_cot = Math.max(0, (Number(nv.chiSo.can_cot) || 0) - 3);
         nv.thuongThe = Math.max(Number(nv.thuongThe) || 0, 2);
         if (!r.flags) r.flags = {}; r.flags.can_co_ton = Number(r.flags.can_co_ton || 0) + 1;
         safe(function () { var km = TT.core['character/kinh_mach'], rng = TT.core['kernel/rng'].Rng.fromSeed(String(r.seed || '') + ':aky:' + Math.floor(r.nam || 1000)); km.tonHai(nv, TT.content, 1, 'ton', rng); });
-        if (ak.slot) { r.viTri = ak.slot; safe(function () { TT.core['world/suong'].moSuongQuanh(r, ak.slot, 25); }); }
-        ghiSu('🌌 Thi triển Vạn Lý Thần Hành (-15 năm thọ, tổn căn cơ & 1 ô kinh mạch), đích thân giáng lâm ' + ak.vungTen + ' hộ vệ ' + ak.npcTen + '!');
+        var dsSl = layDanhSachSlotHopLe(), slDich = (ak.slot && ak.slot !== 'root' && dsSl.indexOf(ak.slot) !== -1) ? ak.slot : (dsSl[0] || '');
+        if (slDich) {
+          if (npc) { npc.oHienTai = slDich; npc.noiGap = slDich; }
+          r.viTri = slDich; safe(function () { TT.core['world/suong'].moSuongQuanh(r, slDich, 25); });
+        }
+        ghiSu('🌌 Thi triển Vạn Lý Thần Hành (-15 năm thọ, tổn căn cơ & 1 ô kinh mạch), đích thân giáng lâm ' + tenDiaDanh(r, slDich || r.viTri) + ' hộ vệ ' + ak.npcTen + '!');
         safe(function () {
           var cb = TT.core['combat/combat'], es = TT.content && TT.content.enemies ? Array.from(TT.content.enemies.values()) : [];
           var tgCg = Math.min(5, cg + (Math.random() < 0.4 ? 1 : 0));
@@ -1150,12 +1154,16 @@ function taoThePhanToc(run, pt, idx, redraw) {
       }
     });
   }
+    function layDanhSachSlotHopLe() {
+    var w = safe(function () { return TT.game.readCtx().world; }, null);
+    var arr = (w && Array.isArray(w.slots)) ? w.slots : ((TT.map && Array.isArray(TT.map.slots)) ? TT.map.slots : []);
+    return arr.map(function (x) { return typeof x === 'string' ? x : (x && x.id); }).filter(function (id) { return id && id !== 'root'; });
+  }
   function xuLyLinhHonAnKy(r, namNay, d, fac) {
     var anList = Array.isArray(d.anKy) ? d.anKy : [], npcs = r.npc || {};
     d.anKy = anList.filter(function (id) { return npcs[id] && npcs[id].song !== false && !npcs[id].daChet; });
     if (!d.anKy.length) return;
-    var uy = fac ? Number(fac.adm.uyDanh != null ? fac.adm.uyDanh : (fac.adm.prestige || 0)) : 10;
-    var wSl = (TT.map && ((TT.map.data && TT.map.data.slots) || TT.map.slots)) || {}, sKs = Array.isArray(wSl) ? wSl.map(function (x) { return x && x.id; }).filter(Boolean) : Object.keys(wSl);
+    var uy = fac ? Number(fac.adm.uyDanh != null ? fac.adm.uyDanh : (fac.adm.prestige || 0)) : 10, sKs = layDanhSachSlotHopLe();
     d.anKy.forEach(function (nid) {
       var n = npcs[nid], cg = Number(n.canhGioi) || 0;
       if (sKs.length && Math.random() < 0.65) {
@@ -1164,7 +1172,7 @@ function taoThePhanToc(run, pt, idx, redraw) {
         var rl = Math.random(), msg = '';
         if (rl < 0.25 && Math.random() * 100 < (35 + uy * 0.6)) msg = '🔮 [Ấn Ký] ' + n.ten + ' du lịch tới ' + vung + ' gặp tranh chấp, tu sĩ trung lập nể uy danh liền chắp tay giảng hòa.';
         else if (rl >= 0.25 && rl < 0.45 && uy >= 40 && Math.random() * 100 < (uy - 25)) msg = '🔮 [Ấn Ký] ' + n.ten + ' gặp kẻ cướp đoạt tại ' + vung + ', thần niệm Ấn Ký bộc phát uy áp dọa lui cường địch!';
-                else if (rl >= 0.45 && rl < 0.55 && Math.random() * 100 < (2 + uy * 0.08)) msg = '🔮 [Ấn Ký] Kẻ thù địch định tập kích ' + n.ten + ' tại ' + vung + ', nhưng kinh sợ uy danh Chưởng môn nên từ bỏ ý định!';
+        else if (rl >= 0.45 && rl < 0.55 && Math.random() * 100 < (2 + uy * 0.08)) msg = '🔮 [Ấn Ký] Kẻ thù địch định tập kích ' + n.ten + ' tại ' + vung + ', nhưng kinh sợ uy danh Chưởng môn nên từ bỏ ý định!';
         else if (rl >= 0.55 && rl < 0.88 && !d.anKyGapNan) {
           d.anKyGapNan = { npcId: nid, npcTen: n.ten, cg: cg, slot: des, vungTen: vung, nam: namNay };
           setTimeout(function () { moNgocGianAnKy(r, d.anKyGapNan); }, 200);
