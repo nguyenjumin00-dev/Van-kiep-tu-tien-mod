@@ -1310,12 +1310,13 @@ function taoThePhanToc(run, pt, idx, redraw) {
     body.append(rCap);
     if (!itemKeys.length) body.append(el('div', 'text-align:center;padding:10px;border:1px dashed #cbbd9f;border-radius:6px;color:#6b6558;', 'Bảo khố hiện đang trống.'));
     else {
-      if (!CFG.bkSelId || !bk.items[CFG.bkSelId]) CFG.bkSelId = itemKeys[0];
-      var cols = window.innerWidth <= 768 ? 7 : 10, grid = el('div', 'display:grid;grid-template-columns:repeat(' + cols + ',minmax(0,1fr));gap:4px;max-height:200px;overflow-y:auto;padding:4px;background:#e8dcc0;border-radius:6px;');
+            if (!CFG.bkSelId || !bk.items[CFG.bkSelId]) CFG.bkSelId = itemKeys[0];
+      var isTouch = window.innerWidth <= 768, minW = isTouch ? 44 : 52, rowH = isTouch ? 46 : 54;
+      var grid = el('div', 'display:grid;grid-template-columns:repeat(auto-fill,minmax(' + minW + 'px,1fr));grid-auto-rows:' + rowH + 'px;gap:5px;min-height:' + (rowH + 8) + 'px;max-height:230px;overflow-y:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin;padding:5px;background:#e8dcc0;border:1px solid #cbbd9f;border-radius:6px;box-sizing:border-box;');
       var P_CLR = { 1: '#8b8b8b', 2: '#2e7d32', 3: '#1565c0', 4: '#6a1b9a', 5: '#ef6c00', 6: '#c62828' };
       itemKeys.forEach(function (id) {
         var df = TT.content && TT.content.items && TT.content.items.get(id), ph = (df && df.pham_cap) || 1, isS = CFG.bkSelId === id;
-        var sl = el('div', 'position:relative;aspect-ratio:1/1;border:2px solid ' + (isS ? '#c9a032' : (P_CLR[ph] || '#8b8b8b')) + ';border-radius:5px;background:#fffbf0;display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;');
+        var sl = el('div', 'position:relative;width:100%;height:' + rowH + 'px;border:2px solid ' + (isS ? '#c9a032' : (P_CLR[ph] || '#8b8b8b')) + ';border-radius:5px;background:#fffbf0;display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;box-sizing:border-box;user-select:none;');
         var urls = getItemImgUrls(df, id), uIdx = 0, img = el('img', 'width:84%;height:84%;object-fit:contain;pointer-events:none;');
         img.src = urls[0];
         img.onerror = function () { uIdx++; if (uIdx < urls.length) { this.src = urls[uIdx]; return; } this.remove(); sl.append(el('span', 'font-size:8.5px;text-align:center;line-height:1.1;padding:1px;font-weight:700;color:#4a2511;', ((df && df.ten) || id).slice(0, 6))); };
