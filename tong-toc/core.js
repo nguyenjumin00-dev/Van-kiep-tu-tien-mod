@@ -1719,28 +1719,10 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
         box.append(bTc);
       }
       body.append(box);
-        } else if (CFG.tmSub === 'ns') {
-      var lichObj = (run.theGioi && run.theGioi.lich) || {}, namHien = Number(run.nam || 1000);
-      var dsThienTai = Object.keys(lichObj).filter(function (k) { return k.indexOf('world.the_luc_thien_tai@') === 0 && Number(lichObj[k]) >= namHien - 1.5; }).map(function (k) {
-        var sl = k.split('@')[1] || '', namNo = Number(lichObj[k] || 0);
-        return { slot: sl, nam: namNo, dangMo: namNo <= namHien };
-      }).sort(function (x, y) { return x.nam - y.nam; }).slice(0, 5);
-      var boxTt = el('div', 'padding:7px 8px;background:#fefce8;border:1.5px solid #ca8a04;border-radius:6px;display:grid;gap:4px;font-size:11px;');
-      boxTt.append(el('div', 'font-weight:700;color:#854d0e;', '🌟 Dò Tìm Sự Kiện Thiên Tài Xuất Thế'));
-      if (!dsThienTai.length) boxTt.append(el('div', 'color:#78716c;font-style:italic;', 'Thiên cơ chưa hiển lộ dấu hiệu thiên tài xuất thế trong thời gian tới.'));
-      dsThienTai.forEach(function (tt) {
-        var conN = Math.max(0, +(tt.nam - namHien).toFixed(1)), rTt = el('div', 'display:flex;justify-content:space-between;align-items:center;gap:4px;padding:4px 6px;background:#fffbeb;border:1px solid #fde68a;border-radius:4px;');
-        rTt.append(el('span', 'font-weight:700;color:' + (tt.dangMo ? '#15803d' : '#92400e') + ';', '📍 ' + tenDiaDanh(run, tt.slot) + ' · ' + (tt.dangMo ? '🟢 ĐANG XUẤT THẾ' : ('⏳ Năm ' + tt.nam.toFixed(1) + ' (' + conN + 'n)'))),
-          btn('🚀 Tới Nơi', function () { if (WIN) { WIN.remove(); WIN = null; } safe(function () { TT.hud.setState(function (s) { return { bayToi: { slot: tt.slot, n: ((s && s.bayToi && s.bayToi.n) || 0) + 1 }, guide: { slot: tt.slot, label: 'Thiên Tài Xuất Thế' } }; }); }); }, tt.dangMo));
-        boxTt.append(rTt);
-      });
-      body.append(boxTt);
-          function mountFab() {
-    if (FAB || !document.body) return;
-    var b = el('button', 'position:fixed;z-index:2147482180;width:48px;height:48px;padding:0;border-radius:50%;border:2px solid #f59e0b;background:radial-gradient(circle at 35% 30%,#991b1b,#450a0a);display:grid;place-items:center;box-shadow:0 4px 12px rgba(0,0,0,.55),inset 0 0 0 2px #fde68a;touch-action:none;user-select:none;cursor:pointer;', '');
-    var yy = el('div', 'width:26px;height:26px;border-radius:50%;border:1.5px solid #f59e0b;background:radial-gradient(circle at 50% 25%,#7a1f1a 11%,#fef3c7 12% 49%,transparent 50%),radial-gradient(circle at 50% 75%,#fef3c7 11%,#7a1f1a 12% 49%,transparent 50%),linear-gradient(90deg,#fef3c7 50%,#7a1f1a 50%);pointer-events:none;box-shadow:0 1px 3px rgba(0,0,0,.5);', '');
-    b.appendChild(yy);
+         } else if (CFG.tmSub === 'ns') {
+      var seats = (run.factionSeats && run.factionSeats[fac.id]) || {}, soEld = Object.keys(seats).filter(function (k) { return k.indexOf('elder.') === 0 && seats[k]; }).length, soCore = Object.keys(seats).filter(function (k) { return k.indexOf('core_disciple.') === 0 && seats[k]; }).length;
       var sel = el('select', 'width:100%;padding:5px;border:1px solid #6b5a45;background:#fffaf0;'); sel.append(el('option', '', '-- Chọn thành viên thế lực --'));
+
       layDanhSachNPC(run, 'gia_toc').forEach(function (it) { var o = el('option', '', it.npc.ten + ' (' + tenCanhGioi(it.npc.canhGioi, it.npc.tieuCanhGioi) + ')'); o.value = it.key; sel.append(o); });
       sel.value = selDoDeTm; sel.onchange = function () { selDoDeTm = sel.value; };
       var rNs = el('div', 'display:grid;grid-template-columns:1fr 1fr;gap:4px;');
@@ -1960,9 +1942,11 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
     }
   }
 
-  function mountFab() {
+    function mountFab() {
     if (FAB || !document.body) return;
-    var b = el('button', 'position:fixed;z-index:2147482180;width:46px;height:46px;border-radius:50%;border:2px solid #f3ead6;background:#7a1f1a;color:#f3ead6;font-size:20px;display:grid;place-items:center;box-shadow:0 3px 10px rgba(0,0,0,.45);touch-action:none;user-select:none;', '☯');
+    var b = el('button', 'position:fixed;z-index:2147482180;width:48px;height:48px;padding:0;border-radius:50%;border:2px solid #f59e0b;background:radial-gradient(circle at 35% 30%,#991b1b,#450a0a);display:grid;place-items:center;box-shadow:0 4px 12px rgba(0,0,0,.55),inset 0 0 0 2px #fde68a;touch-action:none;user-select:none;cursor:pointer;', '');
+    var yy = el('div', 'width:26px;height:26px;border-radius:50%;border:1.5px solid #f59e0b;background:radial-gradient(circle at 50% 25%,#7a1f1a 11%,#fef3c7 12% 49%,transparent 50%),radial-gradient(circle at 50% 75%,#fef3c7 11%,#7a1f1a 12% 49%,transparent 50%),linear-gradient(90deg,#fef3c7 50%,#7a1f1a 50%);pointer-events:none;box-shadow:0 1px 3px rgba(0,0,0,.5);', '');
+    b.appendChild(yy);
     var clamp = function (x, y) { return { x: Math.min(Math.max(4, x), window.innerWidth - 50), y: Math.min(Math.max(4, y), window.innerHeight - 50) }; };
     var pos = clamp(CFG.fabPos ? CFG.fabPos.x : window.innerWidth - 58, CFG.fabPos ? CFG.fabPos.y : Math.round(window.innerHeight * 0.22)), drag = null;
     var apply = function () { b.style.left = pos.x + 'px'; b.style.top = pos.y + 'px'; }; apply();
