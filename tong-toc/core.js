@@ -195,12 +195,15 @@ function taoThePhanToc(run, pt, idx, redraw) {
   }
 
     function tenDiaDanh(run, slotId) {
-    if (!slotId) return 'Du phương vô định';
-    var nc = run && run.noiChon && run.noiChon[slotId];
-    if (nc && nc.tenMoi) return nc.tenMoi;
-    var wTen = safe(function () { return TT.game.readCtx().world.info(slotId).ten; }, null);
-    return wTen || (nc && nc.ten) || String(slotId);
-  }
+  if (!slotId) return 'Du phương vô định';
+  var sid = typeof slotId === 'object' ? (slotId.id || slotId.slot || '') : String(slotId);
+  if (!sid) return 'Du phương vô định';
+  var nc = run && run.noiChon && run.noiChon[sid];
+  if (nc && (nc.tenMoi || nc.ten)) return nc.tenMoi || nc.ten;
+  var wSl = TT && TT.map && ((TT.map.data && TT.map.data.slots) || TT.map.slots);
+  var sl = Array.isArray(wSl) ? wSl.find(function (x) { return x && x.id === sid; }) : (wSl && wSl[sid]);
+  return (sl && (sl.ten || sl.name)) || sid;
+}
 
   function layDanhSachNPC(run, boLoc) {
     var list = [], npcs = (run && run.npc) || {}, nv = run && run.nhanVat;
@@ -1631,7 +1634,7 @@ function taoThePhanToc(run, pt, idx, redraw) {
     document.body.appendChild(b); FAB = b;
   }
 
-  (window.tuTienMods = window.tuTienMods || []).push({
+   window.__TD_TT_CORE_DEF = {
     id: MOD_ID, name: 'Thiên Đạo : Tông Môn & Gia Tộc', version: MOD_VER, author: 'Thiên Đạo', apiVersion: 1,
             boot: function (tt, mod) {
       TT = tt; MOD = mod; registerTongMonActions(mod); registerGiaTocActions(mod); registerBaoKhoActions(mod);
@@ -1788,7 +1791,7 @@ function taoThePhanToc(run, pt, idx, redraw) {
         }).observe(document.body, { childList: true, subtree: true });
       }
 
-      setTimeout(function () { checkUpdate(false); }, 3000);
+            setTimeout(function () { checkUpdate(false); }, 3000);
     }
-  });
+  };
 })();
