@@ -120,20 +120,30 @@ function taoThePhanToc(run, pt, idx, redraw) {
   function getTierList(kind) { return kind === 'clan' ? CLAN_TIERS : SECT_TIERS; }
   function getTierInfo(adm, live) { var list = getTierList(adm && adm.kind), raw = (live && (live.tier || live.tang)) || (adm && adm.tier) || list[0].key; return list.find(function (t) { return t.key === raw || t.lv === Number(raw); }) || list[0]; }
   function getMyFaction(run) { var adms = (run && run.admin) || {}, keys = Object.keys(adms); for (var i = 0; i < keys.length; i++) { var k = keys[i], a = adms[k]; if (a && (a.kind === 'sect' || a.kind === 'clan') && (a.role === 'head' || a.role === 'ancestor' || a.isPlayer)) return { id: k, adm: a, live: (run.factionLive && run.factionLive[k]) || {}, ov: (run.factionOverlay && run.factionOverlay[k]) || {}, seats: (run.factionSeats && run.factionSeats[k]) || {} }; } return null; }
-  function dongBoTenTongMonBanDo(r) {
+    function dongBoTenTongMonBanDo(r) {
     if (!r) return;
-    var curSeed = String(r.seed || ''), fl = r.factionLive || {}, fo = r.factionOverlay || {}, adms = r.admin || {};
+    var curSeed = String(r.seed || ''), fl = r.factionLive || (r.factionLive = {}), fo = r.factionOverlay || {}, adms = r.admin || {};
     if (r.noiChon) Object.keys(r.noiChon).forEach(function (k) { var nc = r.noiChon[k]; if (nc && nc.tenMoi && nc.tenSeed && nc.tenSeed !== curSeed) { delete nc.tenMoi; delete nc.tenSeed; } });
-    Object.keys(fl).forEach(function (fid) {
-      var f = fl[fid]; if (!f || !f.slot) return;
-      var adm = adms[fid] || {}, ten = f.name || f.ten || (fo[fid] && fo[fid].name) || adm.ten, cfgIc = getTierInfo(adm, f);
-      f.tier = cfgIc.key; f.tang = cfgIc.key; f.p = Math.max(Number(f.p) || 0, Number(adm.power) || 0, cfgIc.p); adm.power = f.p;
-      if (ten) { f.ten = ten; f.name = ten; adm.ten = ten; adm.name = ten; }
+    var ids = Array.from(new Set(Object.keys(fl).concat(Object.keys(adms))));
+    ids.forEach(function (fid) {
+      var adm = adms[fid] || {}, f = fl[fid], isMe = adm && (adm.role === 'head' || adm.role === 'ancestor' || adm.isPlayer);
+      var sl = (f && f.slot) || adm.slot || (isMe && ((r.tongMon && r.tongMon.slot) || r.viTri)) || '';
+      if (!sl) return;
+      if (!f && isMe) f = fl[fid] = { id: fid, slot: sl, kind: adm.kind || 'sect' };
+      if (!f) return;
+      var ten = adm.ten || adm.name || f.name || f.ten || (fo[fid] && fo[fid].name), cfgIc = getTierInfo(adm, f);
+      f.slot = sl; f.tier = cfgIc.key; f.tang = cfgIc.key; f.p = Math.max(Number(f.p) || 0, Number(adm.power) || 0, cfgIc.p);
+      if (adm.kind) adm.power = f.p;
+      if (ten) { f.ten = ten; f.name = ten; if (adm.kind) { adm.ten = ten; adm.name = ten; } }
       if (fo[fid]) { if (ten) { fo[fid].ten = ten; fo[fid].name = ten; } fo[fid].tier = cfgIc.key; fo[fid].p = f.p; }
-      if (r.tongMon && (r.tongMon.id === fid || r.tongMon.slot === f.slot)) { if (ten) r.tongMon.ten = ten; r.tongMon.tang = cfgIc.key; }
-      if (r.noiChon) { if (!r.noiChon[f.slot]) r.noiChon[f.slot] = {}; r.noiChon[f.slot].loai = cfgIc.loai; r.noiChon[f.slot].tang = cfgIc.key; r.noiChon[f.slot].lanh_dia_ban_kinh = cfgIc.bk; if (ten) { r.noiChon[f.slot].tenMoi = ten; r.noiChon[f.slot].tenSeed = curSeed; } }
+      if (r.tongMon && (r.tongMon.id === fid || r.tongMon.slot === sl)) { if (ten) r.tongMon.ten = ten; r.tongMon.tang = cfgIc.key; }
+      if (r.noiChon) {
+        if (!r.noiChon[sl]) r.noiChon[sl] = {};
+        r.noiChon[sl].loai = cfgIc.loai; r.noiChon[sl].tang = cfgIc.key; r.noiChon[sl].lanh_dia_ban_kinh = cfgIc.bk;
+        if (ten) { r.noiChon[sl].tenMoi = ten; r.noiChon[sl].tenSeed = curSeed; }
+      }
     });
-    if (TT && TT.game && TT.game.store) safe(function () { TT.game.store.setState(function (p) { return Object.assign({}, p, { run: r }); }); });
+    if (TT && TT.game && TT.game.store) safe(function () { if (typeof TT.game.store.set === 'function') TT.game.store.set('run', r); TT.game.store.setState(function (p) { return Object.assign({}, p, { run: r }); }); });
   }
     function syncTongMon(run, fac, deltaLt, deltaUd, deltaPow, deltaDef) {
     if (!fac || !fac.adm) return;
