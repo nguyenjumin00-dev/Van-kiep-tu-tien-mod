@@ -2093,11 +2093,48 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
       });
 
       mod.setBalance({ 'admin.FOUND_REALM': 0, 'factionLife.TIER_HEAD_FLOOR.mon_phai': 0, 'admin.MANOR_REALM': 0, 'factionLife.TIER_HEAD_FLOOR.hao_toc': 0, 'admin.AUTO_GAIN': 0, 'admin.VOTE_FRIEND_AFFINITY': -100, 'admin.NEW_HEAD_AFFINITY': 100, 'sect.NPC_VERDICT_CHANCE': 0 });
+            var tinhNguongTuVi = function (cg, tcg) {
+        var perStage =;
+        var base = perStage[Math.max(0, Math.min(perStage.length - 1, Number(cg) || 0))] || 4000;
+        return Math.round(base * (1 + 0.35 * (Number(tcg) || 0)));
+      };
+      var tuViDuTruocDotPha = 0, cgTruocDotPha = -1;
       mod.modify('breakthroughChance', function (inp) {
         var val = (inp && typeof inp === 'object') ? Number(inp.value || 0) : Number(inp || 0);
         var r = safe(function () { return TT.state().run; }, null), d = r ? getData(r) : {};
+        var nvB = r && r.nhanVat;
+        if (nvB) {
+          var nguong = tinhNguongTuVi(nvB.canhGioi, nvB.tieuCanhGioi);
+          tuViDuTruocDotPha = Math.max(0, Math.floor((Number(nvB.tuVi) || 0) - nguong));
+          cgTruocDotPha = Number(nvB.canhGioi) || 0;
+        }
         return Math.min(1, Math.max(0, val + (d.guardianPartner ? 0.10 : 0)));
       });
+      tt.on('breakthrough', function (ev) {
+        if (!ev || !ev.success || tuViDuTruocDotPha <= 0) return;
+        var r = safe(function () { return TT.state().run; }, null), nvB = r && r.nhanVat;
+        if (!nvB || Number(nvB.canhGioi) <= cgTruocDotPha) return;
+        var du = tuViDuTruocDotPha;
+        tuViDuTruocDotPha = 0;
+        var capTang = 0;
+        nvB.tuVi = (Number(nvB.tuVi) || 0) + du;
+        while ((Number(nvB.tieuCanhGioi) || 0) < 3) {
+          var can = tinhNguongTuVi(nvB.canhGioi, nvB.tieuCanhGioi);
+          if (nvB.tuVi < can) break;
+          nvB.tuVi -= can;
+          nvB.tieuCanhGioi = (Number(nvB.tieuCanhGioi) || 0) + 1;
+          if ((Number(nvB.peakStage) || 0) < nvB.tieuCanhGioi) nvB.peakStage = nvB.tieuCanhGioi;
+          capTang++;
+        }
+        if (Array.isArray(r.log)) {
+          r.log.unshift({
+            nam: Math.floor(Number(r.nam) || 1000),
+            text: '⚡ Đạo cơ hùng hậu! Bảo lưu ' + num(du) + ' tu vi dư thừa' + (capTang > 0 ? (', liên tiếp đột phá ' + capTang + ' tiểu cảnh giới lên ' + tenCanhGioi(nvB.canhGioi, nvB.tieuCanhGioi) + '!') : (', tích lũy vào ' + tenCanhGioi(nvB.canhGioi, nvB.tieuCanhGioi) + '!'))
+          });
+        }
+        toast('⚡ Bảo lưu ' + num(du) + ' tu vi dư' + (capTang > 0 ? (' — Liên phá ' + capTang + ' cấp lên ' + tenCanhGioi(nvB.canhGioi, nvB.tieuCanhGioi) + '!') : '!'));
+      });
+
             tt.on('timePass', function () {
         var r = safe(function () { return TT.state().run; }, null); if (!r || r.ketThuc || !r.nhanVat) return;
                 var nvFix = r.nhanVat, okPc = ['ha', 'trung', 'thuong'], fixCu = { phe: 'ha', kem: 'ha', vo: 'ha', pham: 'trung', kha: 'thuong', tot: 'thuong', thien_tai: 'thuong', thien_kieu: 'thuong', cuc: 'thuong' };
