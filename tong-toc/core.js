@@ -163,7 +163,6 @@ function taoThePhanToc(run, pt, idx, redraw) {
       if (adm.kind) adm.power = f.p;
       if (ten) { f.ten = ten; f.name = ten; if (adm.kind) { adm.ten = ten; adm.name = ten; } }
       if (fo[fid]) { if (ten) { fo[fid].ten = ten; fo[fid].name = ten; } fo[fid].tier = cfgIc.key; fo[fid].p = f.p; }
-      if (r.tongMon && (r.tongMon.id === fid || r.tongMon.slot === sl)) { if (ten) r.tongMon.ten = ten; r.tongMon.tang = cfgIc.key; }
       if (r.noiChon) {
         if (!r.noiChon[sl]) r.noiChon[sl] = {};
         r.noiChon[sl].loai = cfgIc.loai; r.noiChon[sl].tang = cfgIc.key; r.noiChon[sl].lanh_dia_ban_kinh = cfgIc.bk;
@@ -359,10 +358,11 @@ function taoThePhanToc(run, pt, idx, redraw) {
     nv.canhGioi = Number(con.canhGioi) || 0; nv.tieuCanhGioi = Number(con.tieuCanhGioi) || 0; nv.tuVi = Number(con.tuVi) || 0;
     var lcCon = con.spiritRoot || con.linhCan; if (lcCon && lcCon.pham) nv.linhCan = JSON.parse(JSON.stringify(lcCon));
     if (con.constitution || con.theChat) nv.theChat = con.constitution || con.theChat;
-                        var pcMap = { phe: 'ha', kem: 'ha', vo: 'ha', pham: 'trung', thuong: 'trung', kha: 'thuong', tot: 'thuong', thien_tai: 'cuc', thien_kieu: 'cuc' };
-    var pcGoc = Array.isArray(con.phamChat) ? con.phamChat.find(function (x) { return x && (pcMap[x] || ['ha', 'trung', 'thuong', 'cuc'].indexOf(x) !== -1); }) : con.phamChat;
-        var pcWJ = ['ha', 'trung', 'thuong', 'cuc'].indexOf(pcGoc) !== -1 ? pcGoc : (pcMap[pcGoc] || 'trung');
-    var baseStat = 8 + (Number(con.canhGioi) || 0) * 2 + (pcWJ === 'cuc' ? 5 : (pcWJ === 'thuong' ? 2 : 0));
+          var pcHopLe = ['phe', 'pham', 'thuong', 'kha', 'tot', 'thien_tai', 'thien_kieu'];
+    var pcTuCu = { ha: 'phe', kem: 'phe', vo: 'phe', trung: 'pham', cuc: 'thien_kieu' };
+    var pcGoc = Array.isArray(con.phamChat) ? con.phamChat.find(function (x) { return x && (pcHopLe.indexOf(x) !== -1 || pcTuCu[x]); }) : con.phamChat;
+    var pcWJ = pcHopLe.indexOf(pcGoc) !== -1 ? pcGoc : (pcTuCu[pcGoc] || 'pham');
+    var baseStat = 8 + (Number(con.canhGioi) || 0) * 2 + (pcWJ === 'thien_kieu' ? 5 : (pcWJ === 'thien_tai' || pcWJ === 'tot' ? 3 : 0));
     nv.phamChat = Array(6).fill(pcWJ);
     nv.xuatThan = getMyFaction(runMoi) ? 'hau_boi_tong_mon' : 'the_gia';
     nv.chiSo = { can_cot: baseStat, ngo_tinh: baseStat, than_thuc: baseStat, than_phap: baseStat, khi_van: 10, dao_tam: 10, tam_ma: 0 };
@@ -752,7 +752,7 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
       } else if (p.act === 'bi_canh') {
         var topVao = Array.isArray(d.biCanhTop3) ? d.biCanhTop3 : [];
         if (!topVao.length) { toast('🔒 Bí Cảnh chỉ mở khóa sau khi Đại Bỉ Tông Môn hạ màn!'); return 'khong_tick'; }
-        delete d.biCanhTop3; if (!run.tongMon) run.tongMon = {}; run.tongMon.realm = { open: true, openUntil: namNow + 10, explorers: topVao.slice() };
+         delete d.biCanhTop3; d.biCanhRealm = { open: true, openUntil: namNow + 10, explorers: topVao.slice() };
         var bkBc = d.baoKho || { items: {}, congHien: {} }, allIt = (TT.content && TT.content.items) ? Array.from(TT.content.items.values()).filter(function (it) { return it && it.loai !== 'lenh_bai' && (it.pham_cap || 1) >= 2 && (it.pham_cap || 1) <= 6; }) : [];
         var tenDs = [], vatNop = [];
         topVao.forEach(function (nid) {
@@ -2101,11 +2101,12 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
       });
             tt.on('timePass', function () {
         var r = safe(function () { return TT.state().run; }, null); if (!r || r.ketThuc || !r.nhanVat) return;
-                var nvFix = r.nhanVat, mapPc = { phe: 'ha', kem: 'ha', vo: 'ha', pham: 'trung', thuong: 'trung', kha: 'thuong', tot: 'thuong', thien_tai: 'cuc', thien_kieu: 'cuc' }, okPc = ['ha', 'trung', 'thuong', 'cuc'];
-                if (!Array.isArray(nvFix.phamChat) || nvFix.phamChat.length !== 6 || nvFix.phamChat.some(function (x) { return okPc.indexOf(x) === -1; })) {
-          var rawPc = Array.isArray(nvFix.phamChat) ? nvFix.phamChat.find(function (x) { return x && (okPc.indexOf(x) !== -1 || mapPc[x]); }) : nvFix.phamChat;
-          nvFix.phamChat = Array(6).fill(okPc.indexOf(rawPc) !== -1 ? rawPc : (mapPc[rawPc] || 'trung'));
+            var nvFix = r.nhanVat, okPc = ['phe', 'pham', 'thuong', 'kha', 'tot', 'thien_tai', 'thien_kieu'], fixCu = { ha: 'phe', trung: 'pham', thuong: 'thuong', cuc: 'thien_kieu' };
+        if (!Array.isArray(nvFix.phamChat) || nvFix.phamChat.length !== 6 || nvFix.phamChat.some(function (x) { return okPc.indexOf(x) === -1; })) {
+          var rawPc = Array.isArray(nvFix.phamChat) ? nvFix.phamChat.find(function (x) { return x && (okPc.indexOf(x) !== -1 || fixCu[x]); }) : nvFix.phamChat;
+          nvFix.phamChat = Array(6).fill(okPc.indexOf(rawPc) !== -1 ? rawPc : (fixCu[rawPc] || 'pham'));
         }
+
         if (!Number.isFinite(Number(nvFix.thuongThe))) nvFix.thuongThe = 0;
         if (!Number.isFinite(Number(nvFix.tucTue))) nvFix.tucTue = 0;
         dongBoTenTongMonBanDo(r); var namNay = Math.floor(Number(r.nam || 1000)), d = getData(r), fac = getMyFaction(r);
@@ -2166,9 +2167,10 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
           });
         }
 
-                if (r.tongMon && r.tongMon.realm && r.tongMon.realm.open && namNay < r.tongMon.realm.openUntil) {
-          (r.tongMon.realm.explorers || []).forEach(function (nid) { var n = r.npc && r.npc[nid]; if (n && n.song !== false) n.tuVi = (Number(n.tuVi) || 0) + 180 * ((Number(n.canhGioi) || 0) + 1); });
+               if (d.biCanhRealm && d.biCanhRealm.open && namNay < d.biCanhRealm.openUntil) {
+          (d.biCanhRealm.explorers || []).forEach(function (nid) { var n = r.npc && r.npc[nid]; if (n && n.song !== false) n.tuVi = (Number(n.tuVi) || 0) + 180 * ((Number(n.canhGioi) || 0) + 1); });
         }
+
         var tqNpc = d.tamQuyenId && r.npc && r.npc[d.tamQuyenId];
         if (tqNpc && tqNpc.song !== false && !tqNpc.daChet && !d.daiHoi) {
           if (Array.isArray(d.biCanhTop3) && d.biCanhTop3.length > 0) {
@@ -2227,9 +2229,11 @@ if (d.daiHoi) { var gDh = 0; while (d.daiHoi && (Number(d.daiHoi.step) || 0) < 3
                 ready: function (tt) {
       TT = tt; mountFab();
                     safe(function () {
-        var st0 = tt.state && tt.state(), r0 = st0 && st0.run, nv0 = r0 && r0.nhanVat, ok0 = ['ha', 'trung', 'thuong', 'cuc'];
+        var st0 = tt.state && tt.state(), r0 = st0 && st0.run, nv0 = r0 && r0.nhanVat, ok0 = ['phe', 'pham', 'thuong', 'kha', 'tot', 'thien_tai', 'thien_kieu'], map0 = { ha: 'phe', trung: 'pham', thuong: 'thuong', cuc: 'thien_kieu' };
         if (r0 && nv0) {
-          var needSave = Boolean(r0.giaPhaMod) || !Array.isArray(nv0.congPhap) || !Number.isFinite(Number(nv0.tucTue));
+                    var sv0 = tt.core && tt.core['kernel/save_validation'];
+          var needSave = Boolean(r0.giaPhaMod) || Boolean(r0.tongMon) || !Array.isArray(nv0.congPhap) || !Number.isFinite(Number(nv0.tucTue));
+          if (r0.tongMon && (!sv0 || !sv0.validRun(r0))) delete r0.tongMon;
           if (r0.giaPhaMod) {
             var d0 = getData(r0);
             if (!d0.giaPhaMod) d0.giaPhaMod = r0.giaPhaMod;
@@ -2238,9 +2242,10 @@ if (d.daiHoi) { var gDh = 0; while (d.daiHoi && (Number(d.daiHoi.step) || 0) < 3
           if (!Array.isArray(nv0.congPhap)) nv0.congPhap = [];
           if (!Number.isFinite(Number(nv0.tucTue))) nv0.tucTue = 0;
           if (!Number.isFinite(Number(nv0.thuongThe))) nv0.thuongThe = 0;
-          var raw0 = Array.isArray(nv0.phamChat) ? nv0.phamChat.find(function (x) { return ok0.indexOf(x) !== -1; }) : 'trung';
-          if (!Array.isArray(nv0.phamChat) || nv0.phamChat.length !== 6 || nv0.phamChat.some(function (x) { return ok0.indexOf(x) === -1; })) needSave = true;
-          nv0.phamChat = Array(6).fill(raw0 || 'trung');
+                 var raw0 = Array.isArray(nv0.phamChat) ? nv0.phamChat.find(function (x) { return ok0.indexOf(x) !== -1 || map0[x]; }) : nv0.phamChat;
+       var fixedPc0 = ok0.indexOf(raw0) !== -1 ? raw0 : (map0[raw0] || 'pham');
+       if (!Array.isArray(nv0.phamChat) || nv0.phamChat.length !== 6 || nv0.phamChat.some(function (x) { return ok0.indexOf(x) === -1; })) needSave = true;
+       nv0.phamChat = Array(6).fill(fixedPc0);
           if (nv0.chiSo && typeof nv0.chiSo === 'object') {
             ['can_cot', 'ngo_tinh', 'than_thuc', 'than_phap', 'khi_van', 'dao_tam', 'tam_ma'].forEach(function (k) {
               if (!Number.isFinite(Number(nv0.chiSo[k]))) { nv0.chiSo[k] = k === 'tam_ma' ? 0 : 10; needSave = true; }
