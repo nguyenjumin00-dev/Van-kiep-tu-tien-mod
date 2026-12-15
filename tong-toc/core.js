@@ -147,10 +147,18 @@ function taoThePhanToc(run, pt, idx, redraw) {
   function tenCanhGioi(cg, tcg) { var c = Math.max(0, Math.min(TEN_CG.length - 1, Math.floor(Number(cg) || 0))); return c === 0 ? 'Phàm Nhân' : (TEN_CG[c] + ' ' + (TEN_TCG[Math.max(0, Math.min(3, Math.floor(Number(tcg) || 0)))] || 'Sơ kỳ')); }
   function getTierList(kind) { return kind === 'clan' ? CLAN_TIERS : SECT_TIERS; }
   function getTierInfo(adm, live) { var list = getTierList(adm && adm.kind), raw = (live && (live.tier || live.tang)) || (adm && adm.tier) || list[0].key; return list.find(function (t) { return t.key === raw || t.lv === Number(raw); }) || list[0]; }
-  function getMyFaction(run) { var adms = (run && run.admin) || {}, keys = Object.keys(adms); for (var i = 0; i < keys.length; i++) { var k = keys[i], a = adms[k]; if (a && (a.kind === 'sect' || a.kind === 'clan') && (a.role === 'head' || a.role === 'ancestor' || a.isPlayer)) return { id: k, adm: a, live: (run.factionLive && run.factionLive[k]) || {}, ov: (run.factionOverlay && run.factionOverlay[k]) || {}, seats: (run.factionSeats && run.factionSeats[k]) || {} }; } return null; }
-        function dongBoTenTongMonBanDo(r) {
+    function getMyFaction(run) {
+    var adms = (run && run.admin) || {}, list = Object.keys(adms).map(function (k) {
+      var a = adms[k];
+      if (!a || (a.kind !== 'sect' && a.kind !== 'clan') || (a.role !== 'head' && a.role !== 'ancestor' && !a.isPlayer)) return null;
+      var live = (run.factionLive && run.factionLive[k]) || {}, ov = (run.factionOverlay && run.factionOverlay[k]) || {};
+      return { id: k, adm: a, live: live, ov: ov, seats: (run.factionSeats && run.factionSeats[k]) || {}, lv: getTierInfo(a, live).lv || 1 };
+    }).filter(Boolean);
+    list.sort(function (x, y) { return ((y.adm.kind === 'sect' ? 1 : 0) - (x.adm.kind === 'sect' ? 1 : 0)) || (y.lv - x.lv); });
+    return list[0] || null;
+  }
+    function dongBoTenTongMonBanDo(r) {
     if (!r) return;
-    var IC_MAP = ['', '⛩️', '🏯', '🏛️', '🐉', '👑'], myPin = null;
     var curSeed = String(r.seed || ''), fl = r.factionLive || (r.factionLive = {}), fo = r.factionOverlay || {}, adms = r.admin || {};
     if (r.noiChon) Object.keys(r.noiChon).forEach(function (k) { var nc = r.noiChon[k]; if (nc && nc.tenMoi && nc.tenSeed && nc.tenSeed !== curSeed) { delete nc.tenMoi; delete nc.tenSeed; } });
     var ids = Array.from(new Set(Object.keys(fl).concat(Object.keys(adms))));
@@ -160,19 +168,19 @@ function taoThePhanToc(run, pt, idx, redraw) {
       if (!sl) return;
       if (!f && isMe) f = fl[fid] = { id: fid, slot: sl, kind: adm.kind || 'sect' };
       if (!f) return;
-      var ten = adm.ten || adm.name || f.name || f.ten || (fo[fid] && fo[fid].name), cfgIc = getTierInfo(adm, f), ic = IC_MAP[cfgIc.lv] || '🏯';
+      var rawTen = adm.ten || adm.name || f.name || f.ten || (fo[fid] && fo[fid].name) || '';
+      var ten = String(rawTen).replace(/^[⛩️🏯🏛️🐉👑\s]+/, '').trim(), cfgIc = getTierInfo(adm, f);
       f.slot = sl; f.tier = cfgIc.key; f.tang = cfgIc.key; f.p = Math.max(Number(f.p) || 0, Number(adm.power) || 0, cfgIc.p);
       if (adm.kind) adm.power = f.p;
       if (ten) { f.ten = ten; f.name = ten; if (adm.kind) { adm.ten = ten; adm.name = ten; } }
       if (fo[fid]) { if (ten) { fo[fid].ten = ten; fo[fid].name = ten; } fo[fid].tier = cfgIc.key; fo[fid].p = f.p; }
-      if (isMe) myPin = { slot: sl, label: ic + ' ' + (ten || 'Bản Môn') + ' (' + '★'.repeat(cfgIc.lv || 1) + ')' };
       if (r.noiChon) {
         if (!r.noiChon[sl]) r.noiChon[sl] = {};
         r.noiChon[sl].loai = cfgIc.loai; r.noiChon[sl].tang = cfgIc.key; r.noiChon[sl].lanh_dia_ban_kinh = cfgIc.bk;
-        if (ten) { r.noiChon[sl].tenMoi = isMe ? (ic + ' ' + ten) : ten; r.noiChon[sl].tenSeed = curSeed; }
+        if (ten) { r.noiChon[sl].tenMoi = ten; r.noiChon[sl].tenSeed = curSeed; }
       }
     });
-    if (myPin && TT && TT.hud && typeof TT.hud.setState === 'function') safe(function () { TT.hud.setState(function (s) { var g = s && s.guide; return (!g || g.isMySect) ? { guide: Object.assign({}, myPin, { isMySect: true }) } : {}; }); });
+    if (TT && TT.hud && typeof TT.hud.setState === 'function') safe(function () { TT.hud.setState(function (s) { return (s && s.guide && s.guide.isMySect) ? { guide: null } : {}; }); });
     if (TT && TT.game && TT.game.store) safe(function () { if (typeof TT.game.store.set === 'function') TT.game.store.set('run', r); TT.game.store.setState(function (p) { return Object.assign({}, p, { run: r }); }); });
   }
     function syncTongMon(run, fac, deltaLt, deltaUd, deltaPow, deltaDef) {
@@ -1877,8 +1885,8 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
         var duDk = curLt >= nxt.reqLt && curUd >= nxt.reqUd && curPow >= nxt.reqPow && curDef >= nxt.reqDef && curCg >= nxt.reqCg;
         var reqBox = el('div', 'padding:6px 8px;background:#fffaf0;border:1px dashed #8c6239;border-radius:5px;font-size:10.5px;line-height:1.45;');
         var ck = function (ok, txt) { return '<span style="color:' + (ok ? '#15803d' : '#b91c1c') + ';font-weight:700;">' + (ok ? '✓ ' : '✗ ') + txt + '</span>'; };
-        reqBox.innerHTML = '<div style="font-weight:700;color:#7a1f1a;margin-bottom:2px;">📋 Điều kiện lên ' + nxt.ten.split(' · ')[1] + ':</div>' +
-          [ck(curLt >= nxt.reqLt, 'Kho ' + num(curLt) + '/' + num(nxt.reqLt) + ' LT'), ck(curUd >= nxt.reqUd, 'Uy danh ' + curUd + '/' + nxt.reqUd), ck(curPow >= nxt.reqPow, 'Thế lực ' + curPow + '/' + nxt.reqPow), ck(curDef >= nxt.reqDef, 'Phòng thủ ' + curDef + '/' + nxt.reqDef), ck(curCg >= nxt.reqCg, 'Chưởng môn ' + TEN_CG[nxt.reqCg])].join(' · ');
+                reqBox.innerHTML = '<div style="font-weight:700;color:#7a1f1a;margin-bottom:2px;">📋 Điều kiện lên ' + nxt.ten.split(' · ')[1] + ':</div>' +
+          [ck(curLt >= nxt.reqLt, 'Kho ' + num(curLt) + '/' + num(nxt.reqLt) + ' LT'), ck(curUd >= nxt.reqUd, 'Uy danh ' + Math.floor(curUd) + '/' + nxt.reqUd), ck(curPow >= nxt.reqPow, 'Thế lực ' + Math.floor(curPow) + '/' + nxt.reqPow), ck(curDef >= nxt.reqDef, 'Phòng thủ ' + Math.floor(curDef) + '/' + nxt.reqDef), ck(curCg >= nxt.reqCg, 'Chưởng môn ' + TEN_CG[nxt.reqCg])].join(' · ');
         box.append(reqBox, btn(duDk ? ('⬆ Thăng Phẩm (' + nxt.ten.split(' · ')[1] + ')') : '🔒 Chưa Đủ Điều Kiện Thăng Phẩm', function () { TT.game.modAction(MOD_ID, 'tm_quan_tri', { act: 'thang_pham' }); redraw(); }, duDk, !duDk));
       } else box.append(btn('👑 Đã Đạt Ngũ Phẩm', function () {}, false, true));
 
@@ -2485,9 +2493,22 @@ if (d.daiHoi) { var gDh = 0; while (d.daiHoi && (Number(d.daiHoi.step) || 0) < 3
         var obsTimer = null, chayQuetDom = function () {
           obsTimer = null;
           var rNow = safe(function () { return TT.state().run; }, null), dNow = rNow ? getData(rNow) : {};
-          if (rNow && !rNow.ketThuc && rNow.npc) {
+                    if (rNow && !rNow.ketThuc && rNow.npc) {
             var btns = document.getElementsByTagName('button');
             for (var bi = 0; bi < btns.length; bi++) { if (btns[bi].textContent && btns[bi].textContent.indexOf('thu thần thông') !== -1) { btns[bi].click(); break; } }
+            var myF = getMyFaction(rNow), myTen = myF && ((myF.live && (myF.live.name || myF.live.ten)) || myF.adm.name || myF.adm.ten);
+            if (myF && myTen) {
+              var icBadge = ['', '⛩️', '🏯', '🏛️', '🐉', '👑'][getTierInfo(myF.adm, myF.live).lv || 1] || '🏯';
+              var spans = document.querySelectorAll('span,div');
+              for (var si = 0; si < spans.length; si++) {
+                var elM = spans[si];
+                if (elM.children.length === 0 && elM.textContent && elM.textContent.trim() === myTen && elM.parentElement && !elM.parentElement.dataset.tdPin) {
+                  elM.parentElement.dataset.tdPin = '1';
+                  elM.style.cssText += ';background:linear-gradient(90deg,#7a1f1a,#b45309);color:#fef3c7;padding:1px 6px;border-radius:99px;border:1px solid #fbbf24;box-shadow:0 0 8px rgba(245,158,11,.85);font-weight:700;';
+                  elM.textContent = icBadge + ' ' + myTen;
+                }
+              }
+            }
             var curSeed = String(rNow.seed || '') + '_k' + (rNow.kiep || 1);
             var dsCon = layDanhSachNPC(rNow, 'con_chau').map(function (x) { return x.key; });
             if (dNow._seenConSeed !== curSeed) { dNow._seenConSeed = curSeed; dNow._seenConIds = dsCon.slice(); }
