@@ -57,19 +57,24 @@ function taoThePhanToc(run, pt, idx, redraw) {
     du.forEach(function (t) { if (t !== cha && t !== me) { if (!cha) cha = t; else if (!me) me = t; } });
     return { cha: cha, me: me };
   }
-  function vaLichSuToTien(gp, tenCur) {
+    function vaLichSuToTien(gp, tenCur) {
     var ls = (gp && Array.isArray(gp.lichSuToTien)) ? gp.lichSuToTien : [];
     ls.forEach(function (r, i) {
       if (!r || typeof r !== 'object') return;
-      var ke = (ls[i + 1] && ls[i + 1].ten) || tenCur || '', cha = r.chaTen === 'Chưa rõ' ? '' : String(r.chaTen || ''), me = r.meTen === 'Chưa rõ' ? '' : String(r.meTen || '');
+      var ke = (ls[i + 1] && ls[i + 1].ten) || tenCur || '';
+      var cha = r.chaTen === 'Chưa rõ' ? '' : String(r.chaTen || '').trim();
+      var me = r.meTen === 'Chưa rõ' ? '' : String(r.meTen || '').trim();
+      if (cha === r.ten) cha = ''; if (me === r.ten) me = '';
       if (r.ten && r.gioiTinh != null) {
-        var nu = laNu(r.gioiTinh), mine = nu ? me : cha, other = nu ? cha : me, t;
-        if (other === r.ten) { if (!mine || mine === r.ten) { mine = r.ten; other = ''; } else { t = mine; mine = other; other = t; } }
+        var nu = laNu(r.gioiTinh), mine = nu ? me : cha, other = nu ? cha : me;
+        if (other === r.ten && mine && mine !== r.ten) { var tmp = mine; mine = other; other = tmp; }
         cha = nu ? other : mine; me = nu ? mine : other;
       }
       if (cha === ke) cha = ''; if (me === ke) me = '';
       if (cha && cha === me) me = '';
-      r.ten = r.ten || 'Chưa rõ'; r.chaTen = cha || 'Chưa rõ'; r.meTen = me || 'Chưa rõ';
+      r.ten = r.ten || 'Chưa rõ';
+      r.chaTen = cha || 'Chưa rõ';
+      r.meTen = me || 'Chưa rõ';
     });
   }
   function moBangChonKeThuaV2(run, listCon, khiChet) {
@@ -2191,11 +2196,24 @@ if (d.daiHoi) { var gDh = 0; while (d.daiHoi && (Number(d.daiHoi.step) || 0) < 3
               nv.phamChat = Array(12).fill(ok.indexOf(raw) !== -1 ? raw : (mapPc[raw] || 'trung'));
             }
           };
-          ['tocDoTuLuyen', 'rawCultivationSpeed'].forEach(function (fn) {
-            if (typeof ch[fn] === 'function') { var orig = ch[fn]; ch[fn] = function (e, n) { fixNv(e && e.run ? e.run.nhanVat : e); return orig.apply(this, arguments); }; }
+                    ['tocDoTuLuyen', 'rawCultivationSpeed'].forEach(function (fn) {
+            if (typeof ch[fn] === 'function') {
+              var orig = ch[fn];
+              ch[fn] = function (e, n) {
+                var nvA = e && e.run ? e.run.nhanVat : e;
+                var nvB = n && n.nhanVat ? n.nhanVat : n;
+                [nvA, nvB].forEach(function (x) {
+                  if (!x || typeof x !== 'object') return;
+                  fixNv(x);
+                  x.canhGioi = Number.isFinite(Number(x.canhGioi)) ? Number(x.canhGioi) : 0;
+                  x.tieuCanhGioi = Number.isFinite(Number(x.tieuCanhGioi)) ? Number(x.tieuCanhGioi) : 0;
+                  x.tuVi = Number.isFinite(Number(x.tuVi)) ? Number(x.tuVi) : 0;
+                });
+                var kq = orig.apply(this, arguments);
+                return (typeof kq === 'number' && !Number.isFinite(kq)) ? 0 : kq;
+              };
+            }
           });
-        }
-      });
       safe(function () {
         var fac = tt.core && tt.core['world/faction'];        
         if (fac && typeof fac.computeScale === 'function' && !fac._tdScalePatched) {
