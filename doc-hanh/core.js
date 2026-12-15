@@ -6,7 +6,8 @@
   var TT = null, MOD = null, WIN = null, FAB = null;
   var MOD_ID = 'doc_hanh';
   var MOD_VER = '1.0.0';
-  var GH_BASE = 'https://raw.githubusercontent.com';
+    var GH_BASE = ['https://raw.githubusercontent', '.com/nguyenjumin00-dev/Van-kiep-tu-tien-mod/main/doc-hanh/'].join('');
+
   var LS_KEY = 'mod:' + MOD_ID + ':cfg';
 
   var CFG = Object.assign({
@@ -253,21 +254,27 @@
       }
       return 'khong_tick';
     });
-    mod.addAction('dh_luan_hoi_tb', function (ctx, p) {
+        mod.addAction('dh_luan_hoi_tb', function (ctx, p) {
       var d = getData(ctx.run), nv = ctx.run && ctx.run.nhanVat; if (!nv) return 'khong_tick';
+      var curSeed = String(ctx.run.seed || '') + '_k' + (ctx.run.kiep || 1);
       if (p.act === 'an_ky') {
         var o = d.tb[p.key]; if (!o || o.lost) return 'khong_tick';
         var lh = safe(function () { return JSON.parse(localStorage.getItem(LS_LUAN_HOI) || '{}'); }, {});
-        lh[p.key] = { pham: o.pham }; try { localStorage.setItem(LS_LUAN_HOI, JSON.stringify(lh)); } catch (_) {}
+        if (lh.seed && lh.seed !== curSeed) lh = {};
+        lh.seed = curSeed; lh[p.key] = { pham: o.pham };
+        try { localStorage.setItem(LS_LUAN_HOI, JSON.stringify(lh)); } catch (_) {}
         toast('☯ Đã ấn ký ' + TB_TEN[p.key] + ' vào Luân Hồi Ấn!');
       } else if (p.act === 'ke_thua') {
         var raw = safe(function () { return JSON.parse(localStorage.getItem(LS_LUAN_HOI) || 'null'); }, null);
-        if (!raw || raw.seed === String(ctx.run.seed || '')) return 'khong_tick';
-        try { localStorage.removeItem(LS_LUAN_HOI); } catch (_) {}
+        var coKt = raw && raw.seed && raw.seed !== curSeed;
+        if (coKt) { try { localStorage.removeItem(LS_LUAN_HOI); } catch (_) {} }
         var bm = TT.core && TT.core['character/tui_do'], kt = [];
+        var manh = (nv.kinhMach && nv.kinhMach.manh) || [], daDat = new Set(manh.map(function (m) { return m.item; }));
         [['kiem', KIEM_ID], ['giap', GIAP_ID], ['cp', CP_ID]].forEach(function (x) {
-          var pCu = Number(raw[x[0]] && raw[x[0]].pham) || 0;
-          if (pCu > 0) { var pM = Math.max(1, pCu - 1); if (bm && bm.nhanVaoTui) bm.nhanVaoTui(ctx, x[1], 1, 'mod'); else nv.tuiDo[x[1]] = (nv.tuiDo[x[1]] || 0) + 1; d.tb[x[0]] = { pham: pM, exp: 0, lost: false }; kt.push(TB_TEN[x[0]] + ' [' + PHAM_NAMES[pM] + ']'); }
+          var pCu = coKt ? (Number(raw[x[0]] && raw[x[0]].pham) || 0) : 0;
+          if (pCu > 0) { var pM = Math.max(1, pCu - 1); d.tb[x[0]] = { pham: pM, exp: 0, lost: false }; kt.push(TB_TEN[x[0]] + ' [' + PHAM_NAMES[pM] + ']'); }
+          var coTrongTui = (nv.tuiDo && nv.tuiDo[x[1]] > 0) || daDat.has(x[1]);
+          if (!coTrongTui && !(d.tb[x[0]] && d.tb[x[0]].lost)) { if (bm && bm.nhanVaoTui) bm.nhanVaoTui(ctx, x[1], 1, 'mod'); else nv.tuiDo[x[1]] = (nv.tuiDo[x[1]] || 0) + 1; }
         });
         if (kt.length) toast('🌀 Luân Hồi Ấn hiển linh: Kế thừa ' + kt.join(', ') + '!');
       }
@@ -531,13 +538,13 @@
     rBot.append(btn('📋 Sao Chép', function () { ta.select(); try { navigator.clipboard.writeText(ta.value); } catch (_) {} toast('Đã sao chép!'); }, true), btn('✕ Đóng', function () { ov.remove(); }, false));
     soi(''); ov.append(rTop, ta, rBot); document.body.appendChild(ov);
   }
-  function toggleWindow() {
-    if (WIN) { WIN.remove(); WIN = null; return; }
+    function toggleWindow() {
+    if (WIN) { var daMo = document.body && document.body.contains(WIN); WIN.remove(); WIN = null; if (daMo) return; }
     var isMob = window.innerWidth <= 768;
     WIN = el('div', isMob ? 'position:fixed;inset:0;width:100vw;height:100dvh;z-index:2147482310;background:#f0fdfa;color:#134e4a;display:flex;flex-direction:column;font-family:"Noto Serif",Georgia,serif;overflow:hidden;padding-top:env(safe-area-inset-top);'
       : 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(94vw,720px);height:min(86vh,700px);z-index:2147482310;background:#f0fdfa;color:#134e4a;border:2px solid #0f766e;border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.55);display:flex;flex-direction:column;font-family:"Noto Serif",Georgia,serif;overflow:hidden;');
     var head = el('div', 'display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1.5px solid #2dd4bf;background:linear-gradient(90deg,#115e59,#0f766e);flex-shrink:0;');
-    head.append(el('span', 'font-size:17px;', '⚔'), el('span', 'flex:1;font-weight:700;font-size:13.5px;color:#f0fdfa;', 'Thiên Đạo : Độc Hành Tu Tiên v' + MOD_VER), btn('🛠', moDevInspector, false), btn('🔄', function () { checkUpdate(true); }, false), btn('✕', function () { WIN.remove(); WIN = null; }, false));
+    head.append(el('span', 'font-size:17px;', '⚔'), el('span', 'flex:1;font-weight:700;font-size:13.5px;color:#f0fdfa;', 'Thiên Đạo : Độc Hành Tu Tiên v' + MOD_VER), btn('🛠', moDevInspector, false), btn('🔄', function () { checkUpdate(true); }, false), btn('✕', function () { if (WIN) WIN.remove(); WIN = null; }, false));
     var tabBar = el('div', 'display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:6px;border-bottom:1px solid #99f6e4;background:#ccfbf1;flex-shrink:0;');
     var body = el('div', 'flex:1;overflow-y:auto;padding:10px;display:grid;align-content:start;gap:8px;font-size:12px;-webkit-overflow-scrolling:touch;');
     function redraw() {
@@ -554,21 +561,23 @@
     WIN.append(head, tabBar, body); document.body.appendChild(WIN); redraw();
   }
   // --- [KHỐI 12/13] ---
-    function mountFab() {
-    if (FAB || !document.body) return;
-    var b = el('button', 'position:fixed;z-index:2147482180;width:48px;height:48px;padding:0;border-radius:14px;border:2px solid #2dd4bf;background:linear-gradient(145deg,#115e59,#042f2e);display:grid;place-items:center;box-shadow:0 4px 14px rgba(0,0,0,.6),inset 0 0 0 2px #99f6e4;touch-action:none;user-select:none;cursor:pointer;', '');
+  function mountFab() {
+    if (!document.body) return;
+    if (FAB && document.body.contains(FAB)) return;
+    var old = document.getElementById('td-dh-fab'); if (old) old.remove();
+    var b = el('button', 'position:fixed;z-index:2147482180;width:48px;height:48px;padding:0;border-radius:14px;border:2px solid #2dd4bf;background:linear-gradient(145deg,#115e59,#042f2e);display:grid;place-items:center;box-shadow:0 4px 14px rgba(0,0,0,.6),inset 0 0 0 2px #99f6e4;touch-action:none;user-select:none;-webkit-tap-highlight-color:transparent;cursor:pointer;', '');
+    b.id = 'td-dh-fab'; b.type = 'button';
     var seal = el('div', 'width:34px;height:34px;border-radius:9px;border:1.5px solid #14b8a6;background:radial-gradient(circle,#0f766e,#042f2e);display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;line-height:1;', '');
     seal.append(el('span', 'font-size:17px;', '⚔'), el('span', 'font-size:7.2px;font-weight:700;color:#ccfbf1;letter-spacing:.4px;margin-top:1px;', 'ĐỘC HÀNH'));
     b.appendChild(seal);
-    var clamp = function (x, y) { return { x: Math.min(Math.max(4, x), window.innerWidth - 50), y: Math.min(Math.max(4, y), window.innerHeight - 50) }; };
+    var clamp = function (x, y) { return { x: Math.min(Math.max(4, x), window.innerWidth - 52), y: Math.min(Math.max(4, y), window.innerHeight - 52) }; };
     var pos = clamp(CFG.fabPos ? CFG.fabPos.x : 10, CFG.fabPos ? CFG.fabPos.y : Math.round(window.innerHeight * 0.22)), drag = null;
     var apply = function () { b.style.left = pos.x + 'px'; b.style.top = pos.y + 'px'; }; apply();
-    b.addEventListener('pointerdown', function (e) { drag = { x: e.clientX, y: e.clientY, px: pos.x, py: pos.y, moved: false }; safe(function () { b.setPointerCapture(e.pointerId); }); });
-    b.addEventListener('pointermove', function (e) { if (!drag) return; var dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (!drag.moved && Math.hypot(dx, dy) > 6) drag.moved = true; if (drag.moved) { pos = clamp(drag.px + dx, drag.py + dy); apply(); } });
-    var lastOpen = 0, openM = function () { var t = Date.now(); if (t - lastOpen < 350) return; lastOpen = t; toggleWindow(); };
-    b.addEventListener('pointerup', function () { if (!drag) return; var m = drag.moved; drag = null; if (m) { CFG.fabPos = pos; saveCfg(); } else openM(); });
+    b.addEventListener('pointerdown', function (e) { drag = { id: e.pointerId, x: e.clientX, y: e.clientY, px: pos.x, py: pos.y, moved: false }; });
+    b.addEventListener('pointermove', function (e) { if (!drag || e.pointerId !== drag.id) return; var dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (!drag.moved && Math.hypot(dx, dy) > 8) drag.moved = true; if (drag.moved) { pos = clamp(drag.px + dx, drag.py + dy); apply(); } });
+    var finishDrag = function (e) { if (!drag || e.pointerId !== drag.id) return; var m = drag.moved; drag = null; if (m) { CFG.fabPos = pos; saveCfg(); } else toggleWindow(); };
+    b.addEventListener('pointerup', finishDrag);
     b.addEventListener('pointercancel', function () { drag = null; });
-    b.onclick = function (e) { e.preventDefault(); e.stopPropagation(); openM(); };
     window.addEventListener('resize', function () { pos = clamp(pos.x, pos.y); apply(); });
     document.body.appendChild(b); FAB = b;
   }
@@ -578,9 +587,9 @@
     if (mauGoc) {
       var kVoCau = '. . 5 4 f 4 5 . .\n. 4 3 2 1 2 3 4 .\n5 3 2 1 0 1 2 3 5\n4 2 1 0 0 0 1 2 4\ne 1 0 0 D 0 0 1 c\n4 2 1 0 0 0 1 2 4\n5 3 2 1 b 1 2 3 5\n. 4 3 2 1 2 3 4 .\n. . 5 4 d 4 5 . .';
       var kHonDon = '. . 5 5 4 f 4 5 5 . .\n. 4 3 3 2 1 2 3 3 4 .\n5 3 2 2 1 0 1 2 2 3 5\n5 3 2 1 0 0 0 1 2 3 5\n4 2 1 0 0 0 0 0 1 2 4\ne 1 0 0 0 D 0 0 0 1 c\n4 2 1 0 0 0 0 0 1 2 4\n5 3 2 1 0 0 0 1 2 3 5\n5 3 2 2 1 b 1 2 2 3 5\n. 4 3 3 2 1 2 3 3 4 .\n. . 5 5 4 d 4 5 5 . .';
-      mod.addContent({ 'the_chat/doc_hanh.yaml': [
-        Object.assign({}, mauGoc, { id: TC_VO_CAU, ten: 'Vô Cấu Linh Thể', ti_le: 4, gia_chon: 80, khuon: kVoCau, dac_tinh: { toc_do: 0.25, khang_tam_ma: 0.2, khang_hieu_ung: 0.15, duoc_khang: 0.2 }, mo_ta: 'Cơ thể thanh tịnh vô cấu, linh lực +20%, đột phá +10%, kháng tâm ma +20%.' }),
-        Object.assign({}, mauGoc, { id: TC_HON_DON, ten: 'Hỗn Độn Thần Thể', ti_le: 3, gia_chon: 200, khuon: kHonDon, dac_tinh: { toc_do: 0.4, khi_huyet: 2.0, ho_the: 0.1, khang_tam_ma: 0.3, uy_luc_he: { kim: 0.15, moc: 0.15, thuy: 0.15, hoa: 0.15, tho: 0.15, bang: 0.15, loi: 0.15, phong: 0.15, am: 0.15 } }, mo_ta: 'Bản nguyên Hỗn Độn, kinh mạch 11×11, khí huyết +200%, linh lực +35%, đột phá +15%.' })
+            mod.addContent({ 'the_chat/doc_hanh.yaml': [
+        Object.assign({}, mauGoc, { id: TC_VO_CAU, ten: 'Vô Cấu Linh Thể', ti_le: 4, gia_chon: 80, khuon: kVoCau, vung: undefined, dac_tinh: { toc_do: 0.25, khang_tam_ma: 0.2, khang_hieu_ung: 0.15, duoc_khang: 0.2 }, mo_ta: 'Cơ thể thanh tịnh vô cấu, linh lực +20%, đột phá +10%, kháng tâm ma +20%.' }),
+        Object.assign({}, mauGoc, { id: TC_HON_DON, ten: 'Hỗn Độn Thần Thể', ti_le: 3, gia_chon: 200, khuon: kHonDon, vung: undefined, dac_tinh: { toc_do: 0.4, khi_huyet: 2.0, ho_the: 0.1, khang_tam_ma: 0.3, uy_luc_he: { kim: 0.15, moc: 0.15, thuy: 0.15, hoa: 0.15, tho: 0.15, bang: 0.15, loi: 0.15, phong: 0.15, am: 0.15 } }, mo_ta: 'Bản nguyên Hỗn Độn, kinh mạch 11×11, khí huyết +200%, linh lực +35%, đột phá +15%.' })
       ] });
     }
     mod.addContent({ 'vat_pham/doc_hanh_tam_bao.yaml': [
