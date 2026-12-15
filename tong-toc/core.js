@@ -2325,18 +2325,32 @@ if (d.daiHoi) { var gDh = 0; while (d.daiHoi && (Number(d.daiHoi.step) || 0) < 3
                           safe(function () {
         var st0 = tt.state && tt.state(), r0 = st0 && st0.run, nv0 = r0 && r0.nhanVat, ok0 = ['ha', 'trung', 'thuong', 'hoan_my'], map0 = { phe: 'ha', kem: 'ha', vo: 'ha', pham: 'trung', kha: 'thuong', tot: 'thuong', thien_tai: 'thuong', thien_kieu: 'thuong', cuc: 'hoan_my' };
         if (r0 && nv0) {
-                 var sv0 = tt.core && tt.core['kernel/save_validation'];
-       var needSave = Boolean(r0.giaPhaMod) || Boolean(r0.tongMon) || Boolean(st0.saveWarning) || !Array.isArray(nv0.congPhap) || !Number.isFinite(Number(nv0.tucTue));
+                        var sv0 = tt.core && tt.core['kernel/save_validation'], needSave = Boolean(r0.giaPhaMod || r0.tongMon || r0._tdThaiEscape || st0.saveWarning);
+       var donCaySo = function (obj, lv) {
+         if (!obj || typeof obj !== 'object' || lv > 25) return;
+         Object.keys(obj).forEach(function (k) {
+           var v = obj[k];
+           if (typeof v === 'number' && !Number.isFinite(v)) { obj[k] = 0; needSave = true; }
+           else if (v && typeof v === 'object') donCaySo(v, lv + 1);
+         });
+       };
+       donCaySo(r0, 0);
+       if (r0._tdThaiEscape !== void 0) { delete r0._tdThaiEscape; needSave = true; }
        if (r0.tongMon && (!sv0 || !sv0.validRun(r0))) { delete r0.tongMon; needSave = true; }
-       if (r0.giaPhaMod) {
-         var d0 = getData(r0);
-         if (!d0.giaPhaMod) d0.giaPhaMod = r0.giaPhaMod;
-         delete r0.giaPhaMod;
-         needSave = true;
+       if (r0.giaPhaMod) { var d0 = getData(r0); if (!d0.giaPhaMod) d0.giaPhaMod = r0.giaPhaMod; delete r0.giaPhaMod; needSave = true; }
+       if (sv0 && typeof sv0.invalidNpcFields === 'function' && r0.npc) {
+         Object.keys(r0.npc).forEach(function (nid) {
+           var n = r0.npc[nid]; if (!n) return;
+           var bad = sv0.invalidNpcFields(n);
+           if (Array.isArray(bad) && bad.length) {
+             bad.forEach(function (fk) { if (fk === 'thuongThe' || fk === 'haoCam' || fk === 'tuVi') n[fk] = 0; else delete n[fk]; });
+             needSave = true;
+           }
+         });
        }
-       if (!Array.isArray(nv0.congPhap)) nv0.congPhap = [];
-       if (!Number.isFinite(Number(nv0.tucTue))) nv0.tucTue = 0;
-       if (!Number.isFinite(Number(nv0.thuongThe))) nv0.thuongThe = 0;
+       if (!Array.isArray(nv0.congPhap)) { nv0.congPhap = []; needSave = true; }
+       if (!Number.isFinite(Number(nv0.tucTue))) { nv0.tucTue = 0; needSave = true; }
+       if (!Number.isFinite(Number(nv0.thuongThe))) { nv0.thuongThe = 0; needSave = true; }
        var raw0 = Array.isArray(nv0.phamChat) ? nv0.phamChat.find(function (x) { return ok0.indexOf(x) !== -1 || map0[x]; }) : (nv0.phamChat && typeof nv0.phamChat === 'object' ? Object.values(nv0.phamChat)[0] : nv0.phamChat);
        var fixedPc0 = ok0.indexOf(raw0) !== -1 ? raw0 : (map0[raw0] || 'trung');
        if (!Array.isArray(nv0.phamChat) || nv0.phamChat.length !== 6 || nv0.phamChat.some(function (x) { return ok0.indexOf(x) === -1; })) needSave = true;
@@ -2346,9 +2360,9 @@ if (d.daiHoi) { var gDh = 0; while (d.daiHoi && (Number(d.daiHoi.step) || 0) < 3
            if (!Number.isFinite(Number(nv0.chiSo[k]))) { nv0.chiSo[k] = k === 'tam_ma' ? 0 : 10; needSave = true; }
          });
        }
-       if (tt.game && tt.game.store) {
-         tt.game.store.setState(function (p) { return Object.assign({}, p, { run: r0, saveWarning: null }); });
-       }
+       if (tt.game && tt.game.store) tt.game.store.setState(function (p) { return Object.assign({}, p, { run: r0, saveWarning: null }); });
+       var btnDh = Array.from(document.getElementsByTagName('button')).find(function (b) { return b.textContent && b.textContent.trim() === 'Đã hiểu' && b.parentElement && b.parentElement.textContent.indexOf('Dữ liệu lưu có lỗi') !== -1; });
+       if (btnDh) btnDh.click();
        if (needSave && tt.game && typeof tt.game.saveNow === 'function') tt.game.saveNow(r0);
         }
       });
