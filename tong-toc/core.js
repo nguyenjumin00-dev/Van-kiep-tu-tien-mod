@@ -148,8 +148,9 @@ function taoThePhanToc(run, pt, idx, redraw) {
   function getTierList(kind) { return kind === 'clan' ? CLAN_TIERS : SECT_TIERS; }
   function getTierInfo(adm, live) { var list = getTierList(adm && adm.kind), raw = (live && (live.tier || live.tang)) || (adm && adm.tier) || list[0].key; return list.find(function (t) { return t.key === raw || t.lv === Number(raw); }) || list[0]; }
   function getMyFaction(run) { var adms = (run && run.admin) || {}, keys = Object.keys(adms); for (var i = 0; i < keys.length; i++) { var k = keys[i], a = adms[k]; if (a && (a.kind === 'sect' || a.kind === 'clan') && (a.role === 'head' || a.role === 'ancestor' || a.isPlayer)) return { id: k, adm: a, live: (run.factionLive && run.factionLive[k]) || {}, ov: (run.factionOverlay && run.factionOverlay[k]) || {}, seats: (run.factionSeats && run.factionSeats[k]) || {} }; } return null; }
-    function dongBoTenTongMonBanDo(r) {
+        function dongBoTenTongMonBanDo(r) {
     if (!r) return;
+    var IC_MAP = ['', '⛩️', '🏯', '🏛️', '🐉', '👑'], myPin = null;
     var curSeed = String(r.seed || ''), fl = r.factionLive || (r.factionLive = {}), fo = r.factionOverlay || {}, adms = r.admin || {};
     if (r.noiChon) Object.keys(r.noiChon).forEach(function (k) { var nc = r.noiChon[k]; if (nc && nc.tenMoi && nc.tenSeed && nc.tenSeed !== curSeed) { delete nc.tenMoi; delete nc.tenSeed; } });
     var ids = Array.from(new Set(Object.keys(fl).concat(Object.keys(adms))));
@@ -159,17 +160,19 @@ function taoThePhanToc(run, pt, idx, redraw) {
       if (!sl) return;
       if (!f && isMe) f = fl[fid] = { id: fid, slot: sl, kind: adm.kind || 'sect' };
       if (!f) return;
-      var ten = adm.ten || adm.name || f.name || f.ten || (fo[fid] && fo[fid].name), cfgIc = getTierInfo(adm, f);
+      var ten = adm.ten || adm.name || f.name || f.ten || (fo[fid] && fo[fid].name), cfgIc = getTierInfo(adm, f), ic = IC_MAP[cfgIc.lv] || '🏯';
       f.slot = sl; f.tier = cfgIc.key; f.tang = cfgIc.key; f.p = Math.max(Number(f.p) || 0, Number(adm.power) || 0, cfgIc.p);
       if (adm.kind) adm.power = f.p;
       if (ten) { f.ten = ten; f.name = ten; if (adm.kind) { adm.ten = ten; adm.name = ten; } }
       if (fo[fid]) { if (ten) { fo[fid].ten = ten; fo[fid].name = ten; } fo[fid].tier = cfgIc.key; fo[fid].p = f.p; }
+      if (isMe) myPin = { slot: sl, label: ic + ' ' + (ten || 'Bản Môn') + ' (' + '★'.repeat(cfgIc.lv || 1) + ')' };
       if (r.noiChon) {
         if (!r.noiChon[sl]) r.noiChon[sl] = {};
         r.noiChon[sl].loai = cfgIc.loai; r.noiChon[sl].tang = cfgIc.key; r.noiChon[sl].lanh_dia_ban_kinh = cfgIc.bk;
-        if (ten) { r.noiChon[sl].tenMoi = ten; r.noiChon[sl].tenSeed = curSeed; }
+        if (ten) { r.noiChon[sl].tenMoi = isMe ? (ic + ' ' + ten) : ten; r.noiChon[sl].tenSeed = curSeed; }
       }
     });
+    if (myPin && TT && TT.hud && typeof TT.hud.setState === 'function') safe(function () { TT.hud.setState(function (s) { var g = s && s.guide; return (!g || g.isMySect) ? { guide: Object.assign({}, myPin, { isMySect: true }) } : {}; }); });
     if (TT && TT.game && TT.game.store) safe(function () { if (typeof TT.game.store.set === 'function') TT.game.store.set('run', r); TT.game.store.setState(function (p) { return Object.assign({}, p, { run: r }); }); });
   }
     function syncTongMon(run, fac, deltaLt, deltaUd, deltaPow, deltaDef) {
@@ -2160,11 +2163,12 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
     }
   }
 
-    function mountFab() {
+        function mountFab() {
     if (FAB || !document.body) return;
-    var b = el('button', 'position:fixed;z-index:2147482180;width:48px;height:48px;padding:0;border-radius:50%;border:2px solid #f59e0b;background:radial-gradient(circle at 35% 30%,#991b1b,#450a0a);display:grid;place-items:center;box-shadow:0 4px 12px rgba(0,0,0,.55),inset 0 0 0 2px #fde68a;touch-action:none;user-select:none;cursor:pointer;', '');
-    var yy = el('div', 'width:26px;height:26px;border-radius:50%;border:1.5px solid #f59e0b;background:radial-gradient(circle at 50% 25%,#7a1f1a 11%,#fef3c7 12% 49%,transparent 50%),radial-gradient(circle at 50% 75%,#fef3c7 11%,#7a1f1a 12% 49%,transparent 50%),linear-gradient(90deg,#fef3c7 50%,#7a1f1a 50%);pointer-events:none;box-shadow:0 1px 3px rgba(0,0,0,.5);', '');
-    b.appendChild(yy);
+    var b = el('button', 'position:fixed;z-index:2147482180;width:48px;height:48px;padding:0;border-radius:14px;border:2px solid #fbbf24;background:linear-gradient(145deg,#991b1b,#450a0a);display:grid;place-items:center;box-shadow:0 4px 14px rgba(0,0,0,.6),inset 0 0 0 2px #fde68a,inset 0 0 8px rgba(251,191,36,.45);touch-action:none;user-select:none;cursor:pointer;', '');
+    var seal = el('div', 'width:34px;height:34px;border-radius:9px;border:1.5px solid #f59e0b;background:radial-gradient(circle,#7a1f1a,#3b0707);display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;line-height:1;', '');
+    seal.append(el('span', 'font-size:17px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.7));', '🏯'), el('span', 'font-size:7.5px;font-weight:700;color:#fde68a;letter-spacing:.5px;margin-top:1px;', 'TÔNG TỘC'));
+    b.appendChild(seal);
     var clamp = function (x, y) { return { x: Math.min(Math.max(4, x), window.innerWidth - 50), y: Math.min(Math.max(4, y), window.innerHeight - 50) }; };
     var pos = clamp(CFG.fabPos ? CFG.fabPos.x : window.innerWidth - 58, CFG.fabPos ? CFG.fabPos.y : Math.round(window.innerHeight * 0.22)), drag = null;
     var apply = function () { b.style.left = pos.x + 'px'; b.style.top = pos.y + 'px'; }; apply();
