@@ -50,6 +50,28 @@ function taoThePhanToc(run, pt, idx, redraw) {
     var nam = Number((run && run.nam) || 1000);
     return typeof n.namSinh === 'number' ? Math.max(0, Math.floor(nam - n.namSinh)) : Math.max(0, Math.floor(Number(n.tuoi) || 0));
   }
+  function laNu(g) { return ['nu', 'nữ', 'female', 'f'].indexOf(String(g == null ? '' : g).toLowerCase().trim()) !== -1; }
+  function xepChaMe(ds, tenMinh) {
+    var cha = '', me = '', du = [];
+    ds.forEach(function (o) { if (!o || !o.ten || o.ten === tenMinh) return; if (o.nu && !me) me = o.ten; else if (!o.nu && !cha) cha = o.ten; else du.push(o.ten); });
+    du.forEach(function (t) { if (t !== cha && t !== me) { if (!cha) cha = t; else if (!me) me = t; } });
+    return { cha: cha, me: me };
+  }
+  function vaLichSuToTien(gp, tenCur) {
+    var ls = (gp && Array.isArray(gp.lichSuToTien)) ? gp.lichSuToTien : [];
+    ls.forEach(function (r, i) {
+      if (!r || typeof r !== 'object') return;
+      var ke = (ls[i + 1] && ls[i + 1].ten) || tenCur || '', cha = r.chaTen === 'Chưa rõ' ? '' : String(r.chaTen || ''), me = r.meTen === 'Chưa rõ' ? '' : String(r.meTen || '');
+      if (r.ten && r.gioiTinh != null) {
+        var nu = laNu(r.gioiTinh), mine = nu ? me : cha, other = nu ? cha : me, t;
+        if (other === r.ten) { if (!mine || mine === r.ten) { mine = r.ten; other = ''; } else { t = mine; mine = other; other = t; } }
+        cha = nu ? other : mine; me = nu ? mine : other;
+      }
+      if (cha === ke) cha = ''; if (me === ke) me = '';
+      if (cha && cha === me) me = '';
+      r.ten = r.ten || 'Chưa rõ'; r.chaTen = cha || 'Chưa rõ'; r.meTen = me || 'Chưa rõ';
+    });
+  }
   function moBangChonKeThuaV2(run, listCon, khiChet) {
     if (document.getElementById('td-tt-modal-kt')) return;
     var ov = el('div', 'position:fixed;inset:0;z-index:2147483645;background:rgba(15,10,6,.88);display:flex;align-items:center;justify-content:center;padding:14px;');
@@ -294,12 +316,11 @@ function taoThePhanToc(run, pt, idx, redraw) {
     var runMoi = JSON.parse(JSON.stringify(runNguon)), con = runMoi.npc && runMoi.npc[conId], nv = runMoi.nhanVat;
     if (!con || !nv) return toast('Không tìm thấy hậu duệ hợp lệ!');
     var nam = Math.floor(Number(runMoi.nam || 1000)), ps = Array.isArray(con.parents) ? con.parents : [con.cha, con.me].filter(Boolean);
-    var chaTen = '', meTen = '';
-    ps.forEach(function (pid) {
-      var gt = pid === 'player' ? nv.gioiTinh : (runMoi.npc[pid] && runMoi.npc[pid].gioiTinh), tenP = pid === 'player' ? (nv.ten || 'Lão Tổ') : ((runMoi.npc[pid] && runMoi.npc[pid].ten) || '');
-      if (gt === 'nu' && !meTen) meTen = tenP; else if (!chaTen) chaTen = tenP; else if (!meTen) meTen = tenP;
-    });
-    if (!chaTen && !meTen) { if (nv.gioiTinh === 'nu') meTen = nv.ten || 'Tiên Tổ'; else chaTen = nv.ten || 'Tiên Tổ'; }
+    var ccm = xepChaMe(ps.filter(function (pid) { return pid && pid !== conId; }).map(function (pid) {
+      var pn = pid === 'player' ? nv : runMoi.npc[pid];
+      return pn ? { ten: pid === 'player' ? (nv.ten || 'Lão Tổ') : (pn.ten || ''), nu: laNu(pn.gioiTinh) } : null;
+    }), con.ten), chaTen = ccm.cha, meTen = ccm.me;
+    if (!chaTen && !meTen) { if (laNu(nv.gioiTinh)) meTen = nv.ten || 'Tiên Tổ'; else chaTen = nv.ten || 'Tiên Tổ'; }
     delete runMoi.ketThuc; delete runMoi.tran; delete runMoi.active; runMoi.kiep = (Number(runMoi.kiep) || 1) + 1;
     if (!runMoi.giaPhaMod) runMoi.giaPhaMod = { doiHienTai: 1, lichSuToTien: [] };
     var gp = runMoi.giaPhaMod;
@@ -310,7 +331,7 @@ function taoThePhanToc(run, pt, idx, redraw) {
       if (['con', 'con_cai', 'chau', 'hau_due'].indexOf(m.danhPhan) !== -1) { m._huynhDe = true; m._doiGiaPha = gp.doiHienTai + 1; }
     });
     gp.lichSuToTien.push({ doi: gp.doiHienTai, ten: nv.ten || 'Tiên Tổ', canhGioi: tenCanhGioi(nv.canhGioi, nv.tieuCanhGioi), chaTen: chaTen || 'Chưa rõ', meTen: meTen || 'Chưa rõ', gioiTinh: nv.gioiTinh, huynhDe: huynhDeCu });
-    gp.doiHienTai += 1;
+    gp.doiHienTai += 1; vaLichSuToTien(gp, con.ten);
     if (con.ten) nv.ten = con.ten; if (con.gioiTinh) nv.gioiTinh = con.gioiTinh;
     nv.tuoi = con.namSinh ? Math.max(12, nam - con.namSinh) : (Number(con.tuoi) || 16);
     nv.canhGioi = Number(con.canhGioi) || 0; nv.tieuCanhGioi = Number(con.tieuCanhGioi) || 0; nv.tuVi = Number(con.tuVi) || 0;
@@ -1899,11 +1920,13 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
           return c;
         };
         var doiNay = Number(gpMod.doiHienTai) || (toTien.length + 1);
+        vaLichSuToTien(gpMod, nvCur.ten);
         var chaMe = function (i, tenMinh) {
           var p = toTien[i - 1], cha = (p && p.chaTen) || '', me = (p && p.meTen) || '';
+          if (cha === 'Chưa rõ') cha = ''; if (me === 'Chưa rõ') me = '';
           if (cha === tenMinh) cha = ''; if (me === tenMinh) me = '';
-          if (cha && cha === me) { if (p.gioiTinh === 'nu') cha = ''; else me = ''; }
-          if (p && p.ten && p.ten !== tenMinh && p.ten !== cha && p.ten !== me) { if (p.gioiTinh === 'nu') { if (!me) me = p.ten; } else if (!cha) cha = p.ten; }
+          if (cha && cha === me) { if (p && laNu(p.gioiTinh)) cha = ''; else me = ''; }
+          if (p && p.ten && p.ten !== 'Chưa rõ' && p.ten !== tenMinh && p.ten !== cha && p.ten !== me) { if (laNu(p.gioiTinh)) { if (!me) me = p.ten; } else if (!cha) cha = p.ten; }
           return { cha: cha || 'Chưa rõ', me: me || 'Chưa rõ' };
         };
         toTien.forEach(function (lt, idx) {
@@ -1933,7 +1956,7 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
           var rowHd = el('div', 'width:100%;display:flex;gap:6px;overflow-x:auto;padding:4px 2px;justify-content:' + (dsHd.length <= 2 ? 'center' : 'flex-start') + ';');
           dsHd.forEach(function (n) {
             var khuat = n.song === false || Boolean(n.daChet) || Boolean(n.chet), ps = Array.isArray(n.parents) ? n.parents : [n.cha, n.me].filter(Boolean), cha = '', me = '', pt = (d.phanTocList || []).find(function (x) { return x.id === n._phanTocId; });
-            ps.forEach(function (pid) { var gt = pid === 'player' ? nvCur.gioiTinh : (npcs[pid] && npcs[pid].gioiTinh); if (gt === 'nu' && !me) me = tenP(pid); else if (!cha) cha = tenP(pid); else if (!me) me = tenP(pid); });
+            ps.forEach(function (pid) { var gt = pid === 'player' ? nvCur.gioiTinh : (npcs[pid] && npcs[pid].gioiTinh); if (laNu(gt) && !me) me = tenP(pid); else if (!cha) cha = tenP(pid); else if (!me) me = tenP(pid); });
             var c = mkCard((n.gioiTinh === 'nu' ? '♀ ' : '♂ ') + n.ten + (khuat ? '' : ' (' + tinhTuoiNpc(run, n) + 't)'), tenCanhGioi(n.canhGioi, n.tieuCanhGioi) + ' · Cha: ' + (cha || 'Chưa rõ') + ' · Mẹ: ' + (me || 'Chưa rõ'), false, pt ? pt.ten : '');
             if (khuat) { c.style.cssText += ';border:2px solid #9ca3af;background:#f3f4f6;opacity:.6;'; c.insertBefore(el('div', 'font-size:10px;font-weight:700;color:#6b7280;', '[Đã khuất]'), c.firstChild); }
             rowHd.append(c);
