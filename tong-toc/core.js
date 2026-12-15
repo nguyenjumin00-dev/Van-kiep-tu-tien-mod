@@ -1587,7 +1587,33 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
       ? 'position:fixed;inset:0;width:100vw;height:100dvh;z-index:2147482300;background:#fdf6e7;color:#2b241d;display:flex;flex-direction:column;font-family:"Noto Serif",Georgia,serif;overflow:hidden;padding-top:env(safe-area-inset-top);'
       : 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(94vw,740px);height:min(88vh,720px);z-index:2147482300;background:#fdf6e7;color:#2b241d;border:2px solid #b45309;border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.55);display:flex;flex-direction:column;font-family:"Noto Serif",Georgia,serif;overflow:hidden;');
         var head = el('div', 'display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1.5px solid #d4af37;background:linear-gradient(90deg,#451a03,#8a2b1d);flex-shrink:0;');
-            head.append(el('span', 'font-size:17px;', '☯'), el('span', 'flex:1;font-weight:700;font-size:13.5px;color:#fef3c7;text-shadow:0 1px 2px rgba(0,0,0,.5);', 'Thiên Đạo : Tông Môn & Gia Tộc v' + MOD_VER), btn('📖', function () { moCamNangTanThu(); }, false), btn('🔄', function () { checkUpdate(true); }, false), btn('✕', function () { WIN.remove(); WIN = null; }, false));
+       head.append(el('span', 'font-size:17px;', '☯'), el('span', 'flex:1;font-weight:700;font-size:13.5px;color:#fef3c7;text-shadow:0 1px 2px rgba(0,0,0,.5);', 'Thiên Đạo : Tông Môn & Gia Tộc v' + MOD_VER), btn('🛠', function () {
+  if (document.getElementById('td-dev-box')) return;
+  var ov = el('div', 'position:fixed;inset:0;z-index:2147483647;background:rgba(15,23,42,.95);padding:12px;display:flex;flex-direction:column;gap:8px;'); ov.id = 'td-dev-box';
+  var rTop = el('div', 'display:grid;grid-template-columns:1fr auto auto;gap:6px;');
+  var inp = el('input', 'padding:6px 8px;border:1px solid #38bdf8;border-radius:5px;background:#0f172a;color:#e2e8f0;font-size:12px;'); inp.placeholder = 'Gõ tên module/hàm (vd: dot_pha, luyen_dan, run)...';
+  var ta = el('textarea', 'flex:1;width:100%;background:#0f172a;color:#38bdf8;border:1px solid #38bdf8;border-radius:6px;padding:8px;font-family:monospace;font-size:11px;box-sizing:border-box;');
+  var chaySoi = function (kw) {
+    var q = String(kw || '').trim().toLowerCase(), core = (TT && TT.core) || {}, keys = Object.keys(core);
+    if (!q) { ta.value = '=== DANH SACH MODULE (' + keys.length + ') ===\n' + keys.join(', '); return; }
+    if (q === 'run' || q === 'state') { var st = safe(function () { return TT.state(); }, {}); ta.value = JSON.stringify(st.run || st, null, 2); return; }
+    var out = [];
+    keys.forEach(function (k) {
+      var m = core[k]; if (!m || typeof m !== 'object') return;
+      Object.keys(m).forEach(function (fn) {
+        if ((k + '.' + fn).toLowerCase().indexOf(q) !== -1) {
+          var v = m[fn]; out.push('--- [' + k + '.' + fn + '] ---\n' + (typeof v === 'function' ? v.toString() : JSON.stringify(v)));
+        }
+      });
+    });
+    ta.value = out.length ? out.join('\n\n') : 'Không tìm thấy module/hàm khớp từ khóa: ' + q;
+  };
+  rTop.append(inp, btn('🔍 Soi', function () { chaySoi(inp.value); }, true), btn('📊 Run', function () { chaySoi('run'); }, false));
+  var rBot = el('div', 'display:grid;grid-template-columns:1fr 1fr;gap:8px;');
+  rBot.append(btn('📋 Sao Chép', function () { ta.select(); try { navigator.clipboard.writeText(ta.value); } catch (_) { document.execCommand('copy'); } toast('Đã sao chép!'); }, true), btn('✕ Đóng', function () { ov.remove(); }, false));
+  chaySoi(''); ov.append(rTop, ta, rBot); document.body.appendChild(ov);
+}, false), btn('📖', function () { moCamNangTanThu(); }, false), btn('🔄', function () { checkUpdate(true); }, false), btn('✕', function () { WIN.remove(); WIN = null; }, false));
+
 
     var statBar = el('div', 'display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:5px 8px;background:#291d16;color:#fef3c7;border-bottom:1px solid #b45309;font-size:10.5px;text-align:center;flex-shrink:0;');
     var tabBar = el('div', 'display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:6px 8px;border-bottom:1px solid #cbbd9f;background:#efe6d2;flex-shrink:0;');
@@ -2098,18 +2124,26 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
         var base = perStage[Math.max(0, Math.min(perStage.length - 1, Number(cg) || 0))] || 4000;
         return Math.round(base * (1 + 0.35 * (Number(tcg) || 0)));
       };
-      var tuViDuTruocDotPha = 0, cgTruocDotPha = -1;
-      mod.modify('breakthroughChance', function (inp) {
-        var val = (inp && typeof inp === 'object') ? Number(inp.value || 0) : Number(inp || 0);
-        var r = safe(function () { return TT.state().run; }, null), d = r ? getData(r) : {};
+            var tuViDuTruocDotPha = 0, cgTruocDotPha = -1;
+      mod.modify('breakthroughChance', function (ctx, rawVal) {
+        var val = (typeof rawVal === 'number') ? rawVal : ((ctx && typeof ctx === 'object' && typeof ctx.value === 'number') ? ctx.value : Number(ctx || 0));
+        if (!Number.isFinite(val)) val = 0;
+        var r = (ctx && ctx.run) || safe(function () { return TT.state().run; }, null), d = r ? getData(r) : {};
         var nvB = r && r.nhanVat;
         if (nvB) {
           var nguong = tinhNguongTuVi(nvB.canhGioi, nvB.tieuCanhGioi);
           tuViDuTruocDotPha = Math.max(0, Math.floor((Number(nvB.tuVi) || 0) - nguong));
           cgTruocDotPha = Number(nvB.canhGioi) || 0;
         }
-        return Math.min(1, Math.max(0, val + (d.guardianPartner ? 0.10 : 0)));
+        var bonus = 0;
+        if (d.guardianPartner) bonus += 0.10;
+        var facB = r ? getMyFaction(r) : null;
+        if (facB) bonus += (getTierInfo(facB.adm, facB.live).lv || 1) * 0.03;
+        var doiB = (d.giaPhaMod && Number(d.giaPhaMod.doiHienTai)) || 1;
+        if (doiB > 1) bonus += Math.min(0.10, (doiB - 1) * 0.02);
+        return Math.min(1, Math.max(0, val + bonus));
       });
+
       tt.on('breakthrough', function (ev) {
         if (!ev || !ev.success || tuViDuTruocDotPha <= 0) return;
         var r = safe(function () { return TT.state().run; }, null), nvB = r && r.nhanVat;
