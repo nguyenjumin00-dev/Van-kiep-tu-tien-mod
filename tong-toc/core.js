@@ -860,7 +860,7 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
           n.tuVi = (Number(n.tuVi) || 0) + (3 - idx) * 250; quaLog.push(['Khôi Thủ', 'Á Quân', 'Quý Quân'][idx] + ' ' + n.ten + tagPd + ' (' + qua + ')');
           if (idx === 0 && n._fromPhanDa) {
             var rate = (n.tamTinh === 'hiem' || n.tamTinh === 'tieu_cuc') ? 0.20 : (n.tamTinh === 'trong_loi' ? 0.50 : 0.85);
-            if (Math.random() < rate) { n.theLuc = (fac.ov && fac.ov.id) || fac.id; n.danhPhan = 'dong_mon'; n.haoCam = 90; delete n._fromPhanDa;
+                        if (Math.random() < rate) { n.theLuc = (fac.ov && fac.ov.id) || fac.id; n.danhPhan = 'dong_mon'; n.haoCam = 90; delete n._fromPhanDa; quyetDinhTxt = ' 🌟 Khôi Thủ ' + n.ten + ' (tâm tính ' + n.tamTinh + ') cảm kích ân điển, xin bái nhập Nội Môn Chủ Tông!'; }
             else quyetDinhTxt = ' 🍃 Khôi Thủ ' + n.ten + ' (tâm tính ' + n.tamTinh + ') bái tạ Chưởng Môn, xin trở về tiếp tục trấn thủ phân đà.';
           }
         });
