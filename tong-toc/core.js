@@ -2394,13 +2394,14 @@ if (d.daiHoi) { var gDh = 0; while (d.daiHoi && (Number(d.daiHoi.step) || 0) < 3
         if (r) dongBoTenTongMonBanDo(r);
       });
 
-      if (document.body && !window.__TD_TT_DEATH_OBS) {
+            if (document.body && !window.__TD_TT_DEATH_OBS) {
         window.__TD_TT_DEATH_OBS = true;
-        new MutationObserver(function () {
-          var bThu = Array.from(document.querySelectorAll('button')).find(function (b) { return b.textContent && b.textContent.indexOf('thu thần thông') !== -1; });
-          if (bThu) bThu.click();
+        var obsTimer = null, chayQuetDom = function () {
+          obsTimer = null;
           var rNow = safe(function () { return TT.state().run; }, null), dNow = rNow ? getData(rNow) : {};
           if (rNow && !rNow.ketThuc && rNow.npc) {
+            var btns = document.getElementsByTagName('button');
+            for (var bi = 0; bi < btns.length; bi++) { if (btns[bi].textContent && btns[bi].textContent.indexOf('thu thần thông') !== -1) { btns[bi].click(); break; } }
             var curSeed = String(rNow.seed || '') + '_k' + (rNow.kiep || 1);
             var dsCon = layDanhSachNPC(rNow, 'con_chau').map(function (x) { return x.key; });
             if (dNow._seenConSeed !== curSeed) { dNow._seenConSeed = curSeed; dNow._seenConIds = dsCon.slice(); }
@@ -2410,45 +2411,30 @@ if (d.daiHoi) { var gDh = 0; while (d.daiHoi && (Number(d.daiHoi.step) || 0) < 3
               if (moiId) {
                 dNow._seenConIds.push(moiId);
                 var be = rNow.npc[moiId], pcId = Array.isArray(be.phamChat) ? be.phamChat[0] : (typeof be.phamChat === 'string' ? be.phamChat : (be.phamChat && (be.phamChat.id || be.phamChat.ten)) || 'pham');
-                var van = TU_CHAT_VAN[pcId] || TU_CHAT_VAN.pham, lc = (be.spiritRoot && be.spiritRoot.pham) ? be.spiritRoot : (be.linhCan || {});
-                var lcStr = lc.pham ? ((TEN_PHAM_LC[lc.pham] || lc.pham) + ' linh căn' + ((lc.he && lc.he.length) ? (' (' + lc.he.map(function (h) { return TEN_HE_LC[h] || h; }).join('/') + ')') : '')) : 'Chưa khai mở linh căn';
+                var van = TU_CHAT_VAN[pcId] || TU_CHAT_VAN.pham, lc = (be.spiritRoot && be.spiritRoot.pham) ? be.spiritRoot : (be.linhCan || {}), lcStr = lc.pham ? ((TEN_PHAM_LC[lc.pham] || lc.pham) + ' linh căn' + ((lc.he && lc.he.length) ? (' (' + lc.he.map(function (h) { return TEN_HE_LC[h] || h; }).join('/') + ')') : '')) : 'Chưa khai mở linh căn';
                 var tcId = be.constitution || be.theChat || '', tcObj = tcId && TT.content && TT.content.theChat ? TT.content.theChat.get(tcId) : null;
-                var noiDung = ['✦ Tân sinh mệnh [' + (be.ten || 'Hậu duệ') + '] (' + (be.gioiTinh === 'nu' ? 'Nữ' : 'Nam') + ') chính thức nhập vào Nhân Mạch Bản Gia!', '• Tiên thiên tư chất: ' + van[0] + ' · ' + lcStr + ' · ' + ((tcObj && tcObj.ten) || 'Phàm thể') + '.', '📜 Thiên cơ bình giải: "' + van[1] + '"'];
                 ghiGiaTocKySu(rNow, rNow.nam, 'sinh_con', '👶 Tử khí đông lai! ' + (be.ten || 'Hậu duệ') + ' ' + van[0] + ' (' + lcStr + ', ' + ((tcObj && tcObj.ten) || 'Phàm thể') + ') giáng thế nhập Nhân Mạch.');
                 var oldNg = document.getElementById('td-tt-ngoc-gian'); if (oldNg) oldNg.remove();
-                moNgocGianTruyenAm('TỬ KHÍ ĐÔNG LAI · HẬU DUỆ GIÁNG THẾ', noiDung, false);
+                moNgocGianTruyenAm('TỬ KHÍ ĐÔNG LAI · HẬU DUỆ GIÁNG THẾ', ['✦ Tân sinh mệnh [' + (be.ten || 'Hậu duệ') + '] (' + (be.gioiTinh === 'nu' ? 'Nữ' : 'Nam') + ') chính thức nhập vào Nhân Mạch Bản Gia!', '• Tiên thiên tư chất: ' + van[0] + ' · ' + lcStr + ' · ' + ((tcObj && tcObj.ten) || 'Phàm thể') + '.', '📜 Thiên cơ bình giải: "' + van[1] + '"'], false);
               }
             }
           }
-                  var tkNow = (rNow && !rNow.ketThuc && dNow.thaiKy) || null, barTk = document.getElementById('td-tt-thai-bar');
-        if (tkNow) {
-          var nextTxt = (tkNow.laDaoThai ? '✨ Dưỡng đạo thai (' : '🤰 Dưỡng thai (') + (tkNow.thang || 1) + '/10 tháng)';
-          if (!barTk) {
-            barTk = el('div', 'position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:2147482250;display:flex;align-items:center;gap:8px;padding:7px 12px;background:rgba(122,31,26,.96);color:#fef2f2;border:2px solid #facc15;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap;');
-            barTk.id = 'td-tt-thai-bar';
-            var lbl = el('span', '', nextTxt); lbl.id = 'td-tt-thai-lbl';
-            barTk.append(lbl, btn('+1 Tháng', function () { TT.game.modAction(MOD_ID, 'gt_cau_tu', { act: 'duong_thai' }); }, true));
-            document.body.appendChild(barTk);
-          } else {
-            var lEl = document.getElementById('td-tt-thai-lbl');
-            if (lEl && lEl.textContent !== nextTxt) lEl.textContent = nextTxt;
+          var tkNow = (rNow && !rNow.ketThuc && dNow.thaiKy) || null, barTk = document.getElementById('td-tt-thai-bar');
+          if (tkNow) {
+            var nextTxt = (tkNow.laDaoThai ? '✨ Dưỡng đạo thai (' : '🤰 Dưỡng thai (') + (tkNow.thang || 1) + '/10 tháng)';
+            if (!barTk) { barTk = el('div', 'position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:2147482250;display:flex;align-items:center;gap:8px;padding:7px 12px;background:rgba(122,31,26,.96);color:#fef2f2;border:2px solid #facc15;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap;'); barTk.id = 'td-tt-thai-bar'; var lbl = el('span', '', nextTxt); lbl.id = 'td-tt-thai-lbl'; barTk.append(lbl, btn('+1 Tháng', function () { TT.game.modAction(MOD_ID, 'gt_cau_tu', { act: 'duong_thai' }); }, true)); document.body.appendChild(barTk); }
+            else { var lEl = document.getElementById('td-tt-thai-lbl'); if (lEl && lEl.textContent !== nextTxt) lEl.textContent = nextTxt; }
+            if (rNow.tran && !rNow._tdThaiEscape) { rNow._tdThaiEscape = true; rNow.tran = null; rNow.truyDuoi = null; rNow.active = null; toast('🛡 Ngọc bội hộ thân của ' + (tkNow.tenCha || 'đạo lữ') + ' phát sáng, hộ tống thoát khỏi nguy hiểm!'); } else if (!rNow.tran && rNow._tdThaiEscape) rNow._tdThaiEscape = false;
+          } else if (barTk) barTk.remove();
+          if (rNow && rNow.ketThuc && !document.getElementById('td-tt-btn-dauthai')) {
+            var snap = lastValidRunSnapshot || safe(function () { return JSON.parse(localStorage.getItem('mod:' + MOD_ID + ':backup_run') || 'null'); }, null);
+            var btnLh = snap ? Array.from(document.getElementsByTagName('button')).find(function (b) { return b.textContent && b.textContent.trim() === 'Luân hồi'; }) : null;
+            var dsCon = btnLh ? layDanhSachNPC(snap, 'con_chau') : [];
+            if (btnLh && btnLh.parentElement && dsCon.length) { var bDt = el('button', btnLh.style.cssText + ';margin-left:8px;background:#8b1e1e;color:#fff;border-color:#ffd27d;', '👑 Đầu Thai Làm Con'); bDt.id = 'td-tt-btn-dauthai'; bDt.onclick = function () { safe(function () { localStorage.removeItem('mod:' + MOD_ID + ':backup_run'); }); moBangChonKeThuaV2(snap, dsCon, true); }; btnLh.parentElement.appendChild(bDt); }
           }
-          if (rNow.tran && !rNow._tdThaiEscape) {
-            rNow._tdThaiEscape = true; rNow.tran = null; rNow.truyDuoi = null; rNow.active = null;
-            toast('🛡 Ngọc bội hộ thân của ' + (tkNow.tenCha || 'đạo lữ') + ' phát sáng, hộ tống thoát khỏi nguy hiểm!');
-          } else if (!rNow.tran && rNow._tdThaiEscape) rNow._tdThaiEscape = false;
-        } else if (barTk) barTk.remove();
-
-          var snap = lastValidRunSnapshot || safe(function () { return JSON.parse(localStorage.getItem('mod:' + MOD_ID + ':backup_run') || 'null'); }, null);
-          if (!snap || document.getElementById('td-tt-btn-dauthai')) return;
-          var btnLh = Array.from(document.querySelectorAll('button')).find(function (b) { return b.textContent && b.textContent.trim() === 'Luân hồi'; });
-          var dsCon = btnLh ? layDanhSachNPC(snap, 'con_chau') : [];
-          if (btnLh && btnLh.parentElement && dsCon.length) {
-            var bDt = el('button', btnLh.style.cssText + ';margin-left:8px;background:#8b1e1e;color:#fff;border-color:#ffd27d;', '👑 Đầu Thai Làm Con');
-            bDt.id = 'td-tt-btn-dauthai';
-            bDt.onclick = function () { safe(function () { localStorage.removeItem('mod:' + MOD_ID + ':backup_run'); }); moBangChonKeThuaV2(snap, dsCon, true); };
-            btnLh.parentElement.appendChild(bDt);
-          }
+        };
+        new MutationObserver(function (muts) {
+          for (var i = 0; i < muts.length; i++) { if (muts[i].addedNodes && muts[i].addedNodes.length) { if (!obsTimer) obsTimer = setTimeout(chayQuetDom, 250); break; } }
         }).observe(document.body, { childList: true, subtree: true });
       }
 
