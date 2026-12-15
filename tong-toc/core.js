@@ -2252,43 +2252,28 @@ if (d.daiHoi) { var gDh = 0; while (d.daiHoi && (Number(d.daiHoi.step) || 0) < 3
           if (needSave && tt.game && typeof tt.game.saveNow === 'function') tt.game.saveNow(r0);
         }
       });
-      safe(function () {
+            safe(function () {
         var ch = tt.core && tt.core['character/character'];
-        if (ch && typeof ch.tocDoTuLuyen === 'function' && !ch._tdPatchedSpeed) {
-          ch._tdPatchedSpeed = true;
-          var fixNv = function (nv) {
-            if (!nv || typeof nv !== 'object') return;
-            var mapPc = { phe: 'ha', kem: 'ha', vo: 'ha', pham: 'trung', thuong: 'trung', kha: 'thuong', tot: 'thuong', thien_tai: 'cuc', thien_kieu: 'cuc' };
-            var ok = ['ha', 'trung', 'thuong', 'cuc'];
-            if (!Array.isArray(nv.phamChat) || nv.phamChat.length !== 6 || nv.phamChat.some(function (x) { return ok.indexOf(x) === -1; })) {
-              var raw = Array.isArray(nv.phamChat) ? nv.phamChat.find(function (x) { return x && (ok.indexOf(x) !== -1 || mapPc[x]); }) : nv.phamChat;
-              nv.phamChat = Array(6).fill(ok.indexOf(raw) !== -1 ? raw : (mapPc[raw] || 'trung'));
-            }
+        if (ch && typeof ch.tocDoTuLuyen === 'function' && !ch._tdSafeSpeed) {
+          ch._tdSafeSpeed = true;
+          var origSd = ch.tocDoTuLuyen;
+          ch.tocDoTuLuyen = function (nvArg, ctArg) {
+            var kq = origSd.apply(this, arguments);
+            if (typeof kq === 'number' && Number.isFinite(kq)) return kq;
+            var rS = tt.state && tt.state().run, nvS = (nvArg && nvArg.linhCan) ? nvArg : (rS && rS.nhanVat);
+            if (!nvS) return 10;
+            var baseP = { vo: 0, phe: 2, tap: 8, ngu_hanh: 12, tam: 15, song: 24, bien_di: 35, thien: 45, hon_don: 60 };
+            var pcM = { ha: 0.8, trung: 1, thuong: 1.25, cuc: 1.6 };
+            var lcP = (nvS.linhCan && nvS.linhCan.pham) || 'tap';
+            var pcP = Array.isArray(nvS.phamChat) ? nvS.phamChat[Number(nvS.canhGioi) || 0] : 'trung';
+            return Math.round((baseP[lcP] || 10) * (pcM[pcP] || 1) * (1 + ((nvS.chiSo && nvS.chiSo.ngo_tinh) || 10) * 0.02));
           };
-          ['tocDoTuLuyen', 'rawCultivationSpeed'].forEach(function (fn) {
-            if (typeof ch[fn] === 'function') {
-              var orig = ch[fn];
-              ch[fn] = function (e, n) {
-                var nvA = e && e.run ? e.run.nhanVat : e;
-                var nvB = n && n.nhanVat ? n.nhanVat : n;
-                [nvA, nvB].forEach(function (x) {
-                  if (!x || typeof x !== 'object') return;
-                  fixNv(x);
-                  x.canhGioi = Number.isFinite(Number(x.canhGioi)) ? Number(x.canhGioi) : 0;
-                  x.tieuCanhGioi = Number.isFinite(Number(x.tieuCanhGioi)) ? Number(x.tieuCanhGioi) : 0;
-                  x.tuVi = Number.isFinite(Number(x.tuVi)) ? Number(x.tuVi) : 0;
-                });
-                var kq = orig.apply(this, arguments);
-                return (typeof kq === 'number' && !Number.isFinite(kq)) ? 0 : kq;
-              };
-            }
-          });
         }
       });
-
       safe(function () {
         var fac = tt.core && tt.core['world/faction'];
         if (fac && typeof fac.computeScale === 'function' && !fac._tdScalePatched) {
+
           fac._tdScalePatched = true; var origScale = fac.computeScale;
           fac.computeScale = function (e, n) {
             var res = origScale.apply(this, arguments), r = e && e.run, adms = (r && r.admin) || {}, fl = (r && r.factionLive) || {};
