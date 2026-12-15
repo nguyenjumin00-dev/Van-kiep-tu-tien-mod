@@ -2272,16 +2272,13 @@ if (d.daiHoi) { var gDh = 0; while (d.daiHoi && (Number(d.daiHoi.step) || 0) < 3
           if (old) { old.remove(); return; }
           var out = [];
           var keys = Object.keys((tt && tt.core) || {});
-          var btKeys = keys.filter(function (k) { return /break|dot|cultiv|chance|realm|stat|balance/i.test(k); });
-          out.push('=== MODULES ===\n' + btKeys.join(', '));
+                    var btKeys = ['progress/dot_pha', 'progress/breakthrough_hooks', 'character/borrowedCultivation'];
           btKeys.forEach(function (k) {
-            var m = tt.core[k];
+            var m = tt.core && tt.core[k];
             if (!m || typeof m !== 'object') return;
             Object.keys(m).forEach(function (fn) {
-              if (/break|chance|realm|cultiv|advance|dot/i.test(fn + k)) {
-                var val = m[fn];
-                out.push('\n--- [' + k + '.' + fn + '] ---\n' + (typeof val === 'function' ? val.toString() : JSON.stringify(val)));
-              }
+              var val = m[fn];
+              out.push('\n--- [' + k + '.' + fn + '] ---\n' + (typeof val === 'function' ? val.toString() : JSON.stringify(val)));
             });
           });
           var st = safe(function () { return tt.state(); }, null), r = st && st.run, nv = r && r.nhanVat;
