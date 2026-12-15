@@ -380,9 +380,11 @@ function taoThePhanToc(run, pt, idx, redraw) {
     var dMoi = getData(runMoi), bkMoi = initBaoKho(dMoi);
     bkMoi.lt = (bkMoi.lt || 0) + Math.max(0, Math.floor(Number(nv.linhThach) || 0));
     Object.keys(nv.tuiDo || {}).forEach(function (iid) { if (nv.tuiDo[iid] > 0) bkMoi.items[iid] = (bkMoi.items[iid] || 0) + nv.tuiDo[iid]; });
-        nv.linhThach = 500; nv.tuiDo = {}; nv.choCat = {}; nv.trangBi = {}; nv.nghe = {}; nv.yCanh = []; nv.intent = null;
-    nv.congPhap = []; nv.congPhapDangLuyen = null; nv.tucTue = 0; nv.kinhNghiem = 0;
+            nv.linhThach = 500; nv.tuiDo = {}; nv.choCat = {}; nv.trangBi = {}; nv.nghe = {}; nv.yCanh = []; nv.intent = null;
+    nv.congPhap = []; nv.congPhapDangLuyen = null; nv.tucTue = 0; nv.kinhNghiem = 0; nv.congHien = 0;
     delete nv.suMon; delete nv.school; delete nv.daoChuong; delete nv.chuong; delete nv.titles; delete nv.danhHieu;
+    delete runMoi.tongMon; delete runMoi.sectNews;
+    if (runMoi.flags) { delete runMoi.flags.mon_phai; runMoi.flags.duong = 'tan_tu'; }
     taiTaoKinhMach(runMoi, nv); nv.daoLu = []; nv.nhanMach = []; nv.quanHe = {}; nv.drugUses = {}; nv.thuongThe = 0; nv.lifespanLost = 0; nv.thoNguyenThem = 0;
 
         if (con.noiGap) runMoi.viTri = con.noiGap;
@@ -606,7 +608,7 @@ function taoThePhanToc(run, pt, idx, redraw) {
     var nhanTai = [];
     Object.keys(npcs).forEach(function (nid) {
       var n = npcs[nid];
-      if (!n || n.song === false || n.daChet || n.chet || n.theLuc || n.tongMon || BAD_DP.indexOf(n.danhPhan) !== -1) return;
+      if (!n || n.song === false || n.daChet || n.chet || n.theLuc || BAD_DP.indexOf(n.danhPhan) !== -1) return;
       var pc = Array.isArray(n.phamChat) ? n.phamChat[0] : (typeof n.phamChat === 'string' ? n.phamChat : (n.phamChat && (n.phamChat.id || n.phamChat.ten)) || '');
       var lc = (n.spiritRoot && n.spiritRoot.pham) ? n.spiritRoot : (n.linhCan || {});
       var bac = (pc === 'thien_kieu' || lc.pham === 'hon_don') ? 3 : ((pc === 'thien_tai' || lc.pham === 'thien' || lc.pham === 'bien_di') ? 2 : ((pc === 'tot') ? 1 : 0));
@@ -715,7 +717,7 @@ function taoThePhanToc(run, pt, idx, redraw) {
         Object.keys(run.npc || {}).forEach(function (id) {
           var n = run.npc[id];
           if (n && n.song !== false && !n.daChet && ['dao_lu', 'con', 'con_cai', 'chau', 'hau_due'].indexOf(n.danhPhan) !== -1 && n.theLuc !== fac.id) {
-            n.theLuc = fac.id; n.tongMon = fac.id; if (sSl) { n.noiO = sSl; n.oHienTai = sSl; } dem++;
+            n.theLuc = (fac.ov && fac.ov.id) || fac.id; if (sSl) { n.noiO = sSl; n.oHienTai = sSl; } dem++;
           }
         });
         toast(dem ? ('👶 Đã đưa ' + dem + ' con cháu & đạo lữ gia nhập bản môn!') : 'Tất cả người thân đều đã ở trong bản môn.');
@@ -811,7 +813,7 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
         var n = run.npc[nid]; if (!n) return;
         if (!isChV && facMod && facMod.placeInFaction) safe(function () { facMod.placeInFaction(ctx, nid, dh.sectId, 'inner_disciple'); });
         if (!n.theLuc) n.theLuc = placeId;
-        if (isChV) { n.tongMon = dh.sectId; if (!n.danhPhan) n.danhPhan = 'dong_mon'; }
+       if (isChV && !n.danhPhan) n.danhPhan = 'dong_mon';
         n.haoCam = Math.max(80, n.haoCam || 0); if (sSl) { n.noiO = sSl; n.oHienTai = sSl; }
       });
       dh.recruited = dh.candidates.slice(); dh.pickedDisciples = new Array();
@@ -857,7 +859,7 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
           n.tuVi = (Number(n.tuVi) || 0) + (3 - idx) * 250; quaLog.push(['Khôi Thủ', 'Á Quân', 'Quý Quân'][idx] + ' ' + n.ten + tagPd + ' (' + qua + ')');
           if (idx === 0 && n._fromPhanDa) {
             var rate = (n.tamTinh === 'hiem' || n.tamTinh === 'tieu_cuc') ? 0.20 : (n.tamTinh === 'trong_loi' ? 0.50 : 0.85);
-            if (Math.random() < rate) { n.theLuc = fac.id; n.tongMon = fac.id; n.danhPhan = 'dong_mon'; n.haoCam = 90; delete n._fromPhanDa; quyetDinhTxt = ' 🌟 Khôi Thủ ' + n.ten + ' (tâm tính ' + n.tamTinh + ') cảm kích ân điển, xin bái nhập Nội Môn Chủ Tông!'; }
+            if (Math.random() < rate) { n.theLuc = (fac.ov && fac.ov.id) || fac.id; n.danhPhan = 'dong_mon'; n.haoCam = 90; delete n._fromPhanDa;
             else quyetDinhTxt = ' 🍃 Khôi Thủ ' + n.ten + ' (tâm tính ' + n.tamTinh + ') bái tạ Chưởng Môn, xin trở về tiếp tục trấn thủ phân đà.';
           }
         });
@@ -2602,7 +2604,7 @@ if (d.daiHoi) { var gDh = 0; while (d.daiHoi && (Number(d.daiHoi.step) || 0) < 3
         if (Math.random() * 100 < Math.min(95, Math.max(15, rate))) {
           var sSl = (fac.live && fac.live.slot) || fac.adm.slot || r.viTri, facMod = TT.core && TT.core['world/faction'];
           if (fac.adm.kind === 'sect' && facMod && facMod.placeInFaction) safe(function () { facMod.placeInFaction(ctx, p.npcKey, fac.id, 'inner_disciple'); });
-          n.theLuc = (fac.ov && fac.ov.id) || fac.id; n.tongMon = fac.id; n.danhPhan = 'dong_mon'; n.haoCam = Math.min(100, hc + 25);
+          n.theLuc = (fac.ov && fac.ov.id) || fac.id; n.danhPhan = 'dong_mon'; n.haoCam = Math.min(100, hc + 25);
           if (sSl) { n.noiO = sSl; n.oHienTai = sSl; }
           var msgOk = '🌟 ' + tenSg + ' luận đạo ba ngày ba đêm, cảm hóa thiên tài [' + n.ten + '] bái nhập sơn môn!';
           d.suKien = Array.isArray(d.suKien) ? d.suKien : []; d.suKien.unshift({ nam: nam, loai: 'chieu_du', text: msgOk }); toast(msgOk);
@@ -2635,7 +2637,8 @@ if (d.daiHoi) { var gDh = 0; while (d.daiHoi && (Number(d.daiHoi.step) || 0) < 3
        if (r0.giaPhaMod) { var d0 = getData(r0); if (!d0.giaPhaMod) d0.giaPhaMod = r0.giaPhaMod; delete r0.giaPhaMod; needSave = true; }
        if (sv0 && typeof sv0.invalidNpcFields === 'function' && r0.npc) {
          Object.keys(r0.npc).forEach(function (nid) {
-           var n = r0.npc[nid]; if (!n) return;
+                      var n = r0.npc[nid]; if (!n) return;
+           if (n.tongMon !== void 0) { delete n.tongMon; needSave = true; }
            var bad = sv0.invalidNpcFields(n);
            if (Array.isArray(bad) && bad.length) {
              bad.forEach(function (fk) { if (fk === 'thuongThe' || fk === 'haoCam' || fk === 'tuVi') n[fk] = 0; else delete n[fk]; });
