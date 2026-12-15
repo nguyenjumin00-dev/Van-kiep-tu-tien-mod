@@ -1776,9 +1776,20 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
        head.append(el('span', 'font-size:17px;', '☯'), el('span', 'flex:1;font-weight:700;font-size:13.5px;color:#fef3c7;text-shadow:0 1px 2px rgba(0,0,0,.5);', 'Thiên Đạo : Tông Môn & Gia Tộc v' + MOD_VER), btn('🛠', function () {
   if (document.getElementById('td-dev-box')) return;
   var ov = el('div', 'position:fixed;inset:0;z-index:2147483647;background:rgba(15,23,42,.95);padding:12px;display:flex;flex-direction:column;gap:8px;'); ov.id = 'td-dev-box';
-  var rTop = el('div', 'display:grid;grid-template-columns:1fr auto auto;gap:6px;');
-  var inp = el('input', 'padding:6px 8px;border:1px solid #38bdf8;border-radius:5px;background:#0f172a;color:#e2e8f0;font-size:12px;'); inp.placeholder = 'Gõ tên module/hàm (vd: dot_pha, luyen_dan, run)...';
+    var rTop = el('div', 'display:grid;grid-template-columns:1fr auto auto auto;gap:5px;');
+  var inp = el('input', 'min-width:0;padding:6px 8px;border:1px solid #38bdf8;border-radius:5px;background:#0f172a;color:#e2e8f0;font-size:12px;'); inp.placeholder = 'Gõ module/hàm (vd: dot_pha, run)...';
   var ta = el('textarea', 'flex:1;width:100%;background:#0f172a;color:#38bdf8;border:1px solid #38bdf8;border-radius:6px;padding:8px;font-family:monospace;font-size:11px;box-sizing:border-box;');
+  var soiMods = function () {
+    var ds = (Array.isArray(TT && TT.mods) ? TT.mods : []).concat(Array.isArray(window.tuTienMods) ? window.tuTienMods : []);
+    var seen = new Set(), list = [];
+    ds.forEach(function (m) { if (m && m.id && !seen.has(m.id)) { seen.add(m.id); list.push(m.id + ' v' + (m.version || '?')); } });
+    var stM = safe(function () { return TT.state(); }, {}), dhSave = stM && stM.run && stM.run.modData && stM.run.modData.doc_hanh;
+    var cacheLen = safe(function () { return (localStorage.getItem('td_doc_hanh_core_cache') || '').length; }, 0);
+    ta.value = '=== MODS DA NAP (' + list.length + ') ===\n' + (list.join('\n') || 'Trong') + '\n\n=== KIEM TRA DOC_HANH ===\n' +
+      '• Loader: ' + Boolean(window.__TD_DOC_HANH_LOADER) + '\n• Core Def: ' + Boolean(window.__TD_DH_CORE_DEF) +
+      '\n• Core Loaded: ' + Boolean(window.__TD_DOC_HANH_CORE_LOADED) + '\n• Nut #td-dh-fab: ' + Boolean(document.getElementById('td-dh-fab')) +
+      '\n• Cache (ky tu): ' + cacheLen + '\n• Save run.modData.doc_hanh:\n' + JSON.stringify(dhSave || null, null, 2);
+  };
   var chaySoi = function (kw) {
     var q = String(kw || '').trim().toLowerCase(), core = (TT && TT.core) || {}, keys = Object.keys(core);
     if (!q) { ta.value = '=== DANH SACH MODULE (' + keys.length + ') ===\n' + keys.join(', '); return; }
@@ -1794,7 +1805,7 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
     });
     ta.value = out.length ? out.join('\n\n') : 'Không tìm thấy module/hàm khớp từ khóa: ' + q;
   };
-  rTop.append(inp, btn('🔍 Soi', function () { chaySoi(inp.value); }, true), btn('📊 Run', function () { chaySoi('run'); }, false));
+  rTop.append(inp, btn('🔍 Soi', function () { chaySoi(inp.value); }, true), btn('📊 Run', function () { chaySoi('run'); }, false), btn('📦 Mods', soiMods, false));
   var rBot = el('div', 'display:grid;grid-template-columns:1fr 1fr;gap:8px;');
   rBot.append(btn('📋 Sao Chép', function () { ta.select(); try { navigator.clipboard.writeText(ta.value); } catch (_) { document.execCommand('copy'); } toast('Đã sao chép!'); }, true), btn('✕ Đóng', function () { ov.remove(); }, false));
   chaySoi(''); ov.append(rTop, ta, rBot); document.body.appendChild(ov);
