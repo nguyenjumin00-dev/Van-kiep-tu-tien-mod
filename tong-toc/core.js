@@ -2192,11 +2192,14 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
           var rawPc = Array.isArray(nvFix.phamChat) ? nvFix.phamChat.find(function (x) { return x && (okPc.indexOf(x) !== -1 || fixCu[x]); }) : (nvFix.phamChat && typeof nvFix.phamChat === 'object' ? Object.values(nvFix.phamChat)[0] : nvFix.phamChat);
           nvFix.phamChat = Array(6).fill(okPc.indexOf(rawPc) !== -1 ? rawPc : (fixCu[rawPc] || 'trung'));
         }
-
         if (!Number.isFinite(Number(nvFix.thuongThe))) nvFix.thuongThe = 0;
         if (!Number.isFinite(Number(nvFix.tucTue))) nvFix.tucTue = 0;
         dongBoTenTongMonBanDo(r); var namNay = Math.floor(Number(r.nam || 1000)), d = getData(r), fac = getMyFaction(r);
-        if (layDanhSachNPC(r, 'con_chau').length > 0 && (namNay !== lastSnapshotNam || !lastValidRunSnapshot)) { lastValidRunSnapshot = JSON.parse(JSON.stringify(r)); lastSnapshotNam = namNay; safe(function () { localStorage.setItem('mod:' + MOD_ID + ':backup_run', JSON.stringify(lastValidRunSnapshot)); }); }
+                if (layDanhSachNPC(r, 'con_chau').length > 0 && (!lastValidRunSnapshot || Math.abs(namNay - lastSnapshotNam) >= 5)) {
+          lastValidRunSnapshot = JSON.parse(JSON.stringify(r));
+          lastSnapshotNam = namNay;
+          safe(function () { localStorage.setItem('mod:' + MOD_ID + ':backup_run', JSON.stringify(lastValidRunSnapshot)); });
+        }
         dongBoGhiDanhVanTong(r, namNay);
         if (d._lastGtYear === namNay) return; d._lastGtYear = namNay;
                 var bk = initBaoKho(d), sn = initSanNghiep(d);
