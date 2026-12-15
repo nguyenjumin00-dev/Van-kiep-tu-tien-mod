@@ -2262,8 +2262,51 @@ if (d.daiHoi) { var gDh = 0; while (d.daiHoi && (Number(d.daiHoi.step) || 0) < 3
       });
       window.__TD_TT_API = { el: el, btn: btn, toast: toast, safe: safe, getData: getData, layDanhSachNPC: layDanhSachNPC };
     },
-                ready: function (tt) {
+           ready: function (tt) {
       TT = tt; mountFab();
+      if (document.body && !document.getElementById('td-dev-btn')) {
+        var devBtn = el('button', 'position:fixed;bottom:14px;left:14px;z-index:2147483645;width:38px;height:38px;border-radius:50%;background:#1e293b;color:#38bdf8;border:2px solid #38bdf8;font-size:16px;opacity:0.85;box-shadow:0 3px 10px rgba(0,0,0,.5);', '🛠');
+        devBtn.id = 'td-dev-btn';
+        devBtn.onclick = function () {
+          var old = document.getElementById('td-dev-box');
+          if (old) { old.remove(); return; }
+          var out = [];
+          var keys = Object.keys((tt && tt.core) || {});
+          var btKeys = keys.filter(function (k) { return /break|dot|cultiv|chance|realm|stat|balance/i.test(k); });
+          out.push('=== MODULES ===\n' + btKeys.join(', '));
+          btKeys.forEach(function (k) {
+            var m = tt.core[k];
+            if (!m || typeof m !== 'object') return;
+            Object.keys(m).forEach(function (fn) {
+              if (/break|chance|realm|cultiv|advance|dot/i.test(fn + k)) {
+                var val = m[fn];
+                out.push('\n--- [' + k + '.' + fn + '] ---\n' + (typeof val === 'function' ? val.toString() : JSON.stringify(val)));
+              }
+            });
+          });
+          var st = safe(function () { return tt.state(); }, null), r = st && st.run, nv = r && r.nhanVat;
+          if (nv) {
+            out.push('\n=== NHAN VAT ===\n' + JSON.stringify({ canhGioi: nv.canhGioi, tieuCanhGioi: nv.tieuCanhGioi, tuVi: nv.tuVi, phamChat: nv.phamChat, chiSo: nv.chiSo }));
+          }
+          var txt = out.join('\n');
+          var ov = el('div', 'position:fixed;inset:0;z-index:2147483647;background:rgba(15,23,42,.92);padding:12px;display:flex;flex-direction:column;gap:8px;');
+          ov.id = 'td-dev-box';
+          var ta = el('textarea', 'flex:1;width:100%;background:#0f172a;color:#38bdf8;border:1px solid #38bdf8;border-radius:6px;padding:8px;font-family:monospace;font-size:11px;box-sizing:border-box;');
+          ta.value = txt;
+          var rAct = el('div', 'display:grid;grid-template-columns:1fr 1fr;gap:8px;');
+          rAct.append(
+            btn('📋 Sao Chép Toàn Bộ', function () {
+              ta.select();
+              try { navigator.clipboard.writeText(ta.value); toast('Đã sao chép log lõi game!'); } catch (_) { document.execCommand('copy'); toast('Đã sao chép!'); }
+            }, true),
+            btn('✕ Đóng Bảng Soi', function () { ov.remove(); }, false)
+          );
+          ov.append(ta, rAct);
+          document.body.appendChild(ov);
+        };
+        document.body.appendChild(devBtn);
+      }
+
                           safe(function () {
         var st0 = tt.state && tt.state(), r0 = st0 && st0.run, nv0 = r0 && r0.nhanVat, ok0 = ['ha', 'trung', 'thuong'], map0 = { phe: 'ha', kem: 'ha', vo: 'ha', pham: 'trung', kha: 'thuong', tot: 'thuong', thien_tai: 'thuong', thien_kieu: 'thuong', cuc: 'thuong' };
         if (r0 && nv0) {
