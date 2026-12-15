@@ -299,6 +299,7 @@ function taoThePhanToc(run, pt, idx, redraw) {
       var gt = pid === 'player' ? nv.gioiTinh : (runMoi.npc[pid] && runMoi.npc[pid].gioiTinh), tenP = pid === 'player' ? (nv.ten || 'Lão Tổ') : ((runMoi.npc[pid] && runMoi.npc[pid].ten) || '');
       if (gt === 'nu' && !meTen) meTen = tenP; else if (!chaTen) chaTen = tenP; else if (!meTen) meTen = tenP;
     });
+    if (!chaTen && !meTen) { if (nv.gioiTinh === 'nu') meTen = nv.ten || 'Tiên Tổ'; else chaTen = nv.ten || 'Tiên Tổ'; }
     delete runMoi.ketThuc; delete runMoi.tran; delete runMoi.active; runMoi.kiep = (Number(runMoi.kiep) || 1) + 1;
     if (!runMoi.giaPhaMod) runMoi.giaPhaMod = { doiHienTai: 1, lichSuToTien: [] };
     var gp = runMoi.giaPhaMod;
@@ -308,7 +309,7 @@ function taoThePhanToc(run, pt, idx, redraw) {
       if (nid !== conId && (m._doiGiaPha != null ? Number(m._doiGiaPha) === gp.doiHienTai : m._huynhDe)) { if (m._doiGiaPha == null) m._doiGiaPha = gp.doiHienTai; huynhDeCu.push({ id: nid, ten: m.ten, gioiTinh: m.gioiTinh, canhGioi: m.canhGioi, tieuCanhGioi: m.tieuCanhGioi }); }
       if (['con', 'con_cai', 'chau', 'hau_due'].indexOf(m.danhPhan) !== -1) { m._huynhDe = true; m._doiGiaPha = gp.doiHienTai + 1; }
     });
-    gp.lichSuToTien.push({ doi: gp.doiHienTai, ten: nv.ten || 'Tiên Tổ', canhGioi: tenCanhGioi(nv.canhGioi, nv.tieuCanhGioi), chaTen: chaTen || nv.ten || 'Tiên Tổ', meTen: meTen || 'Chưa rõ', huynhDe: huynhDeCu });
+    gp.lichSuToTien.push({ doi: gp.doiHienTai, ten: nv.ten || 'Tiên Tổ', canhGioi: tenCanhGioi(nv.canhGioi, nv.tieuCanhGioi), chaTen: chaTen || 'Chưa rõ', meTen: meTen || 'Chưa rõ', gioiTinh: nv.gioiTinh, huynhDe: huynhDeCu });
     gp.doiHienTai += 1;
     if (con.ten) nv.ten = con.ten; if (con.gioiTinh) nv.gioiTinh = con.gioiTinh;
     nv.tuoi = con.namSinh ? Math.max(12, nam - con.namSinh) : (Number(con.tuoi) || 16);
@@ -1898,10 +1899,17 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
           return c;
         };
         var doiNay = Number(gpMod.doiHienTai) || (toTien.length + 1);
+        var chaMe = function (i, tenMinh) {
+          var p = toTien[i - 1], cha = (p && p.chaTen) || '', me = (p && p.meTen) || '';
+          if (cha === tenMinh) cha = ''; if (me === tenMinh) me = '';
+          if (cha && cha === me) { if (p.gioiTinh === 'nu') cha = ''; else me = ''; }
+          if (p && p.ten && p.ten !== tenMinh && p.ten !== cha && p.ten !== me) { if (p.gioiTinh === 'nu') { if (!me) me = p.ten; } else if (!cha) cha = p.ten; }
+          return { cha: cha || 'Chưa rõ', me: me || 'Chưa rõ' };
+        };
         toTien.forEach(function (lt, idx) {
           if (idx > 0) wrap.append(el('div', 'width:2px;height:10px;background:#8a5a2b;', ''));
           var dSo = lt.doi || (idx + 1), lbl = dSo === 1 ? ('👑 ' + lt.ten + ' (Lão Tổ · Đời 1)') : ('👑 ' + lt.ten + ' (Gia Chủ · Đời ' + dSo + ')');
-          wrap.append(mkCard(lbl, dSo === 1 ? ('Tu vi: ' + (lt.canhGioi || 'Phàm Nhân')) : ('Cha: ' + (lt.chaTen || 'Chưa rõ') + ' · Mẹ: ' + (lt.meTen || 'Chưa rõ')), false));
+          wrap.append(mkCard(lbl, dSo === 1 ? ('Tu vi: ' + (lt.canhGioi || 'Phàm Nhân')) : ('Cha: ' + chaMe(idx, lt.ten).cha + ' · Mẹ: ' + chaMe(idx, lt.ten).me), false));
           var hdLt = Array.isArray(lt.huynhDe) ? lt.huynhDe : [];
           if (hdLt.length) {
             wrap.append(el('div', 'width:2px;height:10px;background:#8a5a2b;', ''), el('div', 'padding:2px 10px;background:#7a1f1a;color:#fef3c7;border-radius:99px;font-size:10px;font-weight:700;', 'Huynh Đệ Đời ' + dSo + ' (' + hdLt.length + ')'));
@@ -1917,7 +1925,7 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
         });
         if (toTien.length) wrap.append(el('div', 'width:2px;height:10px;background:#8a5a2b;', ''), el('div', 'padding:2px 10px;background:#7a1f1a;color:#fef3c7;border-radius:99px;font-size:10px;font-weight:700;', 'Đời ' + doiNay + ' · Gia Chủ Đương Nhiệm'));
         var lastLt = toTien[toTien.length - 1], curRole = doiNay === 1 ? 'Lão Tổ · Đời 1' : ('Gia Chủ · Đời ' + doiNay);
-        wrap.append(mkCard('👑 ' + (nvCur.ten || 'Đạo Hữu') + ' (' + curRole + ')', lastLt ? ('Cha: ' + (lastLt.chaTen || lastLt.ten) + ' · Mẹ: ' + (lastLt.meTen || 'Chưa rõ')) : ('Tu vi: ' + tenCanhGioi(nvCur.canhGioi, nvCur.tieuCanhGioi)), true));
+        wrap.append(mkCard('👑 ' + (nvCur.ten || 'Đạo Hữu') + ' (' + curRole + ')', lastLt ? ('Cha: ' + chaMe(toTien.length, nvCur.ten).cha + ' · Mẹ: ' + chaMe(toTien.length, nvCur.ten).me) : ('Tu vi: ' + tenCanhGioi(nvCur.canhGioi, nvCur.tieuCanhGioi)), true));
         var tenP = function (id) { return !id ? 'Chưa rõ' : (id === 'player' ? (nvCur.ten || 'Lão Tổ') : ((npcs[id] && npcs[id].ten) || id)); };
         var dsHd = Object.keys(npcs).map(function (k) { return npcs[k]; }).filter(function (n) { return n && (n._doiGiaPha != null ? Number(n._doiGiaPha) === doiNay : n._huynhDe); });
         if (dsHd.length) {
