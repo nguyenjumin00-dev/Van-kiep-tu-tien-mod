@@ -2093,8 +2093,8 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
       });
 
       mod.setBalance({ 'admin.FOUND_REALM': 0, 'factionLife.TIER_HEAD_FLOOR.mon_phai': 0, 'admin.MANOR_REALM': 0, 'factionLife.TIER_HEAD_FLOOR.hao_toc': 0, 'admin.AUTO_GAIN': 0, 'admin.VOTE_FRIEND_AFFINITY': -100, 'admin.NEW_HEAD_AFFINITY': 100, 'sect.NPC_VERDICT_CHANCE': 0 });
-            var tinhNguongTuVi = function (cg, tcg) {
-        var perStage =;
+                  var tinhNguongTuVi = function (cg, tcg) {
+        var perStage = new Array(20, 40, 130, 800, 2000, 4000);
         var base = perStage[Math.max(0, Math.min(perStage.length - 1, Number(cg) || 0))] || 4000;
         return Math.round(base * (1 + 0.35 * (Number(tcg) || 0)));
       };
