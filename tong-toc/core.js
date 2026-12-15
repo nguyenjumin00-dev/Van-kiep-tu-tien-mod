@@ -358,10 +358,10 @@ function taoThePhanToc(run, pt, idx, redraw) {
     nv.canhGioi = Number(con.canhGioi) || 0; nv.tieuCanhGioi = Number(con.tieuCanhGioi) || 0; nv.tuVi = Number(con.tuVi) || 0;
     var lcCon = con.spiritRoot || con.linhCan; if (lcCon && lcCon.pham) nv.linhCan = JSON.parse(JSON.stringify(lcCon));
     if (con.constitution || con.theChat) nv.theChat = con.constitution || con.theChat;
-              var pcMap = { phe: 'ha', kem: 'ha', vo: 'ha', ha: 'ha', pham: 'trung', trung: 'trung', kha: 'thuong', tot: 'thuong', thuong: 'thuong', thien_tai: 'thuong', thien_kieu: 'thuong', cuc: 'thuong' };
+       var pcMap = { phe: 'ha', kem: 'ha', vo: 'ha', ha: 'ha', pham: 'trung', trung: 'trung', kha: 'thuong', tot: 'thuong', thuong: 'thuong', thien_tai: 'hoan_my', thien_kieu: 'hoan_my', cuc: 'hoan_my', hoan_my: 'hoan_my' };
     var pcGoc = Array.isArray(con.phamChat) ? con.phamChat.find(function (x) { return x && pcMap[x]; }) : con.phamChat;
     var pcWJ = pcMap[pcGoc] || 'trung';
-    var baseStat = 8 + (Number(con.canhGioi) || 0) * 2 + (pcWJ === 'thuong' ? 4 : (pcWJ === 'trung' ? 2 : 0));
+    var baseStat = 8 + (Number(con.canhGioi) || 0) * 2 + (pcWJ === 'hoan_my' ? 6 : (pcWJ === 'thuong' ? 4 : (pcWJ === 'trung' ? 2 : 0)));
     nv.phamChat = Array(6).fill(pcWJ);
     nv.xuatThan = getMyFaction(runMoi) ? 'hau_boi_tong_mon' : 'the_gia';
     nv.chiSo = { can_cot: baseStat, ngo_tinh: baseStat, than_thuc: baseStat, than_phap: baseStat, khi_van: 10, dao_tam: 10, tam_ma: 0 };
@@ -712,9 +712,9 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
         n.haoCam = Math.max(80, n.haoCam || 0); if (sSl) { n.noiO = sSl; n.oHienTai = sSl; }
       });
       dh.recruited = dh.candidates.slice(); dh.pickedDisciples = new Array();
-      dh.log.push(isChV ? ('🤝 Vòng 3 · Yến Tiệc Kết Giao: ' + dh.candidates.length + ' Môn Khách chính thức đầu quân Gia Tộc! Gia chủ có thể tùy ý nhận làm đồ đệ hoặc bỏ qua.') : ('⚔ Vòng 3 · Diễn Võ Đài: ' + dh.candidates.length + ' đệ tử chính thức bái nhập nội môn! Chưởng môn có thể tùy ý chọn nhận đệ tử thân truyền hoặc bỏ qua.'));
+            dh.log.push(isChV ? ('🤝 Vòng 3 · Yến Tiệc Kết Giao: ' + dh.candidates.length + ' Môn Khách chính thức đầu quân Gia Tộc! Gia chủ có thể tùy ý nhận làm đồ đệ hoặc bỏ qua.') : ('⚔ Vòng 3 · Diễn Võ Đài: ' + dh.candidates.length + ' đệ tử chính thức bái nhập nội môn! Chưởng môn có thể tùy ý chọn nhận đệ tử thân truyền hoặc bỏ qua.'));
     }
-    return 'tick';
+    return 'khong_tick';
   } else if (p.act === 'nhan_do_de' && d.daiHoi && p.npcKey && run.npc[p.npcKey]) {
     var nd = run.npc[p.npcKey], dhPick = d.daiHoi;
     if (!Array.isArray(dhPick.pickedDisciples)) dhPick.pickedDisciples = new Array();
@@ -1091,12 +1091,21 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
         if (!dlId) { toast('Chưa có Đạo lữ để khai chi tán diệp!'); return 'khong_tick'; }
         if ((nv.linhThach || 0) < 500) { toast('Cần 500 LT chuẩn bị linh dược!'); return 'khong_tick'; }
         nv.linhThach -= 500; d.lastKhaiChiYear = namNow;
-        if (Math.random() >= 0.45) { toast('🍵 Cơ duyên huyết mạch năm nay chưa tới (45%).'); return 'khong_tick'; }
-        safe(function () { TT.core['character/family'].createChild(ctx, dlId); });
-        toast('👶 Gia tộc vừa đón thêm huyết mạch đời mới!');
+                if (Math.random() >= 0.45) { toast('🍵 Cơ duyên huyết mạch năm nay chưa tới (45%).'); return 'khong_tick'; }
+        var dlObj = run.npc[dlId], laNuP = laNu(nv.gioiTinh), boId = laNuP ? dlId : 'player', meId = laNuP ? 'player' : dlId;
+        var cidKc = taoConChuanLoi(ctx, run, boId, meId, namNow, 1);
+        toast(cidKc ? ('👶 Gia tộc vừa đón thêm huyết mạch: ' + ((run.npc[cidKc] && run.npc[cidKc].ten) || 'Hậu duệ') + '!') : '🍵 Đạo lữ đã đạt giới hạn con cái!');
       }
       return 'khong_tick';
     });
+    function taoConChuanLoi(ctx, r, boId, meId, namSinh, doi) {
+      return safe(function () {
+        var fam = TT.core && TT.core['character/family'], rngMod = TT.core && TT.core['kernel/rng'];
+        if (!fam || typeof fam.createChild !== 'function') return '';
+        var rng = rngMod ? rngMod.Rng.fromSeed(String(r.seed || '') + '|kid|' + boId + '|' + meId + '|' + namSinh + '|' + Math.random()) : { pick: function (a) { return a[Math.floor(Math.random() * a.length)]; }, next: Math.random, chance: function (p) { return Math.random() < p; } };
+        return fam.createChild(ctx, { father: boId, mother: meId, year: namSinh, generation: doi || 1, rng: rng }) || '';
+      }, '');
+    }
 
     mod.addAction('gt_su_do', function (ctx, p) {
       var run = ctx.run, nv = run && run.nhanVat, d = getData(run), npc = run && run.npc && run.npc[p.npcKey];
@@ -1198,7 +1207,7 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
       var oTerm = gt.openTerm ? safe(function () { return gt.openTerm(ctx, cg); }, void 0) : void 0, isOpen = typeof oTerm === 'number';
       var term = isOpen ? oTerm : ((gt.grandTermIndex ? safe(function () { return gt.grandTermIndex(ctx, cg); }, -1) : -1) + 1);
       var startYear = gt.grandTermStart ? safe(function () { return gt.grandTermStart(ctx, cg, term); }, 0) : 0;
-      var hostSlot = isOpen && gt.openHost ? safe(function () { return gt.openHost(ctx, cg); }, '') : (gt.grandHost ? safe(function () { return gt.grandHost(ctx, cg, term); }, '') : '');
+            var hostSlot = isOpen && gt.openHost ? safe(function () { return gt.openHost(ctx, cg); }, '') : ((gt.termHost ? safe(function () { return gt.termHost(ctx, cg, term); }, '') : '') || (gt.grandHost ? safe(function () { return gt.grandHost(ctx, cg, term); }, '') : ''));
       var key = gt.entryKey ? gt.entryKey(cg, term) : (cg + '|' + term);
       var liveIds = Array.isArray(ce[key]) ? ce[key].slice() : [], preIds = Array.isArray(pre[key]) ? pre[key].slice() : [];
       return { cg: cg, tenBang: (gt.realmName ? gt.realmName(cg) : ('CG ' + cg)), term: term, isOpen: isOpen, startYear: startYear, hostSlot: hostSlot, key: key, liveIds: liveIds, preIds: preIds };
@@ -2204,9 +2213,12 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
         tuDongNoiDoiDaDoi(r, namNay, d);
         xuLyLinhHonAnKy(r, namNay, d, fac);
 
-        if (d.tuDongSinh && Math.random() < 0.25) {
+                if (d.tuDongSinh && Math.random() < 0.25) {
           var dlId = Object.keys(r.npc || {}).find(function (id) { return r.npc[id] && r.npc[id].danhPhan === 'dao_lu' && r.npc[id].song !== false; });
-          if (dlId && TT.core && TT.core['character/family']) safe(function () { TT.core['character/family'].createChild(TT.game.readCtx(), dlId); });
+          if (dlId && r.nhanVat) {
+            var laNuP = laNu(r.nhanVat.gioiTinh);
+            taoConChuanLoi(TT.game.readCtx(), r, laNuP ? dlId : 'player', laNuP ? 'player' : dlId, namNay, 1);
+          }
         }
 
            if (fac && fac.adm.kind === 'sect') {
@@ -2272,7 +2284,8 @@ if (d.daiHoi) { var gDh = 0; while (d.daiHoi && (Number(d.daiHoi.step) || 0) < 3
         if (!r || !npc || npc.song === false || npc.daChet) { toast('Thành viên không hợp lệ!'); return 'khong_tick'; }
         var bang = quetVanTongDaiHoi(r).find(function (b) { return b.cg === Number(p.cg); });
         if (!bang) { toast('Chỉ có bảng Trúc Cơ, Kết Đan, Nguyên Anh!'); return 'khong_tick'; }
-        if (Number(npc.canhGioi) !== bang.cg) { toast('Cảnh giới của ' + npc.ten + ' không khớp Bảng ' + bang.tenBang + '!'); return 'khong_tick'; }
+                if (Number(npc.canhGioi) !== bang.cg) { toast('Cảnh giới của ' + npc.ten + ' không khớp Bảng ' + bang.tenBang + '!'); return 'khong_tick'; }
+        if (npc.injuredUntil !== void 0 && Number(npc.injuredUntil) > Number(r.nam || 0)) { toast(npc.ten + ' đang trọng thương dưỡng bệnh, chưa thể xuất chiến!'); return 'khong_tick'; }
         if (p.act === 'huy') {
           if (Array.isArray(r.contestEntries && r.contestEntries[bang.key])) r.contestEntries[bang.key] = r.contestEntries[bang.key].filter(function (id) { return id !== p.npcKey; });
           if (Array.isArray(d.vanTongPreReg && d.vanTongPreReg[bang.key])) d.vanTongPreReg[bang.key] = d.vanTongPreReg[bang.key].filter(function (id) { return id !== p.npcKey; });
