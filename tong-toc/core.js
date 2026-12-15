@@ -2296,75 +2296,37 @@ if (d.daiHoi) { var gDh = 0; while (d.daiHoi && (Number(d.daiHoi.step) || 0) < 3
       });
       window.__TD_TT_API = { el: el, btn: btn, toast: toast, safe: safe, getData: getData, layDanhSachNPC: layDanhSachNPC };
     },
-           ready: function (tt) {
-      TT = tt; mountFab();
-      if (document.body && !document.getElementById('td-dev-btn')) {
-        var devBtn = el('button', 'position:fixed;bottom:14px;left:14px;z-index:2147483645;width:38px;height:38px;border-radius:50%;background:#1e293b;color:#38bdf8;border:2px solid #38bdf8;font-size:16px;opacity:0.85;box-shadow:0 3px 10px rgba(0,0,0,.5);', '🛠');
-        devBtn.id = 'td-dev-btn';
-        devBtn.onclick = function () {
-          var old = document.getElementById('td-dev-box');
-          if (old) { old.remove(); return; }
-          var out = [];
-          var keys = Object.keys((tt && tt.core) || {});
-                    var btKeys = ['progress/dot_pha', 'progress/breakthrough_hooks', 'character/borrowedCultivation'];
-          btKeys.forEach(function (k) {
-            var m = tt.core && tt.core[k];
-            if (!m || typeof m !== 'object') return;
-            Object.keys(m).forEach(function (fn) {
-              var val = m[fn];
-              out.push('\n--- [' + k + '.' + fn + '] ---\n' + (typeof val === 'function' ? val.toString() : JSON.stringify(val)));
-            });
-          });
-          var st = safe(function () { return tt.state(); }, null), r = st && st.run, nv = r && r.nhanVat;
-          if (nv) {
-            out.push('\n=== NHAN VAT ===\n' + JSON.stringify({ canhGioi: nv.canhGioi, tieuCanhGioi: nv.tieuCanhGioi, tuVi: nv.tuVi, phamChat: nv.phamChat, chiSo: nv.chiSo }));
-          }
-          var txt = out.join('\n');
-          var ov = el('div', 'position:fixed;inset:0;z-index:2147483647;background:rgba(15,23,42,.92);padding:12px;display:flex;flex-direction:column;gap:8px;');
-          ov.id = 'td-dev-box';
-          var ta = el('textarea', 'flex:1;width:100%;background:#0f172a;color:#38bdf8;border:1px solid #38bdf8;border-radius:6px;padding:8px;font-family:monospace;font-size:11px;box-sizing:border-box;');
-          ta.value = txt;
-          var rAct = el('div', 'display:grid;grid-template-columns:1fr 1fr;gap:8px;');
-          rAct.append(
-            btn('📋 Sao Chép Toàn Bộ', function () {
-              ta.select();
-              try { navigator.clipboard.writeText(ta.value); toast('Đã sao chép log lõi game!'); } catch (_) { document.execCommand('copy'); toast('Đã sao chép!'); }
-            }, true),
-            btn('✕ Đóng Bảng Soi', function () { ov.remove(); }, false)
-          );
-          ov.append(ta, rAct);
-          document.body.appendChild(ov);
-        };
-        document.body.appendChild(devBtn);
-      }
+                   ready: function (tt) {
+   TT = tt; mountFab();
 
                           safe(function () {
         var st0 = tt.state && tt.state(), r0 = st0 && st0.run, nv0 = r0 && r0.nhanVat, ok0 = ['ha', 'trung', 'thuong'], map0 = { phe: 'ha', kem: 'ha', vo: 'ha', pham: 'trung', kha: 'thuong', tot: 'thuong', thien_tai: 'thuong', thien_kieu: 'thuong', cuc: 'thuong' };
         if (r0 && nv0) {
-          var sv0 = tt.core && tt.core['kernel/save_validation'];
-          var needSave = Boolean(r0.giaPhaMod) || Boolean(r0.tongMon) || !Array.isArray(nv0.congPhap) || !Number.isFinite(Number(nv0.tucTue));
-          if (r0.tongMon && (!sv0 || !sv0.validRun(r0))) delete r0.tongMon;
-          if (r0.giaPhaMod) {
-            var d0 = getData(r0);
-            if (!d0.giaPhaMod) d0.giaPhaMod = r0.giaPhaMod;
-            delete r0.giaPhaMod;
-          }
-          if (!Array.isArray(nv0.congPhap)) nv0.congPhap = [];
-          if (!Number.isFinite(Number(nv0.tucTue))) nv0.tucTue = 0;
-          if (!Number.isFinite(Number(nv0.thuongThe))) nv0.thuongThe = 0;
-          var raw0 = Array.isArray(nv0.phamChat) ? nv0.phamChat.find(function (x) { return ok0.indexOf(x) !== -1 || map0[x]; }) : nv0.phamChat;
-          var fixedPc0 = ok0.indexOf(raw0) !== -1 ? raw0 : (map0[raw0] || 'trung');
-          if (!Array.isArray(nv0.phamChat) || nv0.phamChat.length !== 6 || nv0.phamChat.some(function (x) { return ok0.indexOf(x) === -1; })) needSave = true;
-          nv0.phamChat = Array(6).fill(fixedPc0);
-          if (nv0.chiSo && typeof nv0.chiSo === 'object') {
-            ['can_cot', 'ngo_tinh', 'than_thuc', 'than_phap', 'khi_van', 'dao_tam', 'tam_ma'].forEach(function (k) {
-              if (!Number.isFinite(Number(nv0.chiSo[k]))) { nv0.chiSo[k] = k === 'tam_ma' ? 0 : 10; needSave = true; }
-            });
-          }
-          if (st0.saveWarning && tt.game && tt.game.store) {
-            tt.game.store.setState(function (p) { return Object.assign({}, p, { saveWarning: null }); });
-          }
-          if (needSave && tt.game && typeof tt.game.saveNow === 'function') tt.game.saveNow(r0);
+                 var sv0 = tt.core && tt.core['kernel/save_validation'];
+       var needSave = Boolean(r0.giaPhaMod) || Boolean(r0.tongMon) || Boolean(st0.saveWarning) || !Array.isArray(nv0.congPhap) || !Number.isFinite(Number(nv0.tucTue));
+       if (r0.tongMon && (!sv0 || !sv0.validRun(r0))) { delete r0.tongMon; needSave = true; }
+       if (r0.giaPhaMod) {
+         var d0 = getData(r0);
+         if (!d0.giaPhaMod) d0.giaPhaMod = r0.giaPhaMod;
+         delete r0.giaPhaMod;
+         needSave = true;
+       }
+       if (!Array.isArray(nv0.congPhap)) nv0.congPhap = [];
+       if (!Number.isFinite(Number(nv0.tucTue))) nv0.tucTue = 0;
+       if (!Number.isFinite(Number(nv0.thuongThe))) nv0.thuongThe = 0;
+       var raw0 = Array.isArray(nv0.phamChat) ? nv0.phamChat.find(function (x) { return ok0.indexOf(x) !== -1 || map0[x]; }) : (nv0.phamChat && typeof nv0.phamChat === 'object' ? Object.values(nv0.phamChat)[0] : nv0.phamChat);
+       var fixedPc0 = ok0.indexOf(raw0) !== -1 ? raw0 : (map0[raw0] || 'trung');
+       if (!Array.isArray(nv0.phamChat) || nv0.phamChat.length !== 6 || nv0.phamChat.some(function (x) { return ok0.indexOf(x) === -1; })) needSave = true;
+       nv0.phamChat = Array(6).fill(fixedPc0);
+       if (nv0.chiSo && typeof nv0.chiSo === 'object') {
+         ['can_cot', 'ngo_tinh', 'than_thuc', 'than_phap', 'khi_van', 'dao_tam', 'tam_ma'].forEach(function (k) {
+           if (!Number.isFinite(Number(nv0.chiSo[k]))) { nv0.chiSo[k] = k === 'tam_ma' ? 0 : 10; needSave = true; }
+         });
+       }
+       if (tt.game && tt.game.store) {
+         tt.game.store.setState(function (p) { return Object.assign({}, p, { run: r0, saveWarning: null }); });
+       }
+       if (needSave && tt.game && typeof tt.game.saveNow === 'function') tt.game.saveNow(r0);
         }
       });
                   safe(function () {
