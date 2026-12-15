@@ -604,11 +604,27 @@
     boot: function (tt, mod) {
       TT = tt; MOD = mod; registerBanNguyenActions(mod); registerTienIchActions(mod); registerBaoVatLinhThuActions(mod); setupBootContentAndHooks(tt, mod);
       mod.modify('breakthroughChance', function (i) { var v = (i && typeof i === 'object') ? Number(i.value || 0) : Number(i || 0), r = safe(function () { return TT.state().run; }, null), tc = (r && r.nhanVat && r.nhanVat.theChat) || ''; return Math.min(1, Math.max(0, v + (getKv(r).dp || 0) + (tc === TC_VO_CAU ? 0.1 : 0) + (tc === TC_HON_DON ? 0.15 : 0))); });
-      mod.modify('damage', function (c) { if (!c) return 0; var v = Number(c.value) || 0, kv = getKv(); if (c.attacker && c.attacker.ma === 'ta') { if (kv.dmgMul) v = Math.round(v * kv.dmgMul); if (kv.kiemMul && c.skill && Array.isArray(c.skill.elements) && (String(c.skill.id || '').indexOf('kiem') !== -1)) v = Math.round(v * kv.kiemMul); } if (c.target && c.target.ma === 'ta' && kv.defMul) v = Math.max(1, Math.round(v * kv.defMul)); return v; });
+            var isKiemSk = function (sk, it) {
+        var tags = [].concat((sk && sk.tag) || [], (it && it.tag) || []);
+        if (tags.indexOf('kiem') !== -1) return true;
+        var sid = String((sk && sk.id) || (it && it.id) || '');
+        if (sid.indexOf('kiem') !== -1 || (sk && sk.ten && /kiếm/i.test(String(sk.ten)))) return true;
+        var def = sid && tt.content && tt.content.items && tt.content.items.get(sid.split('#')[0]);
+        return Boolean(def && Array.isArray(def.tag) && def.tag.indexOf('kiem') !== -1);
+      };
+      var getTbObj = function (id) { var d = getData(); return id === KIEM_ID ? d.tb.kiem : (id === GIAP_ID ? d.tb.giap : (id === CP_ID ? d.tb.cp : null)); };
+      mod.modify('damage', function (c) { if (!c) return 0; var v = Number(c.value) || 0, kv = getKv(); if (c.attacker && c.attacker.ma === 'ta') { if (kv.dmgMul) v = Math.round(v * kv.dmgMul); if (kv.kiemMul && isKiemSk(c.skill, c.item)) v = Math.round(v * kv.kiemMul); } if (c.target && c.target.ma === 'ta' && kv.defMul) v = Math.max(1, Math.round(v * kv.defMul)); return v; });
       mod.modify('extraMeridianSlots', function (i) { var r = safe(function () { return TT.state().run; }, null), tc = (r && r.nhanVat && r.nhanVat.theChat) || ''; return ((i && typeof i === 'object') ? Number(i.value || 0) : Number(i || 0)) + (getKv(r).extraSlot || 0) + (tc === TC_HON_DON ? 2 : 0); });
       mod.modify('price', function (i) { return (i && i.side === 'sell' && getKv().sellMul) ? i.value * getKv().sellMul : (i && i.value); });
       mod.modify('craftDistribution', function (i) { if (!i || !i.value) return i && i.value; var kv = getKv(), nx = Object.assign({}, i.value); if (i.profession === 'luyen_dan' && kv.danCucMul) { nx.thuong = (nx.thuong || 0) * kv.danCucMul; nx.cuc = (nx.cuc || 0) * kv.danCucMul + 0.05; } else if (i.profession !== 'luyen_dan' && kv.craftMul) { nx.thuong = (nx.thuong || 0) * kv.craftMul; nx.cuc = (nx.cuc || 0) * kv.craftMul; } return nx; });
-      mod.modify('itemTile', function (i) { var d = getData(), t = i && i.item === KIEM_ID ? d.tb.kiem : (i && i.item === GIAP_ID ? d.tb.giap : (i && i.item === CP_ID ? d.tb.cp : null)); return t ? Object.assign({}, i.value, { pham: t.pham || 1 }) : i.value; });
+      mod.modify('itemTile', function (i) { var t = i && getTbObj(i.item); return t ? Object.assign({}, i.value, { pham: t.pham || 1 }) : i.value; });
+      mod.modify('itemCard', function (i) { var t = i && getTbObj(i.item); return t ? Object.assign({}, i.value, { pham: { label: PHAM_NAMES[t.pham || 1] || 'Phàm phẩm' } }) : i.value; });
+      mod.modify('playerSheet', function (i) {
+        var r = safe(function () { return TT.state().run; }, null); if (!i || !i.value || !r) return i && i.value;
+        var kv = getKv(r), hd = (r.nhanVat && r.nhanVat.theChat) === TC_HON_DON;
+        var mHp = Math.round((i.value.maxHp || 100) * (kv.hpMul || 1)) + (hd ? 1500 : 0);
+        return Object.assign({}, i.value, { maxHp: mHp, spiritMax: (i.value.spiritMax || 10) + (hd ? 80 : 0), spellPower: Math.round((i.value.spellPower || 10) * (hd ? 1.5 : 1)) });
+      });
       mod.modify('meridians', function (i) {
         var o = Object.assign({}, (i && i.value) || {}), r = safe(function () { return TT.state().run; }, null); if (!i || i.owner !== 'player' || !r) return o;
         var d = getData(r), tc = (r.nhanVat && r.nhanVat.theChat) || '', mul = (getKv(r).linhLucMul || 1) * (tc === TC_VO_CAU ? 1.2 : 1) * (tc === TC_HON_DON ? 1.35 : 1);
@@ -639,7 +655,50 @@
         var pos = String(r.viTri || '') + '_' + Math.floor((r.nam || 0) * 12);
         if (kv.kyNgo && !r.tran && pos !== d.lastPos) { d.lastPos = pos; if (Math.random() < 0.35 && TT.content && TT.content.items) { var cg = Math.min(5, Number(nv.canhGioi) || 0), pool = Array.from(TT.content.items.values()).filter(function (it) { return it && !TB_SET.has(it.id) && ['dan_duoc', 'nguyen_lieu', 'phu_luc', 'phap_khi', 'cong_phap'].indexOf(it.loai) !== -1 && (it.pham_cap || 1) >= Math.max(1, cg) && (it.pham_cap || 1) <= Math.min(6, cg + 2); }); if (pool.length) { var pk = pool[Math.floor(Math.random() * pool.length)]; nv.tuiDo[pk.id] = (nv.tuiDo[pk.id] || 0) + 1; toast('✦ Thiên Mệnh cảm ứng! Nhặt được [' + pk.ten + ']!'); } } }
       });
+            if (document.body && !window.__TD_DH_UI_OBS) {
+        window.__TD_DH_UI_OBS = true;
+        var dhObsTimer = null, capNhatUiGoc = function () {
+          dhObsTimer = null;
+          var r = safe(function () { return TT.state().run; }, null); if (!r || !r.nhanVat) return;
+          var kv = getKv(r), tr = KV_TIER[kv.tier] || KV_TIER.thanh, txt = document.body.textContent || '';
+          if (txt.indexOf('Huyết độn:') !== -1 && kv.thienUy && !document.getElementById('td-dh-thien-uy-btn')) {
+            var boxBc = document.querySelector('.tran-bo-chay-lua-chon');
+            if (boxBc) {
+              var bUy = el('button', 'width:100%;padding:9px 10px;margin-bottom:6px;background:linear-gradient(90deg,#0f766e,#115e59);color:#ccfbf1;border:1.5px solid #2dd4bf;border-radius:5px;font-weight:700;font-size:12px;text-align:left;cursor:pointer;', '⚡ Phóng thích Thiên Uy: Uy áp kinh thiên, chấn nhiếp kẻ địch tự lui (100%)');
+              bUy.id = 'td-dh-thien-uy-btn'; bUy.type = 'button';
+              bUy.onclick = function () { tt.game.modAction(MOD_ID, 'dh_thien_uy', {}); };
+              boxBc.insertBefore(bUy, boxBc.firstChild);
+            }
+          }
+          if (txt.indexOf('Thể chất') !== -1) {
+            var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false), node = null, rowTc = null;
+            while ((node = walker.nextNode())) {
+              if (node.nodeValue && node.nodeValue.trim() === 'Thể chất') {
+                var p = node.parentElement;
+                while (p && p !== document.body && p.children.length < 2) p = p.parentElement;
+                if (p && p !== document.body && p.children.length >= 2) { rowTc = p; break; }
+              }
+            }
+            if (rowTc && rowTc.parentElement) {
+              var rowKv = document.getElementById('td-dh-kv-row');
+              if (!rowKv || rowKv.parentElement !== rowTc.parentElement) {
+                if (rowKv) rowKv.remove();
+                rowKv = rowTc.cloneNode(true); rowKv.id = 'td-dh-kv-row';
+                rowTc.parentElement.insertBefore(rowKv, rowTc);
+              }
+              if (rowKv.children[0]) rowKv.children[0].textContent = 'Tiên thiên khí vận';
+              if (rowKv.children[1]) { rowKv.children[1].textContent = '✦ [' + tr.ten + '] ' + kv.ten; rowKv.children[1].style.color = tr.mau; rowKv.children[1].style.fontWeight = '700'; }
+              rowKv.style.cursor = 'pointer';
+              rowKv.onclick = function () { toast('✦ [' + tr.ten + '] ' + kv.ten + ': ' + kv.moTa); };
+            }
+          }
+        };
+        new MutationObserver(function (muts) {
+          for (var i = 0; i < muts.length; i++) { if (muts[i].addedNodes && muts[i].addedNodes.length) { if (!dhObsTimer) dhObsTimer = setTimeout(capNhatUiGoc, 250); break; } }
+        }).observe(document.body, { childList: true, subtree: true });
+      }
       setTimeout(function () { checkUpdate(false); }, 3000);
     }
   };
 })();
+
