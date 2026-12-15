@@ -2252,14 +2252,11 @@ if (d.daiHoi) { var gDh = 0; while (d.daiHoi && (Number(d.daiHoi.step) || 0) < 3
           if (needSave && tt.game && typeof tt.game.saveNow === 'function') tt.game.saveNow(r0);
         }
       });
-            safe(function () {
+                  safe(function () {
         var ch = tt.core && tt.core['character/character'];
         if (ch && typeof ch.tocDoTuLuyen === 'function' && !ch._tdSafeSpeed) {
           ch._tdSafeSpeed = true;
-          var origSd = ch.tocDoTuLuyen;
-          ch.tocDoTuLuyen = function (nvArg, ctArg) {
-            var kq = origSd.apply(this, arguments);
-            if (typeof kq === 'number' && Number.isFinite(kq)) return kq;
+          var fallbackSpeed = function (nvArg) {
             var rS = tt.state && tt.state().run, nvS = (nvArg && nvArg.linhCan) ? nvArg : (rS && rS.nhanVat);
             if (!nvS) return 10;
             var baseP = { vo: 0, phe: 2, tap: 8, ngu_hanh: 12, tam: 15, song: 24, bien_di: 35, thien: 45, hon_don: 60 };
@@ -2268,6 +2265,15 @@ if (d.daiHoi) { var gDh = 0; while (d.daiHoi && (Number(d.daiHoi.step) || 0) < 3
             var pcP = Array.isArray(nvS.phamChat) ? nvS.phamChat[Number(nvS.canhGioi) || 0] : 'trung';
             return Math.round((baseP[lcP] || 10) * (pcM[pcP] || 1) * (1 + ((nvS.chiSo && nvS.chiSo.ngo_tinh) || 10) * 0.02));
           };
+          ['tocDoTuLuyen', 'rawCultivationSpeed'].forEach(function (fnName) {
+            if (typeof ch[fnName] === 'function') {
+              var origFn = ch[fnName];
+              ch[fnName] = function (nvArg, ctArg) {
+                var kq = origFn.apply(this, arguments);
+                return (typeof kq === 'number' && Number.isFinite(kq)) ? kq : fallbackSpeed(nvArg);
+              };
+            }
+          });
         }
       });
       safe(function () {
