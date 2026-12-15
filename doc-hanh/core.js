@@ -192,11 +192,27 @@
       nv.oTuiThem = Math.min(450, cur + 100); nv.sucChuaThem = nv.oTuiThem;
       toast('📦 Đã mở rộng túi đồ lên ' + (50 + nv.oTuiThem) + ' ô!'); return 'khong_tick';
     });
-    mod.addAction('dh_pha_chuong', function (ctx) {
+        mod.addAction('dh_pha_chuong', function (ctx) {
       var nv = ctx.run && ctx.run.nhanVat; if (!nv) return 'khong_tick';
-      delete nv.daoChuong; delete nv.chuong;
-      if (nv.chiSo) nv.chiSo.dao_tam = (Number(nv.chiSo.dao_tam) || 0) + 5;
-      toast('✨ Đạo tâm thông suốt (+5 Đạo tâm)!'); return 'khong_tick';
+      var ob = TT.core['progress/obstacle'], cc = TT.core['character/character'];
+      if (!ob || !cc || typeof ob.breakObstacle !== 'function' || typeof cc.activeObstacle !== 'function') { toast('Game bản này chưa hỗ trợ phá chướng qua mod.'); return 'khong_tick'; }
+      if (nv.pendingEnlightenment) { toast('Chướng đã tan, hãy chọn một ngộ.'); return 'khong_tick'; }
+      var id = cc.activeObstacle(nv);
+      if (!id) { toast(nv.obstacle ? 'Chướng chưa chặn đường: chạm vách bình cảnh mới phá được.' : 'Đạo tâm thông suốt, chưa có chướng nào.'); return 'khong_tick'; }
+      if (!ob.breakObstacle(ctx, id)) { toast('Chướng chưa chịu tan.'); return 'khong_tick'; }
+      toast('✨ Chướng tan, trong lòng sáng ra một lối ngộ. Hãy chọn ngộ!'); return 'khong_tick';
+    });
+    mod.addAction('dh_chon_ngo', function (ctx, p) {
+      var nv = ctx.run && ctx.run.nhanVat, ob = TT.core['progress/obstacle'], idx = Math.floor(Number(p && p.idx));
+      if (!nv || !ob || typeof ob.chooseEnlightenment !== 'function') return 'khong_tick';
+      if (!nv.pendingEnlightenment || !(idx >= 0 && idx <= 2)) { toast('Chưa có ngộ nào chờ chọn.'); return 'khong_tick'; }
+      var msg = ob.chooseEnlightenment(ctx, idx);
+      if (typeof msg === 'string') { toast('⚠ ' + msg); return 'khong_tick'; }
+      safe(function () {
+        var ls = ob.enlightenmentList(nv, ctx.content), last = ls[ls.length - 1];
+        toast('✨ Phá ' + last.obstacle + ' · Ngộ: ' + last.ten + ' (' + ob.enlightenmentText(last.key, last.value) + ')');
+      });
+      return 'khong_tick';
     });
     mod.addAction('dh_thien_uy', function (ctx) {
       var run = ctx.run, tran = run && run.tran; if (!tran) return 'khong_tick';
@@ -436,16 +452,41 @@
     } else renderDaoChuongSub(body, nv, redraw);
   }
   // --- [KHỐI 9/11] ---
-    function renderDaoChuongSub(body, nv, redraw) {
-    var curBag = 50 + Math.min(450, Math.max(0, Number(nv.oTuiThem) || 0)), dcRaw = nv && (nv.daoChuong || nv.chuong);
-    var dcId = typeof dcRaw === 'string' ? dcRaw : (dcRaw && dcRaw.id) || '', info = DAO_CHUONG_INFO[dcId];
+        function renderDaoChuongSub(body, nv, redraw) {
+    var ob = TT.core['progress/obstacle'], cc = TT.core['character/character'], ct = TT.content && TT.content.obstacles;
+    var defs = ct && typeof ct.values === 'function' ? Array.from(ct.values()) : [];
+    var defOf = function (id) {
+      var d = ct && typeof ct.get === 'function' && ct.get('chuong.' + id), f = DAO_CHUONG_INFO['chuong.' + id];
+      return d || (f && { ten: f.ten, goi_y: f.goiY }) || { ten: id, goi_y: '' };
+    };
+    var txt = function (k, v) { return safe(function () { return ob.enlightenmentText(k, v); }, String(k)); };
+    var curBag = 50 + Math.min(450, Math.max(0, Number(nv.oTuiThem) || 0)), pend = nv.pendingEnlightenment, cur = nv.obstacle && nv.obstacle.id;
+    var chan = Boolean(cur && !pend && safe(function () { return cc.activeObstacle(nv); }, false));
     var rUt = el('div', 'display:grid;grid-template-columns:1fr 1fr;gap:4px;');
     rUt.append(btn('🎒 Mở Túi ' + curBag + '/500', function () { TT.game.modAction(MOD_ID, 'dh_mo_tui', {}); redraw(); }, false, curBag >= 500),
-      btn('✨ Phá Đạo Chướng (+5 Đạo Tâm)', function () { TT.game.modAction(MOD_ID, 'dh_pha_chuong', {}); redraw(); }, true));
-    body.append(rUt, el('div', 'padding:7px;background:#f0fdfa;border-left:4px solid #0f766e;border-radius:5px;font-weight:700;', dcId ? ('⚠ Đang vướng: ' + ((info && info.ten) || dcId)) : '✦ Đạo Tâm Thông Suốt (Không vướng Đạo Chướng)'));
-    Object.keys(DAO_CHUONG_INFO).forEach(function (k) {
-      var d = DAO_CHUONG_INFO[k], c = el('div', 'padding:6px 8px;background:#fff;border:1px solid #ccfbf1;border-radius:5px;font-size:11px;');
-      c.append(el('div', 'font-weight:700;color:#0f766e;', '• ' + d.ten), el('div', 'color:#334155;', d.goiY)); body.append(c);
+      btn('✨ Phá Đạo Chướng', function () { TT.game.modAction(MOD_ID, 'dh_pha_chuong', {}); redraw(); }, true, !chan));
+    var box = el('div', 'padding:7px;background:#f0fdfa;border-left:4px solid #0f766e;border-radius:5px;display:grid;gap:4px;');
+    if (pend) {
+      box.append(el('div', 'font-weight:700;', '✦ Chướng đã tan: ' + defOf(pend).ten + ' — chọn một ngộ:'));
+      var pe = safe(function () { return ob.pendingEnlightenment(nv, TT.content); }, null);
+      ((pe && pe.options) || []).forEach(function (o, i) {
+        box.append(btn('✦ ' + o.ten + ' · ' + txt(o.key, o.value), function () { TT.game.modAction(MOD_ID, 'dh_chon_ngo', { idx: i }); redraw(); }, true));
+      });
+    } else if (cur) {
+      box.append(el('div', 'font-weight:700;', '⚠ Đang vướng: ' + defOf(cur).ten + (chan ? ' · đang chặn đường, có thể phá' : ' · chưa chặn đường (chạm vách bình cảnh mới phá được)')), el('div', 'font-size:11px;color:#334155;', defOf(cur).goi_y));
+    } else box.append(el('div', 'font-weight:700;', '✦ Đạo tâm thông suốt, chưa vướng Đạo Chướng.'));
+    body.append(rUt, box);
+    var ls = safe(function () { return ob.enlightenmentList(nv, TT.content); }, []);
+    if (ls.length) {
+      var hs = el('div', 'padding:6px 8px;background:#ecfdf5;border:1px solid #6ee7b7;border-radius:5px;font-size:11px;display:grid;gap:2px;');
+      hs.append(el('div', 'font-weight:700;color:#047857;', '📜 Ngộ đã đạt (' + ls.length + ')'));
+      ls.forEach(function (x) { hs.append(el('div', '', '• ' + x.obstacle + ' → ' + x.ten + ' (' + txt(x.key, x.value) + ')')); });
+      body.append(hs);
+    }
+    var seen = nv.obstaclesSeen || [];
+    (defs.length ? defs : Object.keys(DAO_CHUONG_INFO).map(function (k) { return { id: k, ten: DAO_CHUONG_INFO[k].ten, goi_y: DAO_CHUONG_INFO[k].goiY }; })).forEach(function (d) {
+      var c = el('div', 'padding:6px 8px;background:#fff;border:1px solid #ccfbf1;border-radius:5px;font-size:11px;');
+      c.append(el('div', 'font-weight:700;color:#0f766e;', (seen.indexOf(String(d.id).replace(/^chuong\./, '')) !== -1 ? '✔ ' : '• ') + d.ten), el('div', 'color:#334155;', d.goi_y)); body.append(c);
     });
   }
   function renderBaoVatTab(body, run, redraw) {
