@@ -2181,9 +2181,9 @@ if (d.daiHoi) { var gDh = 0; while (d.daiHoi && (Number(d.daiHoi.step) || 0) < 3
       });
       window.__TD_TT_API = { el: el, btn: btn, toast: toast, safe: safe, getData: getData, layDanhSachNPC: layDanhSachNPC };
     },
-        ready: function (tt) {
+            ready: function (tt) {
       TT = tt; mountFab();
-                 safe(function () {
+      safe(function () {
         var ch = tt.core && tt.core['character/character'];
         if (ch && typeof ch.tocDoTuLuyen === 'function' && !ch._tdPatchedSpeed) {
           ch._tdPatchedSpeed = true;
@@ -2196,7 +2196,7 @@ if (d.daiHoi) { var gDh = 0; while (d.daiHoi && (Number(d.daiHoi.step) || 0) < 3
               nv.phamChat = Array(12).fill(ok.indexOf(raw) !== -1 ? raw : (mapPc[raw] || 'trung'));
             }
           };
-                    ['tocDoTuLuyen', 'rawCultivationSpeed'].forEach(function (fn) {
+          ['tocDoTuLuyen', 'rawCultivationSpeed'].forEach(function (fn) {
             if (typeof ch[fn] === 'function') {
               var orig = ch[fn];
               ch[fn] = function (e, n) {
@@ -2214,8 +2214,11 @@ if (d.daiHoi) { var gDh = 0; while (d.daiHoi && (Number(d.daiHoi.step) || 0) < 3
               };
             }
           });
+        }
+      });
+
       safe(function () {
-        var fac = tt.core && tt.core['world/faction'];        
+        var fac = tt.core && tt.core['world/faction'];
         if (fac && typeof fac.computeScale === 'function' && !fac._tdScalePatched) {
           fac._tdScalePatched = true; var origScale = fac.computeScale;
           fac.computeScale = function (e, n) {
@@ -2228,12 +2231,13 @@ if (d.daiHoi) { var gDh = 0; while (d.daiHoi && (Number(d.daiHoi.step) || 0) < 3
         }
       });
 
-            tt.on('runStart', function () {
+      tt.on('runStart', function () {
         var r = safe(function () { return TT.state().run; }, null), nv = r && r.nhanVat;
         if (nv && (Number(nv.oTuiThem) || 0) < 450) { nv.oTuiThem = 450; nv.sucChuaThem = 450; }
         if (r) dongBoTenTongMonBanDo(r);
       });
-                  if (document.body && !window.__TD_TT_DEATH_OBS) {
+
+      if (document.body && !window.__TD_TT_DEATH_OBS) {
         window.__TD_TT_DEATH_OBS = true;
         new MutationObserver(function () {
           var bThu = Array.from(document.querySelectorAll('button')).find(function (b) { return b.textContent && b.textContent.indexOf('thu thần thông') !== -1; });
@@ -2275,7 +2279,8 @@ if (d.daiHoi) { var gDh = 0; while (d.daiHoi && (Number(d.daiHoi.step) || 0) < 3
               toast('🛡 Ngọc bội hộ thân của ' + (tkNow.tenCha || 'đạo lữ') + ' phát sáng, hộ tống thoát khỏi nguy hiểm!');
             } else if (!rNow.tran && rNow._tdThaiEscape) rNow._tdThaiEscape = false;
           } else if (barTk) barTk.remove();
-                    var snap = lastValidRunSnapshot || safe(function () { return JSON.parse(localStorage.getItem('mod:' + MOD_ID + ':backup_run') || 'null'); }, null);
+
+          var snap = lastValidRunSnapshot || safe(function () { return JSON.parse(localStorage.getItem('mod:' + MOD_ID + ':backup_run') || 'null'); }, null);
           if (!snap || document.getElementById('td-tt-btn-dauthai')) return;
           var btnLh = Array.from(document.querySelectorAll('button')).find(function (b) { return b.textContent && b.textContent.trim() === 'Luân hồi'; });
           var dsCon = btnLh ? layDanhSachNPC(snap, 'con_chau') : [];
@@ -2288,7 +2293,7 @@ if (d.daiHoi) { var gDh = 0; while (d.daiHoi && (Number(d.daiHoi.step) || 0) < 3
         }).observe(document.body, { childList: true, subtree: true });
       }
 
-            setTimeout(function () { checkUpdate(false); }, 3000);
+      setTimeout(function () { checkUpdate(false); }, 3000);
     }
   };
 })();
