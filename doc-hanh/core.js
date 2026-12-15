@@ -525,12 +525,27 @@
     var rTop = el('div', 'display:grid;grid-template-columns:1fr auto auto;gap:6px;');
     var inp = el('input', 'padding:6px 8px;border:1px solid #38bdf8;border-radius:5px;background:#0f172a;color:#e2e8f0;font-size:12px;'); inp.placeholder = 'Gõ module/hàm (vd: dot_pha, combat, run)...';
     var ta = el('textarea', 'flex:1;width:100%;background:#0f172a;color:#38bdf8;border:1px solid #38bdf8;border-radius:6px;padding:8px;font-family:monospace;font-size:11px;box-sizing:border-box;');
+        var cut = function (t, n) { t = String(t); return t.length > n ? t.slice(0, n) + '…(cắt ' + (t.length - n) + ' ký tự)' : t; };
+    var js = function (v) {
+      var seen = new WeakSet();
+      try { return JSON.stringify(v, function (k, x) { if (typeof x === 'function') return 'ƒ(' + x.length + ')'; if (typeof x === 'bigint') return String(x); if (x && typeof x === 'object') { if (seen.has(x)) return '[vòng]'; seen.add(x); } return x; }); } catch (e) { return '[lỗi: ' + e.message + ']'; }
+    };
     var soi = function (kw) {
-      var q = String(kw || '').trim().toLowerCase(), core = (TT && TT.core) || {}, keys = Object.keys(core);
+      var q = String(kw || '').trim().toLowerCase(), core = (TT && TT.core) || {}, keys = Object.keys(core), out = [], lim = q.indexOf('.') !== -1 ? 8000 : 1500;
       if (!q) { ta.value = '=== MODULES (' + keys.length + ') ===\n' + keys.join(', '); return; }
-      if (q === 'run' || q === 'state') { var st = safe(function () { return TT.state(); }, {}); ta.value = JSON.stringify(st.run || st, null, 2); return; }
-      var out = [];
-      keys.forEach(function (k) { var m = core[k]; if (m && typeof m === 'object') Object.keys(m).forEach(function (fn) { if ((k + '.' + fn).toLowerCase().indexOf(q) !== -1) out.push('--- [' + k + '.' + fn + '] ---\n' + (typeof m[fn] === 'function' ? m[fn].toString() : JSON.stringify(m[fn]))); }); });
+      if (q === 'run' || q === 'state') { var st = safe(function () { return TT.state(); }, {}); ta.value = cut(js(st.run || st), 60000); return; }
+      keys.forEach(function (k) {
+        var m = core[k]; if (!m || typeof m !== 'object') return;
+        Object.keys(m).forEach(function (fn) {
+          if ((k + '.' + fn).toLowerCase().indexOf(q) === -1) return;
+          try { var v = m[fn], isF = typeof v === 'function'; out.push('--- [' + k + '.' + fn + (isF ? '(' + v.length + ')' : '') + '] ---\n' + cut(isF ? v.toString() : js(v), lim)); }
+          catch (e) { out.push('--- [' + k + '.' + fn + '] lỗi đọc: ' + e.message); }
+        });
+      });
+      var g = (TT && TT.game) || {};
+      Object.keys(g).forEach(function (fn) { if (('game.' + fn).toLowerCase().indexOf(q) !== -1) out.push('--- [game.' + fn + (typeof g[fn] === 'function' ? '(' + g[fn].length + ')' : '') + '] ---'); });
+      var nv = safe(function () { return TT.state().run.nhanVat; }, null) || {};
+      Object.keys(nv).forEach(function (f) { if (('nhanVat.' + f).toLowerCase().indexOf(q) !== -1) out.push('--- [nhanVat.' + f + '] ---\n' + cut(js(nv[f]), 800)); });
       ta.value = out.length ? out.join('\n\n') : 'Không tìm thấy: ' + q;
     };
     rTop.append(inp, btn('🔍 Soi', function () { soi(inp.value); }, true), btn('📊 Run', function () { soi('run'); }, false));
@@ -602,7 +617,7 @@
     window.__TD_DH_CORE_DEF = {
     id: MOD_ID, name: 'Thiên Đạo : Độc Hành Tu Tiên', version: MOD_VER, author: 'Thiên Đạo', apiVersion: 1,
     boot: function (tt, mod) {
-      TT = tt; MOD = mod; registerBanNguyenActions(mod); registerTienIchActions(mod); registerBaoVatLinhThuActions(mod); setupBootContentAndHooks(tt, mod);
+      TT = tt; MOD = mod; registerBanNguyenActions(mod); registerBaoVatLinhThuActions(mod); registerLinhThuCamNangActions(mod); setupBootContentAndHooks(tt, mod);
       mod.modify('breakthroughChance', function (i) { var v = (i && typeof i === 'object') ? Number(i.value || 0) : Number(i || 0), r = safe(function () { return TT.state().run; }, null), tc = (r && r.nhanVat && r.nhanVat.theChat) || ''; return Math.min(1, Math.max(0, v + (getKv(r).dp || 0) + (tc === TC_VO_CAU ? 0.1 : 0) + (tc === TC_HON_DON ? 0.15 : 0))); });
             var isKiemSk = function (sk, it) {
         var tags = [].concat((sk && sk.tag) || [], (it && it.tag) || []);
