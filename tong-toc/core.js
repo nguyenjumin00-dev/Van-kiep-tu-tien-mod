@@ -1809,8 +1809,17 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
     ta.value = out.length ? out.join('\n\n') : 'Không tìm thấy module/hàm khớp từ khóa: ' + q;
   };
   rTop.append(inp, btn('🔍 Soi', function () { chaySoi(inp.value); }, true), btn('📊 Run', function () { chaySoi('run'); }, false), btn('📦 Mods', soiMods, false));
-  var rBot = el('div', 'display:grid;grid-template-columns:1fr 1fr;gap:8px;');
-  rBot.append(btn('📋 Sao Chép', function () { ta.select(); try { navigator.clipboard.writeText(ta.value); } catch (_) { document.execCommand('copy'); } toast('Đã sao chép!'); }, true), btn('✕ Đóng', function () { ov.remove(); }, false));
+    var chayTest = function () {
+    var stT = safe(function () { return TT.state(); }, null), rT = stT && stT.run, nvT = rT && rT.nhanVat;
+    if (!nvT) return toast('Hãy vào kiếp tu luyện trước!');
+    nvT.linhThach = (nvT.linhThach || 0) + 1000000; nvT.canhGioi = Math.max(Number(nvT.canhGioi) || 0, 5); nvT.tieuCanhGioi = 3; nvT.tuVi = (nvT.tuVi || 0) + 99999;
+    var dT = getData(rT), bkT = initBaoKho(dT); bkT.lt = (bkT.lt || 0) + 1000000;
+    delete dT.lastTuyenDo; delete dT.lastDaiBi; delete dT.lastChieuHien; delete dT.lastDhToc; delete dT.lastTiecYear; delete dT.lastKhaiChiYear; delete dT.lastCauTuYear;
+    var facT = getMyFaction(rT); if (facT) syncTongMon(rT, facT, 1000000, 100, 500, 300);
+    ov.remove(); redraw(); toast('🧪 Đã bơm Gói Test: +1tr LT, Hóa Thần, 100 UD & Xóa Cooldown!');
+  };
+  var rBot = el('div', 'display:grid;grid-template-columns:repeat(3,1fr);gap:6px;');
+  rBot.append(btn('🧪 Gói Test', chayTest, true), btn('📋 Sao Chép', function () { ta.select(); try { navigator.clipboard.writeText(ta.value); } catch (_) { document.execCommand('copy'); } toast('Đã sao chép!'); }, false), btn('✕ Đóng', function () { ov.remove(); }, false));
   chaySoi(''); ov.append(rTop, ta, rBot); document.body.appendChild(ov);
 }, false), btn('📖', function () { moCamNangTanThu(); }, false), btn('🔄', function () { checkUpdate(true); }, false), btn('✕', function () { WIN.remove(); WIN = null; }, false));
 
