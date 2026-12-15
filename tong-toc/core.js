@@ -128,25 +128,25 @@ function taoThePhanToc(run, pt, idx, redraw) {
   }
   var TEN_TCG = ['Sơ kỳ', 'Trung kỳ', 'Hậu kỳ', 'Đại viên mãn'];
     var BAD_DP = ['ke_thu', 'tu_thu', 'phan_boi', 'doi_thu', 'hiem_khich'];
-      var SECT_TIERS = [
-    { key: 'mon_phai', lv: 1, ten: 'Nhất Phẩm · Môn Phái ★', loai: 'mon_phai', bk: 22, p: 35, reqLt: 0, reqUd: 0, reqPow: 0, reqDef: 0, reqCg: 0, maxElders: 3, maxCore: 6 },
-    { key: 'tong_mon', lv: 2, ten: 'Nhị Phẩm · Tông Môn ★★', loai: 'tong_mon', bk: 45, p: 75, reqLt: 5000, reqUd: 25, reqPow: 45, reqDef: 25, reqCg: 1, maxElders: 5, maxCore: 10 },
-    { key: 'dai_tong_mon', lv: 3, ten: 'Tam Phẩm · Đại Tông Môn ★★★', loai: 'dai_tong', bk: 70, p: 130, reqLt: 20000, reqUd: 45, reqPow: 80, reqDef: 50, reqCg: 2, maxElders: 7, maxCore: 14 },
-    { key: 'ho_quoc_tong', lv: 4, ten: 'Tứ Phẩm · Hộ Quốc Tiên Tông ★★★★', loai: 'dai_tong', bk: 95, p: 200, reqLt: 50000, reqUd: 65, reqPow: 130, reqDef: 85, reqCg: 3, maxElders: 9, maxCore: 18 },
-    { key: 'tien_tong', lv: 5, ten: 'Ngũ Phẩm · Vô Thượng Thánh Địa ★★★★★', loai: 'dai_tong', bk: 120, p: 300, reqLt: 150000, reqUd: 85, reqPow: 200, reqDef: 130, reqCg: 4, maxElders: 9, maxCore: 18 }
+        var SECT_TIERS = [
+    { key: 'mon_phai', coreKey: 'mon_phai', lv: 1, ten: 'Nhất Phẩm · Môn Phái ★', loai: 'mon_phai', bk: 22, p: 35, reqLt: 0, reqUd: 0, reqPow: 0, reqDef: 0, reqCg: 0, maxElders: 3, maxCore: 6 },
+    { key: 'tong_mon', coreKey: 'tong_mon', lv: 2, ten: 'Nhị Phẩm · Tông Môn ★★', loai: 'tong_mon', bk: 45, p: 75, reqLt: 5000, reqUd: 25, reqPow: 45, reqDef: 25, reqCg: 1, maxElders: 5, maxCore: 10 },
+    { key: 'dai_tong_mon', coreKey: 'dai_tong_mon', lv: 3, ten: 'Tam Phẩm · Đại Tông Môn ★★★', loai: 'dai_tong_mon', bk: 70, p: 130, reqLt: 20000, reqUd: 45, reqPow: 80, reqDef: 50, reqCg: 2, maxElders: 7, maxCore: 14 },
+    { key: 'ho_quoc_tong', coreKey: 'dai_tong_mon', lv: 4, ten: 'Tứ Phẩm · Hộ Quốc Tiên Tông ★★★★', loai: 'dai_tong_mon', bk: 95, p: 200, reqLt: 50000, reqUd: 65, reqPow: 130, reqDef: 85, reqCg: 3, maxElders: 9, maxCore: 18 },
+    { key: 'tien_tong', coreKey: 'dai_tong_mon', lv: 5, ten: 'Ngũ Phẩm · Vô Thượng Thánh Địa ★★★★★', loai: 'dai_tong_mon', bk: 120, p: 300, reqLt: 150000, reqUd: 85, reqPow: 200, reqDef: 130, reqCg: 4, maxElders: 9, maxCore: 18 }
   ];
   var CLAN_TIERS = [
-    { key: 'hao_toc', lv: 1, ten: 'Nhất Phẩm · Hào Tộc ★', loai: 'phuong_thi', bk: 18, p: 30, reqLt: 0, reqUd: 0, reqPow: 0, reqDef: 0, reqCg: 0, maxElders: 3, maxCore: 6 },
-    { key: 'tieu_gia_toc', lv: 2, ten: 'Nhị Phẩm · Tiểu Gia Tộc ★★', loai: 'tran', bk: 30, p: 65, reqLt: 5000, reqUd: 25, reqPow: 40, reqDef: 20, reqCg: 1, maxElders: 5, maxCore: 10 },
-    { key: 'gia_toc', lv: 3, ten: 'Tam Phẩm · Thế Gia ★★★', loai: 'thanh', bk: 50, p: 115, reqLt: 20000, reqUd: 45, reqPow: 75, reqDef: 45, reqCg: 2, maxElders: 7, maxCore: 14 },
-    { key: 'the_gia', lv: 4, ten: 'Tứ Phẩm · Cổ Tộc ★★★★', loai: 'kinh_do', bk: 80, p: 180, reqLt: 50000, reqUd: 65, reqPow: 120, reqDef: 80, reqCg: 3, maxElders: 9, maxCore: 18 },
-    { key: 'hoang_toc', lv: 5, ten: 'Ngũ Phẩm · Đế Tộc ★★★★★', loai: 'kinh_do', bk: 110, p: 280, reqLt: 150000, reqUd: 85, reqPow: 180, reqDef: 120, reqCg: 4, maxElders: 9, maxCore: 18 }
+    { key: 'hao_toc', coreKey: 'hao_toc', lv: 1, ten: 'Nhất Phẩm · Hào Tộc ★', loai: 'phuong_thi', bk: 18, p: 30, reqLt: 0, reqUd: 0, reqPow: 0, reqDef: 0, reqCg: 0, maxElders: 3, maxCore: 6 },
+    { key: 'tieu_gia_toc', coreKey: 'tieu_gia_toc', lv: 2, ten: 'Nhị Phẩm · Tiểu Gia Tộc ★★', loai: 'tran', bk: 30, p: 65, reqLt: 5000, reqUd: 25, reqPow: 40, reqDef: 20, reqCg: 1, maxElders: 5, maxCore: 10 },
+    { key: 'gia_toc', coreKey: 'gia_toc', lv: 3, ten: 'Tam Phẩm · Thế Gia ★★★', loai: 'thanh', bk: 50, p: 115, reqLt: 20000, reqUd: 45, reqPow: 75, reqDef: 45, reqCg: 2, maxElders: 7, maxCore: 14 },
+    { key: 'the_gia', coreKey: 'the_gia', lv: 4, ten: 'Tứ Phẩm · Cổ Tộc ★★★★', loai: 'kinh_do', bk: 80, p: 180, reqLt: 50000, reqUd: 65, reqPow: 120, reqDef: 80, reqCg: 3, maxElders: 9, maxCore: 18 },
+    { key: 'hoang_toc', coreKey: 'the_gia', lv: 5, ten: 'Ngũ Phẩm · Đế Tộc ★★★★★', loai: 'kinh_do', bk: 110, p: 280, reqLt: 150000, reqUd: 85, reqPow: 180, reqDef: 120, reqCg: 4, maxElders: 9, maxCore: 18 }
   ];
   var selUngVien = '', selDaoLuCt = '', selThanNhan = '', selDeTu = '', selDoDeTm = '';
   function num(n) { return Math.floor(Number(n) || 0).toLocaleString('vi-VN'); }
   function tenCanhGioi(cg, tcg) { var c = Math.max(0, Math.min(TEN_CG.length - 1, Math.floor(Number(cg) || 0))); return c === 0 ? 'Phàm Nhân' : (TEN_CG[c] + ' ' + (TEN_TCG[Math.max(0, Math.min(3, Math.floor(Number(tcg) || 0)))] || 'Sơ kỳ')); }
   function getTierList(kind) { return kind === 'clan' ? CLAN_TIERS : SECT_TIERS; }
-  function getTierInfo(adm, live) { var list = getTierList(adm && adm.kind), raw = (live && (live.tier || live.tang)) || (adm && adm.tier) || list[0].key; return list.find(function (t) { return t.key === raw || t.lv === Number(raw); }) || list[0]; }
+  function getTierInfo(adm, live) { var list = getTierList(adm && adm.kind), mLv = Number((adm && adm._modLv) || (live && live._modLv)); if (mLv >= 1 && mLv <= 5) return list[mLv - 1]; var raw = (live && (live.tier || live.tang)) || (adm && adm.tier) || list[0].key; return list.find(function (t) { return t.key === raw || t.lv === Number(raw); }) || list[0]; }
     function getMyFaction(run) {
     var adms = (run && run.admin) || {}, list = Object.keys(adms).map(function (k) {
       var a = adms[k];
@@ -169,14 +169,14 @@ function taoThePhanToc(run, pt, idx, redraw) {
       if (!f && isMe) f = fl[fid] = { id: fid, slot: sl, kind: adm.kind || 'sect' };
       if (!f) return;
       var rawTen = adm.ten || adm.name || f.name || f.ten || (fo[fid] && fo[fid].name) || '';
-      var ten = String(rawTen).replace(/^[⛩️🏯🏛️🐉👑\s]+/, '').trim(), cfgIc = getTierInfo(adm, f);
-      f.slot = sl; f.tier = cfgIc.key; f.tang = cfgIc.key; f.p = Math.max(Number(f.p) || 0, Number(adm.power) || 0, cfgIc.p);
-      if (adm.kind) adm.power = f.p;
+            var ten = String(rawTen).replace(/^[⛩️🏯🏛️🐉👑\s]+/, '').trim(), cfgIc = getTierInfo(adm, f), cKey = cfgIc.coreKey || cfgIc.key;
+      f.slot = sl; f.tier = cKey; f.tang = cKey; f._modLv = cfgIc.lv; f.p = Math.max(Number(f.p) || 0, Number(adm.power) || 0, cfgIc.p);
+      if (adm.kind) { adm.power = f.p; adm.tier = cKey; adm._modLv = cfgIc.lv; }
       if (ten) { f.ten = ten; f.name = ten; if (adm.kind) { adm.ten = ten; adm.name = ten; } }
-      if (fo[fid]) { if (ten) { fo[fid].ten = ten; fo[fid].name = ten; } fo[fid].tier = cfgIc.key; fo[fid].p = f.p; }
+      if (fo[fid]) { if (ten) { fo[fid].ten = ten; fo[fid].name = ten; } fo[fid].tier = cKey; fo[fid].p = f.p; }
       if (r.noiChon) {
         if (!r.noiChon[sl]) r.noiChon[sl] = {};
-        r.noiChon[sl].loai = cfgIc.loai; r.noiChon[sl].tang = cfgIc.key; r.noiChon[sl].lanh_dia_ban_kinh = cfgIc.bk;
+        r.noiChon[sl].loai = cfgIc.loai; r.noiChon[sl].tang = cKey; r.noiChon[sl].lanh_dia_ban_kinh = cfgIc.bk;
         if (ten) { r.noiChon[sl].tenMoi = ten; r.noiChon[sl].tenSeed = curSeed; }
       }
     });
@@ -686,8 +686,9 @@ function taoThePhanToc(run, pt, idx, redraw) {
         if (curPow < nxt.reqPow) thieu.push('Thế lực ' + nxt.reqPow);
         if (curDef < nxt.reqDef) thieu.push('Phòng thủ ' + nxt.reqDef);
         if (curCg < nxt.reqCg) thieu.push('Chưởng môn ' + TEN_CG[nxt.reqCg]);
-        if (thieu.length) { toast('🔒 Chưa đủ điều kiện thăng phẩm! Thiếu: ' + thieu.join(', ') + '.'); return 'khong_tick'; }
-        a.tier = nxt.key; if (fac.live) { fac.live.tier = nxt.key; fac.live.tang = nxt.key; }
+            if (thieu.length) { toast('🔒 Chưa đủ điều kiện thăng phẩm! Thiếu: ' + thieu.join(', ') + '.'); return 'khong_tick'; }
+        var nCore = nxt.coreKey || nxt.key;
+        a.tier = nCore; a._modLv = nxt.lv; if (fac.live) { fac.live.tier = nCore; fac.live.tang = nCore; fac.live._modLv = nxt.lv; }
         syncTongMon(run, fac, -nxt.reqLt, 5);
         toast('🏛 Thăng phẩm [' + nxt.ten + '] thành công (-' + num(nxt.reqLt) + ' LT)! Icon bản đồ đã nâng cấp!');
       }
@@ -2632,8 +2633,23 @@ if (d.daiHoi) { var gDh = 0; while (d.daiHoi && (Number(d.daiHoi.step) || 0) < 3
          });
        };
        donCaySo(r0, 0);
-       if (r0._tdThaiEscape !== void 0) { delete r0._tdThaiEscape; needSave = true; }
+              if (r0._tdThaiEscape !== void 0) { delete r0._tdThaiEscape; needSave = true; }
        if (r0.tongMon && (!sv0 || !sv0.validRun(r0))) { delete r0.tongMon; needSave = true; }
+       var fixTierMap = { ho_quoc_tong: ['dai_tong_mon', 4], tien_tong: ['dai_tong_mon', 5], dai_tong: ['dai_tong_mon', 3], hoang_toc: ['the_gia', 5] };
+       Object.keys(r0.admin || {}).forEach(function (fk) {
+         var ad = r0.admin[fk]; if (!ad) return;
+         if (fixTierMap[ad.tier]) { ad._modLv = ad._modLv || fixTierMap[ad.tier][1]; ad.tier = fixTierMap[ad.tier][0]; needSave = true; }
+       });
+       Object.keys(r0.factionLive || {}).forEach(function (fk) {
+         var fl = r0.factionLive[fk]; if (!fl) return;
+         if (fixTierMap[fl.tier]) { fl._modLv = fl._modLv || fixTierMap[fl.tier][1]; fl.tier = fixTierMap[fl.tier][0]; fl.tang = fl.tier; needSave = true; }
+         if (fixTierMap[fl.tang]) { fl.tang = fixTierMap[fl.tang][0]; needSave = true; }
+       });
+       Object.keys(r0.noiChon || {}).forEach(function (sk) {
+         var nc = r0.noiChon[sk]; if (!nc) return;
+         if (fixTierMap[nc.loai]) { nc.loai = fixTierMap[nc.loai][0]; needSave = true; }
+         if (fixTierMap[nc.tang]) { nc.tang = fixTierMap[nc.tang][0]; needSave = true; }
+       });
        if (r0.giaPhaMod) { var d0 = getData(r0); if (!d0.giaPhaMod) d0.giaPhaMod = r0.giaPhaMod; delete r0.giaPhaMod; needSave = true; }
        if (sv0 && typeof sv0.invalidNpcFields === 'function' && r0.npc) {
          Object.keys(r0.npc).forEach(function (nid) {
