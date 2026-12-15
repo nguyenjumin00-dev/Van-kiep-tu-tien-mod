@@ -302,7 +302,13 @@ function taoThePhanToc(run, pt, idx, redraw) {
     delete runMoi.ketThuc; delete runMoi.tran; delete runMoi.active; runMoi.kiep = (Number(runMoi.kiep) || 1) + 1;
     if (!runMoi.giaPhaMod) runMoi.giaPhaMod = { doiHienTai: 1, lichSuToTien: [] };
     var gp = runMoi.giaPhaMod;
-    gp.lichSuToTien.push({ doi: gp.doiHienTai, ten: nv.ten || 'Tiên Tổ', canhGioi: tenCanhGioi(nv.canhGioi, nv.tieuCanhGioi), chaTen: chaTen || nv.ten || 'Tiên Tổ', meTen: meTen || 'Chưa rõ' });
+    var huynhDeCu = [];
+    Object.keys(runMoi.npc).forEach(function (nid) {
+      var m = runMoi.npc[nid]; if (!m) return;
+      if (nid !== conId && (m._doiGiaPha != null ? Number(m._doiGiaPha) === gp.doiHienTai : m._huynhDe)) { if (m._doiGiaPha == null) m._doiGiaPha = gp.doiHienTai; huynhDeCu.push({ id: nid, ten: m.ten, gioiTinh: m.gioiTinh, canhGioi: m.canhGioi, tieuCanhGioi: m.tieuCanhGioi }); }
+      if (['con', 'con_cai', 'chau', 'hau_due'].indexOf(m.danhPhan) !== -1) { m._huynhDe = true; m._doiGiaPha = gp.doiHienTai + 1; }
+    });
+    gp.lichSuToTien.push({ doi: gp.doiHienTai, ten: nv.ten || 'Tiên Tổ', canhGioi: tenCanhGioi(nv.canhGioi, nv.tieuCanhGioi), chaTen: chaTen || nv.ten || 'Tiên Tổ', meTen: meTen || 'Chưa rõ', huynhDe: huynhDeCu });
     gp.doiHienTai += 1;
     if (con.ten) nv.ten = con.ten; if (con.gioiTinh) nv.gioiTinh = con.gioiTinh;
     nv.tuoi = con.namSinh ? Math.max(12, nam - con.namSinh) : (Number(con.tuoi) || 16);
@@ -1896,6 +1902,18 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
           if (idx > 0) wrap.append(el('div', 'width:2px;height:10px;background:#8a5a2b;', ''));
           var dSo = lt.doi || (idx + 1), lbl = dSo === 1 ? ('👑 ' + lt.ten + ' (Lão Tổ · Đời 1)') : ('👑 ' + lt.ten + ' (Gia Chủ · Đời ' + dSo + ')');
           wrap.append(mkCard(lbl, dSo === 1 ? ('Tu vi: ' + (lt.canhGioi || 'Phàm Nhân')) : ('Cha: ' + (lt.chaTen || 'Chưa rõ') + ' · Mẹ: ' + (lt.meTen || 'Chưa rõ')), false));
+          var hdLt = Array.isArray(lt.huynhDe) ? lt.huynhDe : [];
+          if (hdLt.length) {
+            wrap.append(el('div', 'width:2px;height:10px;background:#8a5a2b;', ''), el('div', 'padding:2px 10px;background:#7a1f1a;color:#fef3c7;border-radius:99px;font-size:10px;font-weight:700;', 'Huynh Đệ Đời ' + dSo + ' (' + hdLt.length + ')'));
+            var rowLt = el('div', 'width:100%;display:flex;gap:6px;overflow-x:auto;padding:4px 2px;justify-content:' + (hdLt.length <= 2 ? 'center' : 'flex-start') + ';');
+            hdLt.forEach(function (h) {
+              var n = npcs[h.id] || h, khuat = !npcs[h.id] || n.song === false || Boolean(n.daChet) || Boolean(n.chet);
+              var c = mkCard((n.gioiTinh === 'nu' ? '♀ ' : '♂ ') + (n.ten || '?') + (khuat ? '' : ' (' + tinhTuoiNpc(run, n) + 't)'), tenCanhGioi(n.canhGioi, n.tieuCanhGioi) + ' · Cha: ' + (lt.chaTen || 'Chưa rõ') + ' · Mẹ: ' + (lt.meTen || 'Chưa rõ'), false);
+              if (khuat) { c.style.cssText += ';border:2px solid #9ca3af;background:#f3f4f6;opacity:.6;'; c.insertBefore(el('div', 'font-size:10px;font-weight:700;color:#6b7280;', '[Đã khuất]'), c.firstChild); }
+              rowLt.append(c);
+            });
+            wrap.append(rowLt);
+          }
         });
         if (toTien.length) wrap.append(el('div', 'width:2px;height:10px;background:#8a5a2b;', ''), el('div', 'padding:2px 10px;background:#7a1f1a;color:#fef3c7;border-radius:99px;font-size:10px;font-weight:700;', 'Đời ' + doiNay + ' · Gia Chủ Đương Nhiệm'));
         var lastLt = toTien[toTien.length - 1], curRole = doiNay === 1 ? 'Lão Tổ · Đời 1' : ('Gia Chủ · Đời ' + doiNay);
