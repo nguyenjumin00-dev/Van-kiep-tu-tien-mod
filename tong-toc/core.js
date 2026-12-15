@@ -358,9 +358,9 @@ function taoThePhanToc(run, pt, idx, redraw) {
     if (con.constitution || con.theChat) nv.theChat = con.constitution || con.theChat;
                         var pcMap = { phe: 'ha', kem: 'ha', vo: 'ha', pham: 'trung', thuong: 'trung', kha: 'thuong', tot: 'thuong', thien_tai: 'cuc', thien_kieu: 'cuc' };
     var pcGoc = Array.isArray(con.phamChat) ? con.phamChat.find(function (x) { return x && (pcMap[x] || ['ha', 'trung', 'thuong', 'cuc'].indexOf(x) !== -1); }) : con.phamChat;
-    var pcWJ = ['ha', 'trung', 'thuong', 'cuc'].indexOf(pcGoc) !== -1 ? pcGoc : (pcMap[pcGoc] || 'trung');
+        var pcWJ = ['ha', 'trung', 'thuong', 'cuc'].indexOf(pcGoc) !== -1 ? pcGoc : (pcMap[pcGoc] || 'trung');
     var baseStat = 8 + (Number(con.canhGioi) || 0) * 2 + (pcWJ === 'cuc' ? 5 : (pcWJ === 'thuong' ? 2 : 0));
-    nv.phamChat = Array(12).fill(pcWJ);
+    nv.phamChat = Array(6).fill(pcWJ);
     nv.xuatThan = getMyFaction(runMoi) ? 'hau_boi_tong_mon' : 'the_gia';
     nv.chiSo = { can_cot: baseStat, ngo_tinh: baseStat, than_thuc: baseStat, than_phap: baseStat, khi_van: 10, dao_tam: 10, tam_ma: 0 };
     var dMoi = getData(runMoi), bkMoi = initBaoKho(dMoi);
@@ -2095,9 +2095,9 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
             tt.on('timePass', function () {
         var r = safe(function () { return TT.state().run; }, null); if (!r || r.ketThuc || !r.nhanVat) return;
                 var nvFix = r.nhanVat, mapPc = { phe: 'ha', kem: 'ha', vo: 'ha', pham: 'trung', thuong: 'trung', kha: 'thuong', tot: 'thuong', thien_tai: 'cuc', thien_kieu: 'cuc' }, okPc = ['ha', 'trung', 'thuong', 'cuc'];
-        if (!Array.isArray(nvFix.phamChat) || nvFix.phamChat.length < 12 || nvFix.phamChat.some(function (x) { return okPc.indexOf(x) === -1; })) {
+                if (!Array.isArray(nvFix.phamChat) || nvFix.phamChat.length !== 6 || nvFix.phamChat.some(function (x) { return okPc.indexOf(x) === -1; })) {
           var rawPc = Array.isArray(nvFix.phamChat) ? nvFix.phamChat.find(function (x) { return x && (okPc.indexOf(x) !== -1 || mapPc[x]); }) : nvFix.phamChat;
-          nvFix.phamChat = Array(12).fill(okPc.indexOf(rawPc) !== -1 ? rawPc : (mapPc[rawPc] || 'trung'));
+          nvFix.phamChat = Array(6).fill(okPc.indexOf(rawPc) !== -1 ? rawPc : (mapPc[rawPc] || 'trung'));
         }
         if (!Number.isFinite(Number(nvFix.thuongThe))) nvFix.thuongThe = 0;
         if (!Number.isFinite(Number(nvFix.tucTue))) nvFix.tucTue = 0;
@@ -2219,11 +2219,18 @@ if (d.daiHoi) { var gDh = 0; while (d.daiHoi && (Number(d.daiHoi.step) || 0) < 3
     },
                 ready: function (tt) {
       TT = tt; mountFab();
-      safe(function () {
+                  safe(function () {
         var r0 = tt.state && tt.state().run, nv0 = r0 && r0.nhanVat, ok0 = ['ha', 'trung', 'thuong', 'cuc'];
-        if (nv0 && (!Array.isArray(nv0.phamChat) || nv0.phamChat.length < 12 || nv0.phamChat.some(function (x) { return ok0.indexOf(x) === -1; }))) {
+        if (nv0) {
           var raw0 = Array.isArray(nv0.phamChat) ? nv0.phamChat.find(function (x) { return ok0.indexOf(x) !== -1; }) : 'trung';
-          nv0.phamChat = Array(12).fill(raw0 || 'trung');
+          var needSave = !Array.isArray(nv0.phamChat) || nv0.phamChat.length !== 6 || nv0.phamChat.some(function (x) { return ok0.indexOf(x) === -1; });
+          nv0.phamChat = Array(6).fill(raw0 || 'trung');
+          if (nv0.chiSo && typeof nv0.chiSo === 'object') {
+            ['can_cot', 'ngo_tinh', 'than_thuc', 'than_phap', 'khi_van', 'dao_tam', 'tam_ma'].forEach(function (k) {
+              if (!Number.isFinite(Number(nv0.chiSo[k]))) nv0.chiSo[k] = k === 'tam_ma' ? 0 : 10;
+            });
+          }
+          if (needSave && tt.game && typeof tt.game.saveNow === 'function') tt.game.saveNow(r0);
         }
       });
       safe(function () {
@@ -2234,9 +2241,9 @@ if (d.daiHoi) { var gDh = 0; while (d.daiHoi && (Number(d.daiHoi.step) || 0) < 3
             if (!nv || typeof nv !== 'object') return;
             var mapPc = { phe: 'ha', kem: 'ha', vo: 'ha', pham: 'trung', thuong: 'trung', kha: 'thuong', tot: 'thuong', thien_tai: 'cuc', thien_kieu: 'cuc' };
             var ok = ['ha', 'trung', 'thuong', 'cuc'];
-            if (!Array.isArray(nv.phamChat) || nv.phamChat.some(function (x) { return ok.indexOf(x) === -1; })) {
+            if (!Array.isArray(nv.phamChat) || nv.phamChat.length !== 6 || nv.phamChat.some(function (x) { return ok.indexOf(x) === -1; })) {
               var raw = Array.isArray(nv.phamChat) ? nv.phamChat.find(function (x) { return x && (ok.indexOf(x) !== -1 || mapPc[x]); }) : nv.phamChat;
-              nv.phamChat = Array(12).fill(ok.indexOf(raw) !== -1 ? raw : (mapPc[raw] || 'trung'));
+              nv.phamChat = Array(6).fill(ok.indexOf(raw) !== -1 ? raw : (mapPc[raw] || 'trung'));
             }
           };
           ['tocDoTuLuyen', 'rawCultivationSpeed'].forEach(function (fn) {
