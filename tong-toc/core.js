@@ -1059,12 +1059,18 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
       if (d.lastCauTuYear[p.daoLuKey] === namNow) { toast('⏳ Năm nay đã song tu cầu tự cùng ' + dl.ten + ' rồi (1 lần/năm)!'); return 'khong_tick'; }
       d.lastCauTuYear[p.daoLuKey] = namNow;
       if (Math.random() * 100 >= (Number(CFG.tyLeCauTu) || 100)) { toast('🌸 Song tu hòa hợp nhưng duyên con cái chưa tới, đợi năm sau!'); return 'khong_tick'; }
-      if (nv.gioiTinh === 'nu' || dl.gioiTinh === nv.gioiTinh) {
+            var dongGioi = dl.gioiTinh === nv.gioiTinh;
+      if (nv.gioiTinh === 'nu' || dongGioi) {
         if (d.thaiKy) { toast('🤰 Đạo hữu đang trong thai kỳ, hãy tĩnh dưỡng trước!'); return 'khong_tick'; }
-        var qua = tangQuaThaiKy(ctx, run, dl, 'dau'); d.thaiKy = { chaId: p.daoLuKey, tenCha: dl.ten || 'Đạo lữ', thang: 1 };
+        var qua = tangQuaThaiKy(ctx, run, dl, 'dau');
+        d.thaiKy = { chaId: p.daoLuKey, tenCha: dl.ten || 'Đạo lữ', thang: 1, laDaoThai: dongGioi };
         run.family.pending.push({ partner: p.daoLuKey, due: Number(run.nam || 1000) + (9.5 / 12) });
-        toast('🤰 Tin vui! Đã hoài thai (1/10 tháng) · Nhận ' + qua + '!');
-      } else { run.family.pending.push({ partner: p.daoLuKey, due: Number(run.nam || 1000) + (9.5 / 12) }); toast('🤰 Tin vui! Đạo lữ ' + dl.ten + ' đã đậu thai!'); }
+        var loiThai = dongGioi ? (nv.gioiTinh === 'nu' ? '✨ Tạo Liên Thai viên mãn! Đã kết thai (1/10 tháng)' : '✨ Ngưng Tụ Đạo Thai thành công! Đã kết thai (1/10 tháng)') : '🤰 Tin vui! Đã hoài thai (1/10 tháng)';
+        toast(loiThai + ' · Nhận ' + qua + '!');
+      } else {
+        run.family.pending.push({ partner: p.daoLuKey, due: Number(run.nam || 1000) + (9.5 / 12) });
+        toast('🤰 Tin vui! Đạo lữ ' + dl.ten + ' đã đậu thai!');
+      }
       return 'khong_tick';
     });
 
@@ -2124,13 +2130,13 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
         var base = perStage[Math.max(0, Math.min(perStage.length - 1, Number(cg) || 0))] || 4000;
         return Math.round(base * (1 + 0.35 * (Number(tcg) || 0)));
       };
-            var tuViDuTruocDotPha = 0, cgTruocDotPha = -1;
+         var tuViDuTruocDotPha = 0, cgTruocDotPha = -1;
       mod.modify('breakthroughChance', function (ctx, rawVal) {
         var val = (typeof rawVal === 'number') ? rawVal : ((ctx && typeof ctx === 'object' && typeof ctx.value === 'number') ? ctx.value : Number(ctx || 0));
         if (!Number.isFinite(val)) val = 0;
         var r = (ctx && ctx.run) || safe(function () { return TT.state().run; }, null), d = r ? getData(r) : {};
         var nvB = r && r.nhanVat;
-        if (nvB) {
+        if (nvB && Number(nvB.tuVi) > 0) {
           var nguong = tinhNguongTuVi(nvB.canhGioi, nvB.tieuCanhGioi);
           tuViDuTruocDotPha = Math.max(0, Math.floor((Number(nvB.tuVi) || 0) - nguong));
           cgTruocDotPha = Number(nvB.canhGioi) || 0;
@@ -2143,6 +2149,7 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
         if (doiB > 1) bonus += Math.min(0.10, (doiB - 1) * 0.02);
         return Math.min(1, Math.max(0, val + bonus));
       });
+
 
       tt.on('breakthrough', function (ev) {
         if (!ev || !ev.success || tuViDuTruocDotPha <= 0) return;
@@ -2171,9 +2178,9 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
 
             tt.on('timePass', function () {
         var r = safe(function () { return TT.state().run; }, null); if (!r || r.ketThuc || !r.nhanVat) return;
-                var nvFix = r.nhanVat, okPc = ['ha', 'trung', 'thuong'], fixCu = { phe: 'ha', kem: 'ha', vo: 'ha', pham: 'trung', kha: 'thuong', tot: 'thuong', thien_tai: 'thuong', thien_kieu: 'thuong', cuc: 'thuong' };
+                      var nvFix = r.nhanVat, okPc = ['ha', 'trung', 'thuong', 'hoan_my'], fixCu = { phe: 'ha', kem: 'ha', vo: 'ha', pham: 'trung', kha: 'thuong', tot: 'thuong', thien_tai: 'thuong', thien_kieu: 'thuong', cuc: 'hoan_my' };
         if (!Array.isArray(nvFix.phamChat) || nvFix.phamChat.length !== 6 || nvFix.phamChat.some(function (x) { return okPc.indexOf(x) === -1; })) {
-          var rawPc = Array.isArray(nvFix.phamChat) ? nvFix.phamChat.find(function (x) { return x && (okPc.indexOf(x) !== -1 || fixCu[x]); }) : nvFix.phamChat;
+          var rawPc = Array.isArray(nvFix.phamChat) ? nvFix.phamChat.find(function (x) { return x && (okPc.indexOf(x) !== -1 || fixCu[x]); }) : (nvFix.phamChat && typeof nvFix.phamChat === 'object' ? Object.values(nvFix.phamChat)[0] : nvFix.phamChat);
           nvFix.phamChat = Array(6).fill(okPc.indexOf(rawPc) !== -1 ? rawPc : (fixCu[rawPc] || 'trung'));
         }
 
@@ -2300,7 +2307,7 @@ if (d.daiHoi) { var gDh = 0; while (d.daiHoi && (Number(d.daiHoi.step) || 0) < 3
    TT = tt; mountFab();
 
                           safe(function () {
-        var st0 = tt.state && tt.state(), r0 = st0 && st0.run, nv0 = r0 && r0.nhanVat, ok0 = ['ha', 'trung', 'thuong'], map0 = { phe: 'ha', kem: 'ha', vo: 'ha', pham: 'trung', kha: 'thuong', tot: 'thuong', thien_tai: 'thuong', thien_kieu: 'thuong', cuc: 'thuong' };
+        var st0 = tt.state && tt.state(), r0 = st0 && st0.run, nv0 = r0 && r0.nhanVat, ok0 = ['ha', 'trung', 'thuong', 'hoan_my'], map0 = { phe: 'ha', kem: 'ha', vo: 'ha', pham: 'trung', kha: 'thuong', tot: 'thuong', thien_tai: 'thuong', thien_kieu: 'thuong', cuc: 'hoan_my' };
         if (r0 && nv0) {
                  var sv0 = tt.core && tt.core['kernel/save_validation'];
        var needSave = Boolean(r0.giaPhaMod) || Boolean(r0.tongMon) || Boolean(st0.saveWarning) || !Array.isArray(nv0.congPhap) || !Number.isFinite(Number(nv0.tucTue));
@@ -2400,22 +2407,24 @@ if (d.daiHoi) { var gDh = 0; while (d.daiHoi && (Number(d.daiHoi.step) || 0) < 3
               }
             }
           }
-          var tkNow = (rNow && !rNow.ketThuc && dNow.thaiKy) || null, barTk = document.getElementById('td-tt-thai-bar');
-          if (tkNow) {
-            if (!barTk) {
-              barTk = el('div', 'position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:2147482250;display:flex;align-items:center;gap:8px;padding:7px 12px;background:rgba(122,31,26,.96);color:#fef2f2;border:2px solid #facc15;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap;');
-              barTk.id = 'td-tt-thai-bar';
-              var lbl = el('span', '', ''); lbl.id = 'td-tt-thai-lbl';
-              barTk.append(lbl, btn('+1 Tháng', function () { TT.game.modAction(MOD_ID, 'gt_cau_tu', { act: 'duong_thai' }); }, true));
-              document.body.appendChild(barTk);
-            }
+                  var tkNow = (rNow && !rNow.ketThuc && dNow.thaiKy) || null, barTk = document.getElementById('td-tt-thai-bar');
+        if (tkNow) {
+          var nextTxt = (tkNow.laDaoThai ? '✨ Dưỡng đạo thai (' : '🤰 Dưỡng thai (') + (tkNow.thang || 1) + '/10 tháng)';
+          if (!barTk) {
+            barTk = el('div', 'position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:2147482250;display:flex;align-items:center;gap:8px;padding:7px 12px;background:rgba(122,31,26,.96);color:#fef2f2;border:2px solid #facc15;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap;');
+            barTk.id = 'td-tt-thai-bar';
+            var lbl = el('span', '', nextTxt); lbl.id = 'td-tt-thai-lbl';
+            barTk.append(lbl, btn('+1 Tháng', function () { TT.game.modAction(MOD_ID, 'gt_cau_tu', { act: 'duong_thai' }); }, true));
+            document.body.appendChild(barTk);
+          } else {
             var lEl = document.getElementById('td-tt-thai-lbl');
-            if (lEl) lEl.textContent = '🤰 Dưỡng thai (' + (tkNow.thang || 1) + '/10 tháng)';
-            if (rNow.tran && !rNow._tdThaiEscape) {
-              rNow._tdThaiEscape = true; rNow.tran = null; rNow.truyDuoi = null; rNow.active = null;
-              toast('🛡 Ngọc bội hộ thân của ' + (tkNow.tenCha || 'đạo lữ') + ' phát sáng, hộ tống thoát khỏi nguy hiểm!');
-            } else if (!rNow.tran && rNow._tdThaiEscape) rNow._tdThaiEscape = false;
-          } else if (barTk) barTk.remove();
+            if (lEl && lEl.textContent !== nextTxt) lEl.textContent = nextTxt;
+          }
+          if (rNow.tran && !rNow._tdThaiEscape) {
+            rNow._tdThaiEscape = true; rNow.tran = null; rNow.truyDuoi = null; rNow.active = null;
+            toast('🛡 Ngọc bội hộ thân của ' + (tkNow.tenCha || 'đạo lữ') + ' phát sáng, hộ tống thoát khỏi nguy hiểm!');
+          } else if (!rNow.tran && rNow._tdThaiEscape) rNow._tdThaiEscape = false;
+        } else if (barTk) barTk.remove();
 
           var snap = lastValidRunSnapshot || safe(function () { return JSON.parse(localStorage.getItem('mod:' + MOD_ID + ':backup_run') || 'null'); }, null);
           if (!snap || document.getElementById('td-tt-btn-dauthai')) return;
