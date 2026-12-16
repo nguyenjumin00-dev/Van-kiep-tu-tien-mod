@@ -325,10 +325,10 @@
       });
       return 'khong_tick';
     });
-    mod.addAction('dh_thien_uy', function (ctx) {
+        mod.addAction('dh_thien_uy', function (ctx) {
       var run = ctx.run, tran = run && run.tran; if (!tran) return 'khong_tick';
       var tenD = (Array.isArray(tran.dich) && tran.dich[0] && tran.dich[0].ten) || 'kẻ địch';
-      safe(function () { TT.core['combat/combat'].finishCombat(ctx, 'escaped'); });
+      safe(function () { TT.core['combat/combat'].finishCombat(ctx, tran, { enemyFled: true }); });
       run.tran = null; run.truyDuoi = null; run.active = null;
       toast('⚡ Thiên Uy bộc phát, chấn nhiếp ' + tenD + ' kinh hãi tháo chạy!'); return 'khong_tick';
     });
@@ -849,7 +849,7 @@
         var lcMau = mod.original('linh_can.ngu_hanh') || mod.original('linh_can.song');
     if (lcMau) {
       mod.addContent({ 'linh_can/doc_hanh.yaml': [
-        Object.assign({}, lcMau, { id: 'linh_can.hon_don', ten: 'Hỗn Độn linh căn', mo_ta: 'Dung hợp ngẫu nhiên 5–9 hệ nguyên tố từ thuở sơ khai: tu luyện ×1,45, đột phá +15%. Điều kiện tiên quyết để thức tỉnh Hỗn Độn Thần Thể.', xam: 0.08, toc_do: 1.45, dot_pha: 0.15, bac_dot_pha: 1, gia_chon: 250, so_he:, hat_moi_he: 2, hat_bien_di: 2, hat_goc: 1, thien_menh: true })
+        Object.assign({}, lcMau, { id: 'linh_can.hon_don', ten: 'Hỗn Độn linh căn', mo_ta: 'Dung hợp ngẫu nhiên 5–9 hệ nguyên tố từ thuở sơ khai: tu luyện ×1,45, đột phá +15%. Điều kiện tiên quyết để thức tỉnh Hỗn Độn Thần Thể.', xam: 0.08, toc_do: 1.45, dot_pha: 0.15, bac_dot_pha: 1, gia_chon: 250, so_he: 9, hat_moi_he: 2, hat_bien_di: 2, hat_goc: 1, thien_menh: true })
       ] });
     }
     mod.addContent({ 'vat_pham/doc_hanh_tam_bao.yaml': [
@@ -923,12 +923,15 @@
     },
         ready: function (tt) {
       TT = tt; mountFab();
-            tt.on('runStart', function () {
-        var r = safe(function () { return TT.state().run; }, null), nv = r && r.nhanVat;
+                 tt.on('runStart', function () {
+        var r = safe(function () { return TT.state().run; }, null), nv = r && r.nhanVat, d = getData(r);
         if (nv && nv.linhCan && nv.linhCan.pham === 'hon_don' && nv.linhCan.he.length < 5) tt.game.modAction(MOD_ID, 'dh_doi_lc', { pham: 'hon_don' });
         else if (nv && syncHonDonLock(nv)) { refreshMeridians({ run: r, content: TT.content }); toast('🔒 Hỗn Độn Thần Thể cần Hỗn Độn Linh Căn mới có thể duy trì, tạm phong ấn về Phàm thể!'); }
-        tt.game.modAction(MOD_ID, 'dh_mo_tui', {}); tt.game.modAction(MOD_ID, 'dh_doi_kv', { kvId: getKv().id }); setTimeout(function () { tt.game.modAction(MOD_ID, 'dh_luan_hoi_tb', { act: 'ke_thua' }); }, 450);
+        tt.game.modAction(MOD_ID, 'dh_doi_kv', { kvId: getKv().id });
+        if (!d.initDone) { d.initDone = true; tt.game.modAction(MOD_ID, 'dh_mo_tui', {}); setTimeout(function () { tt.game.modAction(MOD_ID, 'dh_luan_hoi_tb', { act: 'ke_thua' }); }, 450); }
       });
+
+
       tt.on('breakthrough', function (ev) { if (ev && ev.success) tt.game.modAction(MOD_ID, 'dh_them_kv_ht', {}); });
       tt.on('combatEnd', function (ev) {
         if (!ev || ev.result !== 'win') return;
