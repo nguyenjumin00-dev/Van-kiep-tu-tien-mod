@@ -241,8 +241,9 @@
     function registerBanNguyenActions(mod) {
     mod.addAction('dh_quay_kv', function (ctx, args) {
       var run = ctx.run, nv = run && run.nhanVat, d = getData(run); if (!nv) return 'khong_tick';
-      var isTest = Boolean(args && args.test && CFG.modderUnlocked), soLan = Number(d.kvRolls) || 0;
-      var phi = (isTest || soLan < 2) ? 0 : (500 * Math.pow(2, soLan - 2));
+            var isTest = Boolean(args && args.test && CFG.modderUnlocked), soLan = Number(d.kvRolls) || 0;
+      var cMul = getKvList(run).reduce(function (a, x) { return a * (x.costMul || 1); }, 1);
+      var phi = (isTest || soLan < 2) ? 0 : Math.round(500 * Math.pow(2, soLan - 2) * cMul);
       if (phi > 0 && (nv.linhThach || 0) < phi) { toast('Cần ' + num(phi) + ' LT để Nghịch Thiên Cải Mệnh!'); return 'khong_tick'; }
       if (phi > 0) nv.linhThach -= phi;
       if (!isTest) d.kvRolls = soLan + 1;
@@ -399,11 +400,13 @@
         var yId = Object.keys(nv.tuiDo || {}).find(function (k) { return k.indexOf('item.yeu_dan_') === 0 && nv.tuiDo[k] > 0; });
         if (!yId) { toast('Trong túi không có Yêu Đan để cho ăn!'); return 'khong_tick'; }
         nv.tuiDo[yId]--; if (nv.tuiDo[yId] <= 0) delete nv.tuiDo[yId];
-        fam.kinhNghiem = (fam.kinhNghiem || 0) + 120; fam.thanThiet = Math.min(100, (fam.thanThiet || 0) + 8);
+                var pM = getKvList(run).reduce(function (a, x) { return a * (x.petMul || 1); }, 1);
+        fam.kinhNghiem = (fam.kinhNghiem || 0) + Math.round(120 * pM); fam.thanThiet = Math.min(100, (fam.thanThiet || 0) + Math.round(8 * pM));
         toast('🍖 Linh thú nuốt Yêu Đan, linh khí tăng mạnh!');
       } else if (p.act === 'tham_hiem') {
+        var pM2 = getKvList(run).reduce(function (a, x) { return a * (x.petMul || 1); }, 1);
         if ((nv.linhThach || 0) < 300) { toast('Cần 300 LT lộ phí thám hiểm!'); return 'khong_tick'; }
-        nv.linhThach -= 300; var thu = Math.floor(400 + h.random() * 1200); nv.linhThach += thu;
+        nv.linhThach -= 300; var thu = Math.floor((400 + h.random() * 1200) * pM2); nv.linhThach += thu;
         toast('🧭 Linh thú thám hiểm trở về, mang theo ' + num(thu) + ' LT!');
       } else if (p.act === 'de_trung') {
         var eggId = Array.from(ctx.content.items.keys()).find(function (k) { return k.indexOf('item.trung_') === 0; });
@@ -845,8 +848,8 @@
         if (Array.isArray(ev.enemies) && ev.enemies.length) eCg = ev.enemies.reduce(function (m, e) { var def = e && TT.content && TT.content.enemies && TT.content.enemies.get(typeof e === 'string' ? e : e.id); return Math.max(m, Number((def && def.canh_gioi) || (e && e.canhGioi) || 0)); }, 0);
         var expM = kvs.reduce(function (a, x) { return a * (x.expMul || 1); }, 1), gain = Math.round(Math.max(0, 10 + (eCg - pCg) * 10) * expM);
         if (gain > 0) tt.game.modAction(MOD_ID, 'dh_tich_luy_tb', { gain: gain });
-                var healR = kvs.reduce(function (a, x) { return a + (x.postHeal || 0); }, 0);
-        if (healR > 0 && r && r.nhanVat && r.nhanVat.khiHuyet > 0 && r.nhanVat.khiHuyetToiDa) r.nhanVat.khiHuyet = Math.min(r.nhanVat.khiHuyetToiDa, Math.round(r.nhanVat.khiHuyet + r.nhanVat.khiHuyetToiDa * healR));
+         var healR = kvs.reduce(function (a, x) { return a + (x.postHeal || 0); }, 0);
+        if (healR > 0 && r && r.nhanVat && r.nhanVat.thuongThe > 0 && Math.random() < Math.min(0.95, healR * 2.5)) r.nhanVat.thuongThe = Math.max(0, r.nhanVat.thuongThe - 1);
         if (kvs.some(function (x) { return x.maScale; }) && r && r.nhanVat && r.nhanVat.path === 'ta' && r.nhanVat.chiSo) r.nhanVat.chiSo.tam_ma = (Number(r.nhanVat.chiSo.tam_ma) || 0) + 2;
       });
       tt.on('craft', function (ev) { if (ev && ev.profession === 'luyen_dan' && getKvList().some(function (x) { return x.id === 'dan_thanh'; })) tt.game.modAction(MOD_ID, 'dh_dan_linh_ngo', { res: ev.result }); });
