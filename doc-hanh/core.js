@@ -325,10 +325,10 @@
       });
       return 'khong_tick';
     });
-        mod.addAction('dh_thien_uy', function (ctx) {
+            mod.addAction('dh_thien_uy', function (ctx) {
       var run = ctx.run, tran = run && run.tran; if (!tran) return 'khong_tick';
       var tenD = (Array.isArray(tran.dich) && tran.dich[0] && tran.dich[0].ten) || 'kẻ địch';
-      safe(function () { TT.core['combat/combat'].finishCombat(ctx, tran, { enemyFled: true }); });
+      safe(function () { TT.core['combat/combat'].finishCombat(ctx, tran.req || tran, { enemyFled: true }); });
       run.tran = null; run.truyDuoi = null; run.active = null;
       toast('⚡ Thiên Uy bộc phát, chấn nhiếp ' + tenD + ' kinh hãi tháo chạy!'); return 'khong_tick';
     });
@@ -650,10 +650,10 @@
       ls.forEach(function (x) { hs.append(el('div', '', '• ' + x.obstacle + ' → ' + x.ten + ' (' + txt(x.key, x.value) + ')')); });
       body.append(hs);
     }
-    var seen = nv.obstaclesSeen || [];
-    (defs.length ? defs : Object.keys(DAO_CHUONG_INFO).map(function (k) { return { id: k, ten: DAO_CHUONG_INFO[k].ten, goi_y: DAO_CHUONG_INFO[k].goiY }; })).forEach(function (d) {
+        var seen = nv.obstaclesSeen || [];
+    (defs.length ? defs : Object.keys(DAO_CHUONG_INFO).map(function (k) { return { id: k, ten: DAO_CHUONG_INFO[k].ten, goi_y: DAO_CHUONG_INFO[k].goiY }; })).forEach(function (dcItem) {
       var c = el('div', 'padding:6px 8px;background:#fff;border:1px solid #ccfbf1;border-radius:5px;font-size:11px;');
-      c.append(el('div', 'font-weight:700;color:#0f766e;', (seen.indexOf(String(d.id).replace(/^chuong\./, '')) !== -1 ? '✔ ' : '• ') + d.ten), el('div', 'color:#334155;', d.goi_y)); body.append(c);
+      c.append(el('div', 'font-weight:700;color:#0f766e;', (seen.indexOf(String(dcItem.id).replace(/^chuong\./, '')) !== -1 ? '✔ ' : '• ') + dcItem.ten), el('div', 'color:#334155;', dcItem.goi_y)); body.append(c);
     });
   }
   function renderBaoVatTab(body, run, redraw) {
@@ -901,7 +901,7 @@
         return v;
       });
       mod.modify('extraMeridianSlots', function (i) { var r = safe(function () { return TT.state().run; }, null), tc = (r && r.nhanVat && r.nhanVat.theChat) || ''; return ((i && typeof i === 'object') ? Number(i.value || 0) : Number(i || 0)) + sumKv(r, function (a, x) { return a + (x.extraSlot || 0); }) + (tc === TC_HON_DON ? 2 : 0); });
-      mod.modify('price', function (i) { var m = mulKv(null, function (a, x) { return a * (x.sellMul || 1); }); return (i && i.side === 'sell' && m !== 1) ? i.value * m : (i && i.value); });
+       mod.modify('price', function (i) { var m = mulKv(null, function (a, x) { return a * (x.sellMul || 1); }); return (i && i.side === 'sell' && m !== 1) ? Math.round(i.value * m) : (i && i.value); });
       mod.modify('craftDistribution', function (i) { if (!i || !i.value) return i && i.value; var nx = Object.assign({}, i.value), dM = mulKv(null, function (a, x) { return a * (x.danCucMul || 1); }), cM = mulKv(null, function (a, x) { return a * (x.craftMul || 1); }); if (i.profession === 'luyen_dan' && dM !== 1) { nx.thuong = (nx.thuong || 0) * dM; nx.cuc = (nx.cuc || 0) * dM + 0.05; } else if (i.profession !== 'luyen_dan' && cM !== 1) { nx.thuong = (nx.thuong || 0) * cM; nx.cuc = (nx.cuc || 0) * cM; } return nx; });
       mod.modify('itemTile', function (i) { var t = i && getTbObj(i.item); return t ? Object.assign({}, i.value, { pham: t.pham || 1 }) : i.value; });
       mod.modify('itemCard', function (i) { var t = i && getTbObj(i.item); return t ? Object.assign({}, i.value, { pham: { label: PHAM_NAMES[t.pham || 1] || 'Phàm phẩm' } }) : i.value; });
@@ -927,11 +927,9 @@
         var r = safe(function () { return TT.state().run; }, null), nv = r && r.nhanVat, d = getData(r);
         if (nv && nv.linhCan && nv.linhCan.pham === 'hon_don' && nv.linhCan.he.length < 5) tt.game.modAction(MOD_ID, 'dh_doi_lc', { pham: 'hon_don' });
         else if (nv && syncHonDonLock(nv)) { refreshMeridians({ run: r, content: TT.content }); toast('🔒 Hỗn Độn Thần Thể cần Hỗn Độn Linh Căn mới có thể duy trì, tạm phong ấn về Phàm thể!'); }
-        tt.game.modAction(MOD_ID, 'dh_doi_kv', { kvId: getKv().id });
-        if (!d.initDone) { d.initDone = true; tt.game.modAction(MOD_ID, 'dh_mo_tui', {}); setTimeout(function () { tt.game.modAction(MOD_ID, 'dh_luan_hoi_tb', { act: 'ke_thua' }); }, 450); }
+         tt.game.modAction(MOD_ID, 'dh_doi_kv', { kvId: getKv().id });
+        if (!d.initDone) { d.initDone = true; tt.game.modAction(MOD_ID, 'dh_mo_tui', {}); tt.game.modAction(MOD_ID, 'dh_luan_hoi_tb', { act: 'ke_thua' }); }
       });
-
-
       tt.on('breakthrough', function (ev) { if (ev && ev.success) tt.game.modAction(MOD_ID, 'dh_them_kv_ht', {}); });
       tt.on('combatEnd', function (ev) {
         if (!ev || ev.result !== 'win') return;
@@ -939,7 +937,8 @@
         if (Array.isArray(ev.enemies) && ev.enemies.length) eCg = ev.enemies.reduce(function (m, e) { var def = e && TT.content && TT.content.enemies && TT.content.enemies.get(typeof e === 'string' ? e : e.id); return Math.max(m, Number((def && def.canh_gioi) || (e && e.canhGioi) || 0)); }, 0);
         var expM = kvs.reduce(function (a, x) { return a * (x.expMul || 1); }, 1), gain = Math.round(Math.max(0, 10 + (eCg - pCg) * 10) * expM);
         if (gain > 0) tt.game.modAction(MOD_ID, 'dh_tich_luy_tb', { gain: gain });
-         var healR = kvs.reduce(function (a, x) { return a + (x.postHeal || 0); }, 0);
+                 var healR = kvs.reduce(function (a, x) { return a + (x.postHeal || 0); }, 0);
+        if (healR > 0 && r && r.tran && r.tran.ta && r.tran.ta.khiHuyetToiDa) r.tran.ta.khiHuyet = Math.min(r.tran.ta.khiHuyetToiDa, Math.round((r.tran.ta.khiHuyet || 0) + r.tran.ta.khiHuyetToiDa * healR));
         if (healR > 0 && r && r.nhanVat && r.nhanVat.thuongThe > 0 && Math.random() < Math.min(0.95, healR * 2.5)) r.nhanVat.thuongThe = Math.max(0, r.nhanVat.thuongThe - 1);
         if (kvs.some(function (x) { return x.maScale; }) && r && r.nhanVat && r.nhanVat.path === 'ta' && r.nhanVat.chiSo) r.nhanVat.chiSo.tam_ma = (Number(r.nhanVat.chiSo.tam_ma) || 0) + 2;
       });
@@ -997,7 +996,7 @@
               boxBc.insertBefore(bUy, boxBc.firstChild);
             }
           }
-          if (txt.indexOf('Thể chất') !== -1) {
+                    if (txt.indexOf('Thể chất') !== -1 && r.nhanVat.ten && txt.indexOf(r.nhanVat.ten) !== -1) {
             var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false), node = null, rowTc = null;
             while ((node = walker.nextNode())) {
               if (node.nodeValue && node.nodeValue.trim() === 'Thể chất') {
