@@ -231,9 +231,11 @@
     while (res.length < cnt && pool.length) res.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
     return res;
   }
+    var LC_HON_DON = 'linh_can.doc_hanh_hon_don', LC_HD_PHAM = 'doc_hanh_hon_don';
+  function isHonDonLc(lc) { return Boolean(lc && (lc.pham === LC_HD_PHAM || lc.pham === 'hon_don')); }
   function syncHonDonLock(nv) {
     if (!nv || !nv.linhCan) return false;
-    if (nv.theChat === TC_HON_DON && nv.linhCan.pham !== 'hon_don') {
+    if (nv.theChat === TC_HON_DON && !isHonDonLc(nv.linhCan)) {
       nv.theChat = 'the_chat.pham_the';
       return true;
     }
@@ -286,14 +288,15 @@
     mod.addAction('dh_doi_kv', function (ctx, p) { applyKhiVanEffect(ctx.run, p && p.kvId, true); return 'khong_tick'; });
         mod.addAction('dh_doi_tc', function (ctx, p) {
       var nv = ctx.run && ctx.run.nhanVat; if (!nv) return 'khong_tick';
-      if (p.theChatId === TC_HON_DON && (!nv.linhCan || nv.linhCan.pham !== 'hon_don')) { toast('🔒 Cần thức tỉnh Hỗn Độn Linh Căn trước khi dung hợp Hỗn Độn Thần Thể!'); return 'khong_tick'; }
+      if (p.theChatId === TC_HON_DON && !isHonDonLc(nv.linhCan)) { toast('🔒 Cần thức tỉnh Hỗn Độn Linh Căn trước khi dung hợp Hỗn Độn Thần Thể!'); return 'khong_tick'; }
       nv.theChat = p.theChatId; refreshMeridians(ctx); return 'khong_tick';
     });
     mod.addAction('dh_doi_lc', function (ctx, p) {
       var nv = ctx.run && ctx.run.nhanVat; if (!nv) return 'khong_tick';
-      var pham = p.pham || 'thien', he = pham === 'hon_don' ? rollHonDonHe() : ((pham === 'vo' || !Array.isArray(p.he) || !p.he.length) ? (pham === 'vo' ? [] : ['kim']) : p.he.slice());
+      var laHd = p.pham === LC_HD_PHAM || p.pham === 'hon_don';
+      var pham = laHd ? LC_HD_PHAM : (p.pham || 'thien'), he = laHd ? rollHonDonHe() : ((pham === 'vo' || !Array.isArray(p.he) || !p.he.length) ? (pham === 'vo' ? [] : ['kim']) : p.he.slice());
       nv.linhCan = { pham: pham, he: he }; refreshMeridians(ctx);
-      if (pham === 'hon_don') toast('🌀 Thức tỉnh Hỗn Độn Linh Căn (' + he.length + ' hệ): ' + he.join(', ').toUpperCase() + '!');
+      if (laHd) toast('🌀 Thức tỉnh Hỗn Độn Linh Căn (' + he.length + ' hệ): ' + he.join(', ').toUpperCase() + '!');
       return 'khong_tick';
     });
     mod.addAction('dh_mo_tui', function (ctx) {
@@ -588,9 +591,10 @@
       if (!selPhamCache) selPhamCache = (nv.linhCan && nv.linhCan.pham) || 'thien';
       if (!selHeCache) selHeCache = new Set((nv.linhCan && nv.linhCan.he) || ['kim']);
       if (!selTcCache) selTcCache = nv.theChat || 'the_chat.pham_the';
-      var hasHonDonLc = nv.linhCan && nv.linhCan.pham === 'hon_don';
+            if (selPhamCache === 'hon_don') selPhamCache = LC_HD_PHAM;
+      var hasHonDonLc = isHonDonLc(nv.linhCan);
       var selP = el('select', 'width:100%;padding:6px;border:1px solid #0f766e;border-radius:5px;background:#fff;font-weight:700;font-size:11.5px;');
-      [['hon_don', 'Hỗn Độn Linh Căn (Roll 5–9 hệ)'], ['thien', 'Thiên Linh Căn'], ['bien_di', 'Biến Dị Linh Căn'], ['song', 'Song Linh Căn'], ['tap', 'Tạp Linh Căn'], ['ngu_hanh', 'Ngũ Hành Linh Căn'], ['vo', 'Vô Linh Căn']].forEach(function (p) { var o = el('option', '', 'Phẩm chất: ' + p[1]); o.value = p[0]; selP.append(o); });
+      [[LC_HD_PHAM, 'Hỗn Độn Linh Căn (Roll 5–9 hệ)'], ['thien', 'Thiên Linh Căn'], ['bien_di', 'Biến Dị Linh Căn'], ['song', 'Song Linh Căn'], ['tap', 'Tạp Linh Căn'], ['ngu_hanh', 'Ngũ Hành Linh Căn'], ['vo', 'Vô Linh Căn']].forEach(function (p) { var o = el('option', '', 'Phẩm chất: ' + p[1]); o.value = p[0]; selP.append(o); });
       selP.value = selPhamCache; selP.onchange = function () { selPhamCache = selP.value; redraw(); };
       var selTc = el('select', 'width:100%;padding:6px;border:1px solid #0f766e;border-radius:5px;background:#fff;font-weight:700;font-size:11.5px;');
       var allTc = (TT.content && TT.content.theChat) ? Array.from(TT.content.theChat.values()) : [];
@@ -602,7 +606,7 @@
       if (selTcCache === TC_HON_DON && !hasHonDonLc) selTcCache = nv.theChat || 'the_chat.pham_the';
       selTc.value = selTcCache; selTc.onchange = function () { selTcCache = selTc.value; redraw(); };
       body.append(selP, selTc);
-      if (selPhamCache === 'hon_don') {
+            if (selPhamCache === LC_HD_PHAM) {
         var curH = hasHonDonLc ? ('Đang sở hữu (' + nv.linhCan.he.length + ' hệ): ' + nv.linhCan.he.join(', ').toUpperCase()) : 'Chưa kích hoạt — bấm bên dưới để roll ngẫu nhiên 5–9 hệ.';
         body.append(tipBox('Hỗn Độn Linh Căn tự động roll ngẫu nhiên 5–9 hệ trong 9 hệ nguyên tố & mở khóa Hỗn Độn Thần Thể. ' + curH));
       } else {
@@ -613,7 +617,7 @@
         body.append(gridHe);
       }
       var rCf = el('div', 'display:grid;grid-template-columns:1fr 1fr;gap:4px;');
-      rCf.append(btn(selPhamCache === 'hon_don' ? '🎲 Roll Hỗn Độn Linh Căn' : '✨ Đổi Linh Căn', function () { TT.game.modAction(MOD_ID, 'dh_doi_lc', { pham: selPhamCache, he: Array.from(selHeCache) }); if (selPhamCache !== 'hon_don') toast('Đã tái tạo Linh Căn!'); redraw(); }, true),
+      rCf.append(btn(selPhamCache === LC_HD_PHAM ? '🎲 Roll Hỗn Độn Linh Căn' : '✨ Đổi Linh Căn', function () { TT.game.modAction(MOD_ID, 'dh_doi_lc', { pham: selPhamCache, he: Array.from(selHeCache) }); if (selPhamCache !== LC_HD_PHAM) toast('Đã tái tạo Linh Căn!'); redraw(); }, true),
         btn('🧬 Đổi Thể Chất', function () { TT.game.modAction(MOD_ID, 'dh_doi_tc', { theChatId: selTcCache }); if (selTcCache !== TC_HON_DON || hasHonDonLc) toast('Đã đổi Thể Chất!'); redraw(); }, true, selTcCache === TC_HON_DON && !hasHonDonLc));
       body.append(rCf);
     } else renderDaoChuongSub(body, nv, redraw);
@@ -846,10 +850,10 @@
         Object.assign({}, mauGoc, { id: TC_HON_DON, ten: 'Hỗn Độn Thần Thể', ti_le: 3, gia_chon: 200, khuon: kHonDon, vung: undefined, dac_tinh: { toc_do: 0.4, khi_huyet: 2.0, ho_the: 0.1, khang_tam_ma: 0.3, uy_luc_he: { kim: 0.15, moc: 0.15, thuy: 0.15, hoa: 0.15, tho: 0.15, bang: 0.15, loi: 0.15, phong: 0.15, am: 0.15 } }, mo_ta: 'Bản nguyên Hỗn Độn, kinh mạch 11×11, khí huyết +200%, linh lực +35%, đột phá +15%.' })
       ] });
     }
-        var lcMau = mod.original('linh_can.ngu_hanh') || mod.original('linh_can.song');
+                var lcMau = mod.original('linh_can.ngu_hanh') || mod.original('linh_can.song');
     if (lcMau) {
       mod.addContent({ 'linh_can/doc_hanh.yaml': [
-        Object.assign({}, lcMau, { id: 'linh_can.hon_don', ten: 'Hỗn Độn linh căn', mo_ta: 'Dung hợp ngẫu nhiên 5–9 hệ nguyên tố từ thuở sơ khai: tu luyện ×1,45, đột phá +15%. Điều kiện tiên quyết để thức tỉnh Hỗn Độn Thần Thể.', xam: 0.08, toc_do: 1.45, dot_pha: 0.15, bac_dot_pha: 1, gia_chon: 250, so_he: 9, hat_moi_he: 2, hat_bien_di: 2, hat_goc: 1, thien_menh: true })
+        Object.assign({}, lcMau, { id: LC_HON_DON, ten: 'Hỗn Độn linh căn', mo_ta: 'Dung hợp ngẫu nhiên 5–9 hệ nguyên tố từ thuở sơ khai: tu luyện ×1,45, đột phá +15%. Điều kiện tiên quyết để thức tỉnh Hỗn Độn Thần Thể.', xam: 0.08, toc_do: 1.45, dot_pha: 0.15, bac_dot_pha: 1, gia_chon: 250, so_he: 9, hat_moi_he: 2, hat_bien_di: 2, hat_goc: 1, thien_menh: true })
       ] });
     }
     mod.addContent({ 'vat_pham/doc_hanh_tam_bao.yaml': [
@@ -923,9 +927,9 @@
     },
         ready: function (tt) {
       TT = tt; mountFab();
-                 tt.on('runStart', function () {
+                       tt.on('runStart', function () {
         var r = safe(function () { return TT.state().run; }, null), nv = r && r.nhanVat, d = getData(r);
-        if (nv && nv.linhCan && nv.linhCan.pham === 'hon_don' && nv.linhCan.he.length < 5) tt.game.modAction(MOD_ID, 'dh_doi_lc', { pham: 'hon_don' });
+        if (nv && isHonDonLc(nv.linhCan) && nv.linhCan.he.length < 5) tt.game.modAction(MOD_ID, 'dh_doi_lc', { pham: LC_HD_PHAM });
         else if (nv && syncHonDonLock(nv)) { refreshMeridians({ run: r, content: TT.content }); toast('🔒 Hỗn Độn Thần Thể cần Hỗn Độn Linh Căn mới có thể duy trì, tạm phong ấn về Phàm thể!'); }
          tt.game.modAction(MOD_ID, 'dh_doi_kv', { kvId: getKv().id });
         if (!d.initDone) { d.initDone = true; tt.game.modAction(MOD_ID, 'dh_mo_tui', {}); tt.game.modAction(MOD_ID, 'dh_luan_hoi_tb', { act: 'ke_thua' }); }
