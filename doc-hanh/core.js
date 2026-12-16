@@ -76,8 +76,8 @@
       }).catch(function () { if (manual) toast('Lỗi kết nối GitHub.'); });
   }
   var MODDER_SECRET = '051000';
-    var KV_TIER = {
-    tien: { ten: 'Tiên Phẩm', mau: '#b91c1c', nen: '#fef08a', vien: '#ca8a04' },
+      var KV_TIER = {
+    tien: { ten: 'Tiên Phẩm', mau: '#b91c1c', nen: 'linear-gradient(135deg,#fde047 0%,#fef9c3 28%,#facc15 52%,#fef08a 76%,#eab308 100%)', vien: '#d97706', bong: '0 0 12px rgba(250,204,21,0.85),inset 0 0 8px rgba(255,255,255,0.9)' },
     than: { ten: 'Thần Phẩm', mau: '#7e22ce', nen: '#faf5ff', vien: '#9333ea' },
     thanh: { ten: 'Thánh Phẩm', mau: '#1d4ed8', nen: '#eff6ff', vien: '#2563eb' },
     dia: { ten: 'Địa Phẩm', mau: '#15803d', nen: '#f0fdf4', vien: '#16a34a' }
@@ -502,7 +502,7 @@
     if (CFG.bnSub === 'kv') {
       var list = getKvList(run), owned = new Set(list.map(function (x) { return x.id; })), soLan = Number(d.kvRolls) || 0, pity = Number(d.kvPity) || 0;
       var phi = soLan < 2 ? 0 : (500 * Math.pow(2, soLan - 2)), ttKv = list[0], ttTr = KV_TIER[ttKv.tier] || KV_TIER.thanh;
-      var f1 = el('div', 'padding:8px;border:1.5px solid ' + ttTr.vien + ';border-left:4px solid ' + ttTr.mau + ';border-radius:6px;background:' + ttTr.nen + ';display:grid;gap:5px;');
+            var f1 = el('div', 'padding:8px;border:1.5px solid ' + ttTr.vien + ';border-left:4px solid ' + ttTr.mau + ';border-radius:6px;background:' + ttTr.nen + ';' + (ttTr.bong ? 'box-shadow:' + ttTr.bong + ';' : '') + 'display:grid;gap:5px;');
       f1.append(el('div', 'font-weight:700;font-size:11px;color:#475569;', '✦ TIÊN THIÊN KHÍ VẬN (Khởi đầu kiếp · ' + ttTr.ten + ')'),
         el('div', 'font-weight:700;font-size:13px;color:' + ttTr.mau + ';', '★ ' + ttKv.ten),
         el('div', 'font-size:11px;color:#1e293b;', ttKv.moTa),
@@ -536,12 +536,12 @@
       filtered.forEach(function (x) {
         var xt = KV_TIER[x.tier] || KV_TIER.thanh, isOwn = owned.has(x.id), isPick = kvInspectId === x.id;
         var xb = btn((isOwn ? '★ ' : '') + x.ten, function () { kvInspectId = x.id; redraw(); }, isPick);
-        xb.style.borderColor = xt.vien; xb.style.fontSize = '10.5px'; if (!isPick) { xb.style.background = xt.nen; xb.style.color = xt.mau; }
+                xb.style.borderColor = xt.vien; xb.style.fontSize = '10.5px'; if (xt.bong) xb.style.boxShadow = xt.bong; if (!isPick) { xb.style.background = xt.nen; xb.style.color = xt.mau; }
         grid.append(xb);
       });
       var inspKv = KHI_VAN.find(function (x) { return x.id === kvInspectId; }) || filtered[0] || ttKv;
       var iTr = KV_TIER[inspKv.tier] || KV_TIER.thanh;
-      var descBox = el('div', 'padding:7px 8px;border:1.5px solid ' + iTr.vien + ';border-left:4px solid ' + iTr.mau + ';border-radius:5px;background:' + iTr.nen + ';display:grid;gap:4px;');
+      var descBox = el('div', 'padding:7px 8px;border:1.5px solid ' + iTr.vien + ';border-left:4px solid ' + iTr.mau + ';border-radius:5px;background:' + iTr.nen + ';' + (iTr.bong ? 'box-shadow:' + iTr.bong + ';' : '') + 'display:grid;gap:4px;');
       descBox.append(el('div', 'font-weight:700;color:' + iTr.mau + ';', '📜 ' + inspKv.ten + ' — ' + iTr.ten), el('div', 'font-size:11px;color:#1e293b;', inspKv.moTa));
       if (CFG.modderUnlocked) {
         var mActs = el('div', 'display:grid;grid-template-columns:1fr 1fr;gap:4px;');
@@ -787,8 +787,8 @@
   // --- [KHỐI 13/14] ---
     window.__TD_DH_CORE_DEF = {
     id: MOD_ID, name: 'Thiên Đạo : Độc Hành Tu Tiên', version: MOD_VER, author: 'Thiên Đạo', apiVersion: 1,
-    boot: function (tt, mod) {
-      TT = tt; MOD = mod; registerBanNguyenActions(mod); registerBaoVatLinhThuActions(mod); registerLinhThuCamNangActions(mod); setupBootContentAndHooks(tt, mod);
+        boot: function (tt, mod) {
+      TT = tt; MOD = mod; registerBanNguyenActions(mod); registerTienIchActions(mod); registerBaoVatLinhThuActions(mod); registerLinhThuCamNangActions(mod); setupBootContentAndHooks(tt, mod);
             var sumKv = function (r, fn) { return getKvList(r).reduce(fn, 0); }, mulKv = function (r, fn) { return getKvList(r).reduce(fn, 1); };
       mod.modify('breakthroughChance', function (i) { var v = (i && typeof i === 'object') ? Number(i.value || 0) : Number(i || 0), r = safe(function () { return TT.state().run; }, null), tc = (r && r.nhanVat && r.nhanVat.theChat) || ''; return Math.min(1, Math.max(0, v + sumKv(r, function (a, x) { return a + (x.dp || 0); }) + (tc === TC_VO_CAU ? 0.1 : 0) + (tc === TC_HON_DON ? 0.15 : 0))); });
       var isKiemSk = function (sk, it) {
