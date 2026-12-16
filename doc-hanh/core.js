@@ -91,9 +91,27 @@
       '.td-dh-txt-than{color:#f3e8ff!important;text-shadow:0 1px 0 #3b0764,0 2px 3px rgba(0,0,0,.95),0 0 7px rgba(192,132,252,.7)!important;letter-spacing:.3px}' +
       '.td-dh-txt-thanh{color:#e0f2fe!important;text-shadow:0 1px 0 #1e3a8a,0 2px 2px rgba(0,0,0,.92),0 0 5px rgba(56,189,248,.6)!important;letter-spacing:.25px}' +
            '.td-dh-txt-dia{color:#dcfce7!important;text-shadow:0 1px 0 #14532d,0 2px 2px rgba(0,0,0,.9)!important;letter-spacing:.25px}' +
-      '.td-dh-seal{padding:1px 4px;border-radius:3px;font-size:8.5px;font-weight:700;background:rgba(0,0,0,.42);border:1px solid currentColor;letter-spacing:.4px;flex-shrink:0}' +
+           '.td-dh-seal{padding:1px 4px;border-radius:3px;font-size:8.5px;font-weight:700;background:rgba(0,0,0,.42);border:1px solid currentColor;letter-spacing:.4px;flex-shrink:0}' +
+      '@keyframes tdDhShake{0%,100%{transform:translate3d(0,0,0)}18%{transform:translate3d(-6px,3px,0)}36%{transform:translate3d(6px,-3px,0)}54%{transform:translate3d(-5px,-2px,0)}72%{transform:translate3d(5px,2px,0)}}' +
+      '@keyframes tdDhBoltFlash{0%{opacity:0}15%{opacity:.95}40%{opacity:.25}65%{opacity:.85}100%{opacity:0}}' +
+      '@keyframes tdDhCloudPulse{0%,100%{box-shadow:0 0 14px rgba(168,85,247,.55),inset 0 0 18px rgba(220,38,38,.45)}50%{box-shadow:0 0 24px rgba(250,204,21,.85),inset 0 0 28px rgba(147,51,234,.75)}}' +
+      '.td-dh-trib-arena{background:radial-gradient(circle at 50% 0%,#4c1d95 0%,#1e1b4b 45%,#090d16 100%);border:2px solid #f59e0b;border-radius:10px;padding:10px;color:#f8fafc;animation:tdDhCloudPulse 2.6s ease-in-out infinite}' +
+      '.td-dh-shake{animation:tdDhShake .42s cubic-bezier(.36,.07,.19,.97) both}' +
       '#td-dh-win-body>div{flex-shrink:0}';
     document.head.appendChild(st);
+  }
+  function fxLoiKiepGiang(dao, cb) {
+    ensureKvFxCss();
+    if (!document.body) { safe(cb); return; }
+    var old = document.getElementById('td-dh-bolt-ov'); if (old) old.remove();
+    var ov = el('div', 'position:fixed;inset:0;z-index:2147483647;pointer-events:none;background:radial-gradient(circle at 50% 25%,rgba(254,240,138,.92),rgba(168,85,247,.65) 45%,rgba(9,13,22,.85) 90%);animation:tdDhBoltFlash .48s ease-out forwards;display:flex;align-items:center;justify-content:center;');
+    ov.id = 'td-dh-bolt-ov';
+    var mauTia = dao >= 3 ? '#fef08a' : (dao === 2 ? '#e879f9' : '#38bdf8');
+    ov.innerHTML = '<svg viewBox="0 0 120 260" style="width:min(55vw,210px);height:82vh;filter:drop-shadow(0 0 14px ' + mauTia + ');"><polygon points="68,0 28,112 58,112 22,260 96,128 62,128 92,0" fill="' + mauTia + '" stroke="#ffffff" stroke-width="2.5"/></svg>';
+    document.body.appendChild(ov);
+    var ar = document.getElementById('td-dh-trib-arena');
+    if (ar) { ar.classList.remove('td-dh-shake'); void ar.offsetWidth; ar.classList.add('td-dh-shake'); }
+    setTimeout(function () { ov.remove(); safe(cb); }, 420);
   }
   var KV_TIER = {
     tien: { ten: 'Tiên Phẩm', trien: 'TIÊN', mau: '#fef08a', sub: '#fde68a', txtCls: 'td-dh-txt-tien', cls: 'td-dh-plaque td-dh-tier-tien', nen: 'repeating-linear-gradient(45deg,rgba(255,255,255,.05) 0 4px,transparent 4px 10px),linear-gradient(135deg,#6b1414 0%,#b91c1c 45%,#d97706 100%)', vien: '#fbbf24', bong: '0 3px 8px rgba(0,0,0,.6),0 0 12px rgba(245,158,11,.75)' },
@@ -412,12 +430,13 @@
       } else if (act === 'up_pham' && p.key && d.tb[p.key]) {
         var o = d.tb[p.key]; o.lost = false; o.pham = Math.min(8, (o.pham || 1) + 1); o.exp = 0;
         toast('🧪 ' + TB_TEN[p.key] + ' thăng thẳng lên ' + PHAM_NAMES[o.pham] + '!');
-      } else if (act === 'do_kiep_kit') {
-        var mp = ctx.content && ctx.content.items, allIt = mp ? Array.from(mp.values()) : new Array();
+         } else if (act === 'do_kiep_kit') {
+        var mp = ctx.content && ctx.content.items, bm = TT.core && TT.core['character/tui_do'];
+        var allIt = !mp ? new Array() : (typeof mp.values === 'function' ? Array.from(mp.values()) : Object.values(mp));
         var tbIt = allIt.filter(function (it) { return it && it.loai === 'tran_ban'; }).shift();
-        var danIt = allIt.filter(function (it) { return it && it.loai === 'dan_duoc' && ((it.hoi_phuc && it.hoi_phuc.khi_huyet) || it.khi_huyet || /huyet|sinh|linh|phuc|hoan/i.test(it.id)); }).shift();
-        if (tbIt) nv.tuiDo[tbIt.id] = (nv.tuiDo[tbIt.id] || 0) + 1;
-        if (danIt) nv.tuiDo[danIt.id] = (nv.tuiDo[danIt.id] || 0) + 3;
+        var danIt = allIt.filter(function (it) { return it && it.loai === 'dan_duoc' && ((it.hoi_phuc && it.hoi_phuc.khi_huyet) || it.khi_huyet || /huyet|sinh|linh|phuc|hoan|tu|thanh/i.test(it.id)); }).shift();
+        if (tbIt) { if (bm && bm.nhanVaoTui) bm.nhanVaoTui(ctx, tbIt.id, 1, 'mod'); else nv.tuiDo[tbIt.id] = (nv.tuiDo[tbIt.id] || 0) + 1; }
+        if (danIt) { if (bm && bm.nhanVaoTui) bm.nhanVaoTui(ctx, danIt.id, 3, 'mod'); else nv.tuiDo[danIt.id] = (nv.tuiDo[danIt.id] || 0) + 3; }
         toast('🧪 Đã bơm ' + (tbIt ? tbIt.ten : 'Trận bàn') + ' & 3 ' + (danIt ? danIt.ten : 'Đan dược') + ' vào túi!');
       } else if (act === 'reset_seen') {
         d.tbSeen = {}; d.khongGietNam = 0;
@@ -492,11 +511,29 @@
         if (p.act === 'tran' && !dk.tranCut && bagIt.tb) { nv.tuiDo[bagIt.tb.id]--; if (nv.tuiDo[bagIt.tb.id] <= 0) delete nv.tuiDo[bagIt.tb.id]; dk.tranCut = Math.min(0.45, 0.14 + (bagIt.tb.pham_cap || 1) * 0.05); dk.tranTen = bagIt.tb.ten; dk.log.push('🛡 Bày [' + bagIt.tb.ten + '] hộ pháp (-' + Math.round(dk.tranCut * 100) + '% sát thương lôi kiếp).'); }
         else if (p.act === 'dan' && dk.dan < 2 && bagIt.dan) { nv.tuiDo[bagIt.dan.id]--; if (nv.tuiDo[bagIt.dan.id] <= 0) delete nv.tuiDo[bagIt.dan.id]; var hVal = Math.max(Math.round(dk.maxHp * (0.18 + (bagIt.dan.pham_cap || 1) * 0.04)), Number((bagIt.dan.hoi_phuc && bagIt.dan.hoi_phuc.khi_huyet) || bagIt.dan.khi_huyet || 0)); dk.dan++; dk.hp = Math.min(dk.maxHp, dk.hp + hVal); dk.log.push('💊 Nuốt [' + bagIt.dan.ten + '] (+' + num(hVal) + ' khí huyết).'); }
         else if (p.act === 'dot_tho' && !dk.dotTho) { var tm = dk.phamMoi * 5; nv.lifespanLost = (Number(nv.lifespanLost) || 0) + tm; dk.dotTho = true; dk.log.push('🔥 Thiêu đốt ' + tm + ' năm thọ nguyên (-35% sát thương đạo kế)!'); }
-        else if (p.act === 'rut_lui' && dk.dao === 3) { nv.tuVi = Math.floor((Number(nv.tuVi) || 0) * 0.6); nv.thuongThe = Math.min(3, (Number(nv.thuongThe) || 0) + 1); if (nv.chiSo) nv.chiSo.tam_ma = (Number(nv.chiSo.tam_ma) || 0) + 5; d.tb[dk.key].exp = 70; d.doKiep = null; ghiVanPhongLuanHoi(r, 'Cưỡng ép thu công trước đạo lôi kiếp thứ ba của ' + dk.ten + ', giữ được tính mạng nhưng đạo cơ chấn động.', 3); toast('🏃 Cưỡng ép thu công rút lui! Giữ mạng & bảo toàn ma bảo (-40% tu vi, +1 thương thế, +5 Tâm Ma).'); }
+                else if (p.act === 'rut_lui' && dk.dao >= 2) { nv.tuVi = Math.floor((Number(nv.tuVi) || 0) * 0.6); nv.thuongThe = Math.min(3, (Number(nv.thuongThe) || 0) + 1); if (nv.chiSo) nv.chiSo.tam_ma = (Number(nv.chiSo.tam_ma) || 0) + 5; d.tb[dk.key].exp = 70; d.doKiep = null; ghiVanPhongLuanHoi(r, 'Cưỡng ép thu công trước đạo lôi kiếp thứ ' + dk.dao + ' của ' + dk.ten + ', giữ được tính mạng nhưng đạo cơ chấn động.', 3); toast('🏃 Cưỡng ép thu công rút lui! Giữ mạng & bảo toàn ma bảo (-40% tu vi, +1 thương thế, +5 Tâm Ma).'); }
         else if (p.act === 'don_loi') {
           var st = Math.round((dk.dmg[dk.dao - 1] || 100) * (1 - dk.tranCut) * (dk.dotTho ? 0.65 : 1));
           dk.dotTho = false; dk.hp -= st; dk.log.push('⚡ Đạo Lôi Kiếp ' + dk.dao + '/3 giáng xuống, chịu ' + num(st) + ' sát thương!');
-          if (dk.hp <= 0) { var phamHienTai = d.tb[dk.key].pham || 1; d.tb[dk.key].lost = true; d.doKiep = null; var risk = Math.min(0.88, 0.25 + dk.phamMoi * 0.08 - ((Number(nv.chiSo && nv.chiSo.can_cot) || 0) * 0.008)); if (Math.random() < risk) { ghiLuanHoiSlot(r, dk.key, phamHienTai); ghiVanPhongLuanHoi(r, 'Thân tử đạo tiêu dưới lôi kiếp, giọt tinh huyết cuối cùng dung nhập ' + dk.ten + ', kết thành Huyết Hồn Luân Hồi Ấn.', 4); r.deathCause = 'dot_pha'; nv.lifespanLost = (Number(nv.lifespanLost) || 0) + 99999; toast('💀 Thân Tử Đạo Tiêu dưới lôi kiếp! Tinh huyết dung nhập ' + dk.ten + ', kết thành Luân Hồi Ấn!'); } else { nv.thuongThe = 3; nv.tuVi = 0; if (nv.chiSo) nv.chiSo.can_cot = Math.max(0, (Number(nv.chiSo.can_cot) || 0) - 3); ghiVanPhongLuanHoi(r, 'Độ kiếp ' + dk.ten + ' thất bại, bảo vật tan nát, trọng thương thoát chết trong gang tấc.', 3); toast('💥 Độ kiếp thất bại! ' + dk.ten + ' tan vỡ, trọng thương thoát chết (mất sạch tu vi, -3 Căn cốt)!'); } }
+          if (dk.hp <= 0) {
+            var phamHienTai = d.tb[dk.key].pham || 1, ttCur = Number(nv.thuongThe) || 0, roll = Math.random();
+            d.tb[dk.key].lost = true; d.doKiep = null;
+            var coTheChet = ttCur > 0 || dk.phamMoi >= 6;
+            var risk = ttCur >= 3 ? 1 : Math.min(0.85, 0.2 + dk.phamMoi * 0.06 + ttCur * 0.2 - ((Number(nv.chiSo && nv.chiSo.can_cot) || 0) * 0.006));
+            if (coTheChet && roll < risk) {
+              ghiLuanHoiSlot(r, dk.key, phamHienTai); ghiVanPhongLuanHoi(r, 'Thân tử đạo tiêu dưới lôi kiếp, giọt tinh huyết cuối cùng dung nhập ' + dk.ten + ', kết thành Huyết Hồn Luân Hồi Ấn.', 4);
+              r.deathCause = 'dot_pha'; nv.lifespanLost = (Number(nv.lifespanLost) || 0) + 99999; toast('💀 Thân Tử Đạo Tiêu dưới lôi kiếp! Tinh huyết dung nhập ' + dk.ten + ', kết thành Luân Hồi Ấn!');
+            } else if (roll < 0.25 && dk.phamMoi >= 3) {
+              nv.thuongThe = Math.max(ttCur, 2); nv.tuVi = 0; if (nv.chiSo) nv.chiSo.can_cot = Math.max(0, (Number(nv.chiSo.can_cot) || 0) - 3);
+              ghiVanPhongLuanHoi(r, 'Độ kiếp ' + dk.ten + ' thất bại, tẩu hỏa nhập ma dẫn tới trọng thương.', 3); toast('💥 Độ kiếp thất bại! Tẩu hỏa nhập ma — Trọng thương (mất sạch tu vi, -3 Căn cốt)!');
+            } else if (roll < 0.65) {
+              nv.thuongThe = Math.max(ttCur, 1); nv.tuVi = Math.floor((Number(nv.tuVi) || 0) * 0.5);
+              ghiVanPhongLuanHoi(r, 'Độ kiếp ' + dk.ten + ' thất bại, kinh mạch chấn động dẫn tới bị thương.', 2); toast('💥 Độ kiếp thất bại! Kinh mạch chấn tắc — Bị thương (-50% tu vi)!');
+            } else {
+              nv.tuVi = Math.floor((Number(nv.tuVi) || 0) * 0.75);
+              ghiVanPhongLuanHoi(r, 'Độ kiếp ' + dk.ten + ' thất bại, khí huyết hao tổn nhẹ.', 2); toast('💥 Độ kiếp thất bại! Khí huyết hao tổn (-25% tu vi)!');
+            }
+          }
           else if (dk.dao >= 3) { d.tb[dk.key].pham = dk.phamMoi; d.tb[dk.key].exp = 0; d.doKiep = null; if (nv.chiSo) nv.chiSo.tam_ma = (Number(nv.chiSo.tam_ma) || 0) + 5; var datTien = dk.phamMoi >= 6; if (datTien) ghiLuanHoiSlot(r, dk.key, dk.phamMoi); ghiVanPhongLuanHoi(r, 'Vượt qua tam đạo lôi kiếp, luyện thành ' + dk.ten + ' (' + PHAM_NAMES[dk.phamMoi] + ').', 4); toast('🎉 Độ kiếp thành công! ' + dk.ten + ' thăng lên ' + PHAM_NAMES[dk.phamMoi] + ' (+5 Tâm Ma)' + (datTien ? ' & tự động khắc Luân Hồi Ấn!' : '!')); }
           else dk.dao++;
         }
@@ -858,19 +895,34 @@
         tb: bagItems.filter(function (it) { return it && it.loai === 'tran_ban'; }).sort(function (a, b) { return ((a.tran_phap && a.tran_phap.kieu === 'phong_ho') ? -1 : 0) - ((b.tran_phap && b.tran_phap.kieu === 'phong_ho') ? -1 : 0) || (b.pham_cap || 1) - (a.pham_cap || 1); }).shift() || null,
         dan: bagItems.filter(function (it) { return it && it.loai === 'dan_duoc' && ((it.hoi_phuc && it.hoi_phuc.khi_huyet) || it.khi_huyet || /huyet|sinh|linh|phuc|hoan|tu|thanh/i.test(it.id)); }).sort(function (a, b) { return (b.pham_cap || 1) - (a.pham_cap || 1); }).shift() || null
       };
-      var box = el('div', 'padding:8px;border:2px solid #b45309;border-radius:6px;background:#fef3c7;display:grid;gap:6px;');
-      box.append(el('div', 'font-weight:700;color:#92400e;', '⚡ ĐỘ KIẾP: ' + dk.ten + ' (Đạo ' + dk.dao + '/3)'), el('div', 'font-size:11.5px;', 'Khí huyết thật: ' + num(dk.hp) + '/' + num(dk.maxHp) + ' · Sát thương đạo này: ' + num(dk.dmg[dk.dao - 1] || 0)));
+            ensureKvFxCss();
+      var hpPct = Math.max(0, Math.min(100, Math.round((dk.hp / Math.max(1, dk.maxHp)) * 100)));
+      var box = el('div', 'display:grid;gap:7px;position:relative;overflow:hidden;'); box.id = 'td-dh-trib-arena'; box.className = 'td-dh-trib-arena';
+      var daoBar = el('div', 'display:grid;grid-template-columns:repeat(3,1fr);gap:4px;text-align:center;font-size:10px;font-weight:700;');
+      new Array('I · Sơ Lôi', 'II · Tử Lôi', 'III · Diệt Thế Lôi').forEach(function (lb, idx) {
+        var dCur = idx + 1, done = dCur < dk.dao, actv = dCur === dk.dao;
+        daoBar.append(el('div', 'padding:3px 2px;border-radius:4px;border:1px solid ' + (actv ? '#fef08a' : (done ? '#34d399' : '#475569')) + ';background:' + (actv ? 'rgba(245,158,11,.35)' : (done ? 'rgba(16,185,129,.25)' : 'rgba(15,23,42,.6)')) + ';color:' + (actv ? '#fef08a' : (done ? '#6ee7b7' : '#94a3b8')) + ';', (done ? '✔ ' : (actv ? '⚡ ' : '')) + lb));
+      });
+      var hpBar = el('div', 'height:14px;background:rgba(0,0,0,.65);border:1px solid #f87171;border-radius:7px;overflow:hidden;position:relative;');
+      hpBar.append(el('div', 'height:100%;width:' + hpPct + '%;background:linear-gradient(90deg,#991b1b,#ef4444);transition:width .25s;'),
+        el('div', 'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;text-shadow:0 1px 2px #000;', '❤ Khí Huyết Hộ Thể: ' + num(dk.hp) + ' / ' + num(dk.maxHp) + ' (' + hpPct + '%)'));
+      box.append(el('div', 'text-align:center;font-size:10.5px;letter-spacing:1px;color:#e9d5ff;font-weight:700;', '🌩 KIẾP VÂN CUỘN TRÀO · LÔI TRÌ HỘ PHÁP 🌩'),
+        el('div', 'text-align:center;font-weight:700;font-size:14px;color:#fef08a;text-shadow:0 0 8px rgba(250,204,21,.8);', '⚡ ' + dk.ten + ' → ' + PHAM_NAMES[dk.phamMoi]),
+        daoBar, hpBar, el('div', 'text-align:center;font-size:11px;color:#fca5a5;font-weight:700;', 'Uy lực lôi kiếp đạo ' + dk.dao + '/3: ' + num(dk.dmg[dk.dao - 1] || 0) + ' sát thương'));
       var rA = el('div', 'display:grid;grid-template-columns:1fr 1fr;gap:4px;');
       var tbLbl = dk.tranCut ? ('🛡 Đã bày [' + dk.tranTen + ']') : (bagIt.tb ? ('🛡 Bày [' + bagIt.tb.ten + ']') : '🛡 Bày Trận (Túi trống)');
       var danLbl = dk.dan >= 2 ? '💊 Uống Đan (2/2)' : (bagIt.dan ? ('💊 [' + bagIt.dan.ten + '] (' + dk.dan + '/2)') : '💊 Uống Đan (Túi trống)');
       rA.append(btn(tbLbl, function () { TT.game.modAction(MOD_ID, 'dh_do_kiep_tb', { act: 'tran' }); redraw(); }, false, Boolean(dk.tranCut) || !bagIt.tb),
         btn(danLbl, function () { TT.game.modAction(MOD_ID, 'dh_do_kiep_tb', { act: 'dan' }); redraw(); }, false, dk.dan >= 2 || !bagIt.dan));
-      var rB = el('div', 'display:grid;grid-template-columns:' + (dk.dao === 3 ? '1fr 1fr' : '1fr') + ';gap:4px;');
+      var rB = el('div', 'display:grid;grid-template-columns:' + (dk.dao >= 2 ? '1fr 1fr' : '1fr') + ';gap:4px;');
       rB.append(btn('🔥 Đốt ' + (dk.phamMoi * 5) + ' Năm Thọ (-35% ST)', function () { TT.game.modAction(MOD_ID, 'dh_do_kiep_tb', { act: 'dot_tho' }); redraw(); }, false, dk.dotTho));
-      if (dk.dao === 3) rB.append(btn('🏃 Thu Công Rút Lui (Đạo 3)', function () { TT.game.modAction(MOD_ID, 'dh_do_kiep_tb', { act: 'rut_lui' }); redraw(); }, false));
-      box.append(rA, rB, btn('⚡ ĐÓN LÔI KIẾP NGAY', function () { TT.game.modAction(MOD_ID, 'dh_do_kiep_tb', { act: 'don_loi' }); redraw(); }, true));
-      dk.log.slice(-3).forEach(function (l) { box.append(el('div', 'font-size:11px;color:#451a03;', l)); });
-      body.append(box); return;
+      if (dk.dao >= 2) rB.append(btn('🏃 Thu Công Rút Lui (Đạo ' + dk.dao + ')', function () { TT.game.modAction(MOD_ID, 'dh_do_kiep_tb', { act: 'rut_lui' }); redraw(); }, false));
+      var bDon = btn('⚡ ĐÓN LÔI KIẾP NGAY ⚡', function () { fxLoiKiepGiang(dk.dao, function () { TT.game.modAction(MOD_ID, 'dh_do_kiep_tb', { act: 'don_loi' }); redraw(); }); }, true);
+      bDon.style.cssText += 'background:linear-gradient(90deg,#b91c1c,#d97706);border-color:#fef08a;color:#fef08a;font-size:12.5px;padding:8px;box-shadow:0 0 12px rgba(245,158,11,.7);';
+      box.append(rA, rB, bDon);
+      var logWrap = el('div', 'padding:6px 8px;background:rgba(0,0,0,.55);border:1px solid rgba(248,250,252,.18);border-radius:6px;display:grid;gap:3px;');
+      dk.log.slice(-3).forEach(function (l) { logWrap.append(el('div', 'font-size:11px;color:#e2e8f0;line-height:1.35;', l)); });
+      box.append(logWrap); body.append(box); return;
     }
         var TB_META = {
       kiem: { id: KIEM_ID, icon: '⚔', desc: 'Kết liễu sau trận: nuốt tàn hồn hồi ' + Math.round(6 + (d.tb.kiem.pham || 1) * 1.5) + '% HP tối đa & tăng linh tính.' },
