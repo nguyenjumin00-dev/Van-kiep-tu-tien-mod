@@ -497,8 +497,38 @@
     { id: 'doc', ten: 'Độc Tu', pham: 'song', he: ['moc', 'am'], tc: 'the_chat.van_doc', tags: ['doc'], tong: 'Tử Liên Tông · Quỷ Thị', loi: 'Gieo kịch độc bào mòn sinh lực bất chấp giáp dày.' },
     { id: 'hop_hoan', ten: 'Hợp Hoan Tu', pham: 'song', he: ['am', 'hoa'], tc: 'the_chat.huyet_ho', tags: ['hop_hoan'], tong: 'Thái Chung Phái · Quỷ Thị', loi: 'Mị hoặc khống chế tâm trí & song tu tăng tu vi.' },
     { id: 'am_phap', ten: 'Ám Tu', pham: 'bien_di', he: ['am'], tc: 'the_chat.cuu_u', tags: ['am_phap'], tong: 'Bí cảnh Âm Thành · Quỷ Thị Tà Đạo', loi: 'Thôn phệ sinh lực trong bóng tối, khắc Phật & Lôi.' },
-    { id: 'am_sat', ten: 'Thích Khách', pham: 'bien_di', he: ['phong', 'am'], tc: 'the_chat.cuu_u', tags: ['am_sat', 'liem_tuc'], loi: 'Liễm tức ẩn hình, bạo kích chí mạng ngay hiệp đầu.' }
+        { id: 'am_sat', ten: 'Thích Khách', pham: 'bien_di', he: ['phong', 'am'], tc: 'the_chat.cuu_u', tags: ['am_sat', 'liem_tuc'], tong: 'Bí cảnh Âm Thành · Quỷ Thị Tà Đạo', loi: 'Liễm tức ẩn hình, bạo kích chí mạng ngay hiệp đầu.' }
   ];
+  var KHAC_CHE_28 = {
+    hon_don: 'Khắc: Đa hệ xoay chuyển (×1.3), áp chế mọi đơn hệ · Bị khắc: Đối thủ dồn sát thương cực đoan đầu trận',
+    kiem: 'Khắc: Phù, Trận, Thổ (Trọng kích phá thuẫn ×1.5) · Bị khắc: Băng, Thủy, Thể (Phản chấn & rút linh lực)',
+    the: 'Khắc: Kiếm, Thích Khách, Phong (Giáp dày chống dồn sát thương) · Bị khắc: Độc, Mộc, Hỏa (Bào mòn bỏ qua giáp)',
+    dan: 'Khắc: Các hệ đánh tiêu hao dài hơi (Hồi phục & kháng độc) · Bị khắc: Trận Tu (Giảm 50% hồi máu) & Kiếm/Ma dồn sát',
+    hoa_phap: 'Khắc: Kim, Kiếm, Mộc (Hỏa khắc Kim ×1.3 & thiêu đốt) · Bị khắc: Thủy, Băng (Thủy khắc Hỏa ×1.3)',
+    phat: 'Khắc: Ma, Huyết, Thi, Quỷ, Ám (Chính khí khắc tà ×1.5) · Bị khắc: Độc, Trận (Bào mòn & phong ấn hồi phục)',
+    am: 'Khắc: Ngự Thú, Khôi Lỗi, Thi, Quỷ (Khống chế diện rộng) · Bị khắc: Thích Khách, Phong, Kiếm (Bị áp sát kết liễu nhanh)',
+    nho: 'Khắc: Ma, Huyết, Thi, Quỷ, Hợp Hoan (Pháp chỉ khắc tà ×1.5) · Bị khắc: Thể, Thổ (Thiếu sát thương xuyên giáp)',
+    khi: 'Khắc: Phù, Trận, Thổ (Pháp bảo uy lực cao phá thuẫn) · Bị khắc: Thủy, Băng, Hỏa (Hỏa khắc Kim ×1.3)',
+    phu: 'Khắc: Đan, Mộc, Ngự Thú (Oanh tạc linh phù diện rộng) · Bị khắc: Kiếm, Kim, Thể (Trọng kích phá thuẫn ×1.5)',
+    tran: 'Khắc: Đan, Mộc, Huyết, Phật (Giảm 50% hồi máu & lá chắn) · Bị khắc: Kiếm, Khí, Hỏa (Phá trận nhãn nhanh)',
+    ngu_thu: 'Khắc: Thể, Thổ, Nho (Lấy đông đánh ít, chia sát thương) · Bị khắc: Nhạc, Hỏa, Băng (Sát thương & khống chế diện rộng)',
+    khoi_loi: 'Khắc: Độc, Quỷ, Thích Khách (Khôi lỗi miễn nhiễm độc/tâm trí) · Bị khắc: Lôi, Hỏa, Kiếm (Phá giáp & tê liệt)',
+    kim_phap: 'Khắc: Mộc, Đan, Phù (Kim khắc Mộc ×1.3 & xuyên giáp) · Bị khắc: Hỏa (Hỏa khắc Kim ×1.3)',
+    moc_phap: 'Khắc: Thổ, Thể (Mộc khắc Thổ ×1.3 & hút sinh lực) · Bị khắc: Kim, Kiếm, Hỏa (Kim khắc Mộc ×1.3)',
+    thuy_phap: 'Khắc: Hỏa, Ma, Phong (Thủy khắc Hỏa ×1.3, phản đòn rút linh lực) · Bị khắc: Thổ, Mộc (Thổ khắc Thủy ×1.3)',
+    tho_phap: 'Khắc: Thủy, Lôi, Kiếm (Thổ khắc Thủy ×1.3, thuẫn dày phản chấn) · Bị khắc: Mộc, Độc (Mộc khắc Thổ ×1.3)',
+    loi_phap: 'Khắc: Ám, Ma, Huyết, Thi, Quỷ (Đặc khắc Ám ×1.3 & tê liệt) · Bị khắc: Thổ, Thể (Chịu đòn & kháng khống chế)',
+    bang_phap: 'Khắc: Phong, Thích Khách, Hỏa (Đóng băng kích nổ ×1.5) · Bị khắc: Hỏa, Thể (Giải băng & chống chịu)',
+    phong_phap: 'Khắc: Nho, Đan, Trận (Tốc độ cao ra tay trước liên hoàn) · Bị khắc: Băng, Thủy, Thổ (Làm chậm & phản chấn)',
+    ma: 'Khắc: Đan, Mộc, Hợp Hoan (Bạo phát hủy diệt) · Bị khắc: Phật, Nho, Lôi (Chính khí ×1.5 & Lôi đặc khắc Ám ×1.3)',
+    ma_huyet: 'Khắc: Thể, Thổ (Hút máu đánh cù cưa) · Bị khắc: Phật, Lôi, Trận (Khắc tà & giảm 50% hồi phục)',
+    thi: 'Khắc: Kiếm, Phong, Độc (Cương thi giáp thép đỡ đòn) · Bị khắc: Lôi, Hỏa, Phật (Đặc khắc Ám/Thi & thiêu đốt)',
+    quy: 'Khắc: Nho, Thổ, Đan (Rút linh lực & quấy nhiễu thần thức) · Bị khắc: Lôi, Phật, Nhạc (Đặc khắc Ám ×1.3 & thanh tẩy)',
+    doc: 'Khắc: Thể, Thổ, Phật (Kịch độc rút máu bỏ qua giáp ×1.3) · Bị khắc: Đan, Mộc, Khôi Lỗi (Kháng độc & giải trừ)',
+    hop_hoan: 'Khắc: Kiếm, Ma, Khí (Mị hoặc khống chế lượt đánh) · Bị khắc: Phật, Nho, Quỷ (Đạo tâm vững & miễn nhiễm tâm trí)',
+    am_phap: 'Khắc: Phật, Mộc, Đan (Thôn phệ sinh lực trong bóng tối) · Bị khắc: Lôi, Nho (Lôi đặc khắc Ám ×1.3)',
+    am_sat: 'Khắc: Nhạc, Phù, Đan, Hỏa (Bạo kích hiệp đầu kết liễu) · Bị khắc: Thể, Thổ, Băng (Giáp dày & đóng băng phản công)'
+  };
   var _ENC_CACHE = null;
   function giaiMaNguonGoc(it) {
     if (TT && TT.content && TT.content.encounters && it && it.id) {
@@ -671,7 +701,7 @@
       rA.append(btn('🛡 Bày Trận (-' + num(dk.phamMoi * 500) + ' LT)', function () { TT.game.modAction(MOD_ID, 'dh_do_kiep_tb', { act: 'tran' }); redraw(); }, false, dk.tran),
         btn('💊 Uống Đan (' + dk.dan + '/2)', function () { TT.game.modAction(MOD_ID, 'dh_do_kiep_tb', { act: 'dan' }); redraw(); }, false, dk.dan >= 2),
         btn('🌀 Dẫn Linh Khí', function () { TT.game.modAction(MOD_ID, 'dh_do_kiep_tb', { act: 'dan_linh' }); redraw(); }, false, dk.danLinh),
-        btn('?? Đốt ' + (dk.phamMoi * 5) + ' Năm Thọ', function () { TT.game.modAction(MOD_ID, 'dh_do_kiep_tb', { act: 'dot_tho' }); redraw(); }, false, dk.dotTho));
+        btn('🔥 Đốt ' + (dk.phamMoi * 5) + ' Năm Thọ', function () { TT.game.modAction(MOD_ID, 'dh_do_kiep_tb', { act: 'dot_tho' }); redraw(); }, false, dk.dotTho));
       box.append(rA, btn('⚡ ĐÓN LÔI KIẾP NGAY', function () { TT.game.modAction(MOD_ID, 'dh_do_kiep_tb', { act: 'don_loi' }); redraw(); }, true));
       dk.log.slice(-3).forEach(function (l) { box.append(el('div', 'font-size:11px;color:#451a03;', l)); });
       body.append(box); return;
@@ -749,7 +779,8 @@
       var kvIds = g.kvGoiY || KV_BY_GROUP[g.id] || ['hon_nguyen', 'van_phap_quy_nguyen', 'dao_tam_ban_thach'];
       var kvTen = kvIds.map(function (id) { var k = KHI_VAN.find(function (x) { return x.id === id; }); return k ? k.ten : id; }).join(' · ');
       var cG = el('div', 'padding:8px;background:#f0fdfa;border:1.5px solid #0f766e;border-radius:6px;display:grid;gap:4px;font-size:11px;');
-      cG.append(el('div', 'font-weight:700;color:#0f766e;', '📜 ' + g.ten + ' · Bái sư: ' + (g.tong || 'Tự do')), el('div', '', '• ' + g.loi),
+            cG.append(el('div', 'font-weight:700;color:#0f766e;', '📜 ' + g.ten + ' · Bái sư: ' + (g.tong || 'Tự do')), el('div', '', '• ' + g.loi),
+        el('div', 'color:#b45309;font-weight:600;', '⚔ ' + (KHAC_CHE_28[g.id] || 'Cân bằng đa hệ')),
         el('div', 'color:#7e22ce;font-weight:600;', '✦ Combo Khí Vận: ' + kvTen),
         btn('⚡ Áp Dụng Combo (' + g.he.join('/').toUpperCase() + ')', function () { TT.game.modAction(MOD_ID, 'dh_combo_huong', { pham: g.pham, he: g.he, tc: g.tc }); redraw(); }, true));
       var inpK = el('input', 'width:100%;padding:5px;border:1px solid #0f766e;border-radius:4px;background:#fff;box-sizing:border-box;'); inpK.placeholder = '🔍 Tìm công pháp / pháp khí...'; inpK.value = htKw; inpK.oninput = function () { htKw = inpK.value; redraw(); };
@@ -860,7 +891,7 @@
         Object.assign({}, mauGoc, { id: TC_HON_DON, ten: 'Hỗn Độn Thần Thể', ti_le: 3, gia_chon: 200, khuon: kHonDon, vung: undefined, dac_tinh: { toc_do: 0.4, khi_huyet: 2.0, ho_the: 0.1, khang_tam_ma: 0.3, uy_luc_he: { kim: 0.15, moc: 0.15, thuy: 0.15, hoa: 0.15, tho: 0.15, bang: 0.15, loi: 0.15, phong: 0.15, am: 0.15 } }, mo_ta: 'Bản nguyên Hỗn Độn, kinh mạch 11×11, khí huyết +200%, linh lực +35%, đột phá +15%.' })
       ] });
     }
-          var lcMau = mod.original('linh_can.ngu_hanh') || mod.original('linh_can.song');
+              var lcMau = mod.original('linh_can.ngu_hanh') || mod.original('linh_can.song');
     if (lcMau) {
       mod.addContent({ 'linh_can/doc_hanh.yaml': [
         Object.assign({}, lcMau, {
@@ -872,11 +903,10 @@
           dot_pha: 0.15,
           bac_dot_pha: 1,
           gia_chon: 250,
-          so_he: 9,
+          so_he: new Array(5, 5),
           hat_moi_he: 2,
-          hat_bien_di: undefined,
-          hat_goc: undefined,
-          thien_menh: undefined
+          he_bien_di: ['loi', 'bang', 'phong', 'am'],
+          hat_bien_di: 2
         })
       ] });
     }
