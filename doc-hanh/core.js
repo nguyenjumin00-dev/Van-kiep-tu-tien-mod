@@ -390,11 +390,14 @@
     });
   }
     // --- [KHỐI 5/11] ---
+    function isMaBaoEquipped(nv, itemId) {
+    var manh = (nv && nv.kinhMach && nv.kinhMach.manh) || [];
+    return manh.some(function (m) { return m && m.item === itemId; });
+  }
   function hasMaBao(nv, itemId) {
     if (!nv) return false;
     if (nv.tuiDo && nv.tuiDo[itemId] > 0) return true;
-    var manh = (nv.kinhMach && nv.kinhMach.manh) || [];
-    return manh.some(function (m) { return m && m.item === itemId; });
+    return isMaBaoEquipped(nv, itemId);
   }
   function registerBaoVatLinhThuActions(mod) {
     mod.addAction('dh_nhan_ma_bao', function (ctx, p) {
@@ -424,7 +427,7 @@
       var msgs = [];
       [['kiem', KIEM_ID], ['giap', GIAP_ID], ['cp', CP_ID]].forEach(function (x) {
         var o = d.tb[x[0]];
-        if (hasMaBao(nv, x[1]) && o && !o.lost && o.pham < 8 && o.exp < 100 && tm >= reqTamMaTb(o.pham)) {
+        if (isMaBaoEquipped(nv, x[1]) && o && !o.lost && o.pham < 8 && o.exp < 100 && tm >= reqTamMaTb(o.pham)) {
           o.exp = Math.min(100, o.exp + gain); msgs.push(TB_TEN[x[0]] + ' (+' + gain + '% → ' + o.exp + '%)');
         }
       });
@@ -803,12 +806,12 @@
       giap: { id: GIAP_ID, icon: '🛡', desc: 'Chịu đòn tích Sát Khí (giảm tới ' + (18 + (d.tb.giap.pham || 1) * 2) + '% sát thương); Kết liễu mới luyện hóa linh tính.' },
       cp: { id: CP_ID, icon: '📖', desc: 'Kết liễu sau trận: thôn phệ tu vi địch theo chênh lệch cảnh giới & tăng linh tính.' }
     };
-    ['kiem', 'giap', 'cp'].forEach(function (k) {
-      var o = d.tb[k], mt = TB_META[k], owned = hasMaBao(nv, mt.id), reqTm = reqTamMaTb(o.pham), duTm = tm >= reqTm;
+      ['kiem', 'giap', 'cp'].forEach(function (k) {
+      var o = d.tb[k], mt = TB_META[k], owned = hasMaBao(nv, mt.id), eq = isMaBaoEquipped(nv, mt.id), reqTm = reqTamMaTb(o.pham), duTm = tm >= reqTm;
       var c = el('div', 'padding:8px;background:' + (owned ? '#fff1f2' : '#f8fafc') + ';border:1px solid ' + (owned ? '#fda4af' : '#cbd5e1') + ';border-left:4px solid ' + (owned ? '#be123c' : '#64748b') + ';border-radius:6px;display:grid;gap:4px;');
-      var stTxt = o.lost ? 'Đã tan vỡ' : (owned ? ('[' + PHAM_NAMES[o.pham] + ' · ' + o.exp + '%]') : '[Chưa hữu duyên]');
+      var stTxt = o.lost ? 'Đã tan vỡ' : (owned ? ('[' + PHAM_NAMES[o.pham] + ' · ' + o.exp + '% · ' + (eq ? 'Đang khảm mạch' : 'Trong túi') + ']') : '[Chưa hữu duyên]');
       c.append(el('div', 'font-weight:700;color:' + (owned ? '#9f1239' : '#475569') + ';', mt.icon + ' ' + TB_TEN[k] + ' ' + stTxt),
-        el('div', 'font-size:10.5px;color:#334155;', mt.desc),
+        el('div', 'font-size:10.5px;color:#334155;', mt.desc + ' (Chỉ tích linh tính & phát uy khi đặt trên kinh mạch)'),
         el('div', 'font-size:10.5px;font-weight:700;color:' + (duTm ? '#15803d' : '#b91c1c') + ';', '• Yêu cầu Tâm Ma: ' + tm + '/' + reqTm + (duTm ? ' (Đủ sức áp chế)' : ' (Chưa đủ Tâm Ma — ma bảo phong ấn)')));
       var r = el('div', 'display:grid;grid-template-columns:1fr 1fr;gap:4px;');
       r.append(btn('⚡ Độ Kiếp Thăng Phẩm', function () { TT.game.modAction(MOD_ID, 'dh_do_kiep_tb', { act: 'bat_dau', key: k }); redraw(); }, true, !owned || !duTm || o.lost || o.pham >= 8 || o.exp < 100),
@@ -961,15 +964,15 @@
     rBot.append(btn('📋 Sao Chép', function () { ta.select(); try { navigator.clipboard.writeText(ta.value); } catch (_) {} toast('Đã sao chép!'); }, true), btn('✕ Đóng', function () { ov.remove(); }, false));
     soi(''); ov.append(rTop, ta, rBot); document.body.appendChild(ov);
   }
-    function toggleWindow() {
+        function toggleWindow() {
     if (WIN) { var daMo = document.body && document.body.contains(WIN); WIN.remove(); WIN = null; if (daMo) return; }
     var isMob = window.innerWidth <= 768;
-    WIN = el('div', isMob ? 'position:fixed;inset:0;width:100vw;height:100dvh;z-index:2147482310;background:#f0fdfa;color:#134e4a;display:flex;flex-direction:column;font-family:"Noto Serif",Georgia,serif;overflow:hidden;padding-top:env(safe-area-inset-top);'
-      : 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(94vw,720px);height:min(86vh,700px);z-index:2147482310;background:#f0fdfa;color:#134e4a;border:2px solid #0f766e;border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.55);display:flex;flex-direction:column;font-family:"Noto Serif",Georgia,serif;overflow:hidden;');
+    WIN = el('div', isMob ? 'position:fixed;inset:0;width:100vw;height:100dvh;box-sizing:border-box;z-index:2147482310;background:#f0fdfa;color:#134e4a;display:flex;flex-direction:column;font-family:"Noto Serif",Georgia,serif;overflow:hidden;padding-top:env(safe-area-inset-top);'
+      : 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(94vw,720px);height:min(86vh,700px);box-sizing:border-box;z-index:2147482310;background:#f0fdfa;color:#134e4a;border:2px solid #0f766e;border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.55);display:flex;flex-direction:column;font-family:"Noto Serif",Georgia,serif;overflow:hidden;');
     var head = el('div', 'display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1.5px solid #2dd4bf;background:linear-gradient(90deg,#115e59,#0f766e);flex-shrink:0;');
     head.append(el('span', 'font-size:17px;', '⚔'), el('span', 'flex:1;font-weight:700;font-size:13.5px;color:#f0fdfa;', 'Thiên Đạo : Độc Hành Tu Tiên v' + MOD_VER), btn('🛠', moDevInspector, false), btn('🔄', function () { checkUpdate(true); }, false), btn('✕', function () { if (WIN) WIN.remove(); WIN = null; }, false));
-    var tabBar = el('div', 'display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:6px;border-bottom:1px solid #99f6e4;background:#ccfbf1;flex-shrink:0;');
-    var body = el('div', 'flex:1;overflow-y:auto;padding:10px;display:grid;align-content:start;gap:8px;font-size:12px;-webkit-overflow-scrolling:touch;');
+    var tabBar = el('div', 'display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:6px;border-bottom:1px solid #99f6e4;background:#ccfbf1;flex-shrink:0;position:relative;z-index:2;');
+    var body = el('div', 'flex:1;min-height:0;overflow-y:auto;padding:10px 10px calc(68px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;font-size:12px;-webkit-overflow-scrolling:touch;');
     function redraw() {
       tabBar.innerHTML = ''; body.innerHTML = '';
       var st = safe(function () { return TT.state(); }, null), run = st && st.run;
@@ -1143,8 +1146,8 @@
             if (kv.heMul) hes.forEach(function (h) { if (kv.heMul[h]) atkM *= kv.heMul[h]; });
             if (kv.tagMul) tgs.forEach(function (t) { if (kv.tagMul[t]) atkM *= kv.tagMul[t]; });
           });
-                    var tmNow = Number(r && r.nhanVat && r.nhanVat.chiSo && r.nhanVat.chiSo.tam_ma) || 0, satKhi = (r && r.tran && Number(r.tran._dhSatKhi)) || 0;
-          if (satKhi > 0 && hasMaBao(r && r.nhanVat, GIAP_ID) && tmNow >= reqTamMaTb(getData(r).tb.giap.pham)) atkM *= 1 + satKhi * 0.02;
+                         var tmNow = Number(r && r.nhanVat && r.nhanVat.chiSo && r.nhanVat.chiSo.tam_ma) || 0, satKhi = (r && r.tran && Number(r.tran._dhSatKhi)) || 0;
+          if (satKhi > 0 && isMaBaoEquipped(r && r.nhanVat, GIAP_ID) && tmNow >= reqTamMaTb(getData(r).tb.giap.pham)) atkM *= 1 + satKhi * 0.02;
           v = Math.round(v * Math.min(2.8, atkM));
         }
         if (c.target && c.target.ma === 'ta') {
@@ -1154,7 +1157,7 @@
             if (kv.petBond && petN > 0) defM *= Math.max(0.75, 1 - petN * 0.05); if (kv.iceThorns) thorns += kv.iceThorns;
           });
           var tmDef = Number(r && r.nhanVat && r.nhanVat.chiSo && r.nhanVat.chiSo.tam_ma) || 0, dGiap = getData(r).tb.giap;
-          if (hasMaBao(r && r.nhanVat, GIAP_ID) && dGiap && !dGiap.lost && tmDef >= reqTamMaTb(dGiap.pham)) {
+          if (isMaBaoEquipped(r && r.nhanVat, GIAP_ID) && dGiap && !dGiap.lost && tmDef >= reqTamMaTb(dGiap.pham)) {
             var skCur = (r && r.tran && Number(r.tran._dhSatKhi)) || 0, perSk = 0.018 + (dGiap.pham || 1) * 0.002;
             defM *= Math.max(0.65, 1 - skCur * perSk);
             if (!c.isPreview && r && r.tran) r.tran._dhSatKhi = Math.min(10, skCur + 1);
@@ -1222,11 +1225,11 @@
             if (nv && nv.chiSo) nv.chiSo.tam_ma = tm + 2;
             var expM = kvs.reduce(function (a, x) { return a * (x.expMul || 1); }, 1), gain = Math.round(Math.max(8, 12 + (eCg - pCg) * 10) * expM);
             tt.game.modAction(MOD_ID, 'dh_tich_luy_tb', { gain: gain });
-            if (hasMaBao(nv, KIEM_ID) && !d.tb.kiem.lost && tm >= reqTamMaTb(d.tb.kiem.pham) && r && r.tran && r.tran.ta && r.tran.ta.khiHuyetToiDa) {
+            if (isMaBaoEquipped(nv, KIEM_ID) && !d.tb.kiem.lost && tm >= reqTamMaTb(d.tb.kiem.pham) && r && r.tran && r.tran.ta && r.tran.ta.khiHuyetToiDa) {
               var hPct = (10 + (d.tb.kiem.pham || 1) * 2) / 100;
               r.tran.ta.khiHuyet = Math.min(r.tran.ta.khiHuyetToiDa, Math.round((r.tran.ta.khiHuyet || 0) + r.tran.ta.khiHuyetToiDa * hPct));
             }
-            if (hasMaBao(nv, CP_ID) && !d.tb.cp.lost && tm >= reqTamMaTb(d.tb.cp.pham) && nv) {
+            if (isMaBaoEquipped(nv, CP_ID) && !d.tb.cp.lost && tm >= reqTamMaTb(d.tb.cp.pham) && nv) {
               var gap = eCg - pCg, tvGain = Math.max(5, Math.round((18 + pCg * 25) * (PHAM_MULT[d.tb.cp.pham] || 1) * (gap > 0 ? (1 + gap * 0.65) : Math.max(0.25, 1 + gap * 0.25))));
               nv.tuVi = (Number(nv.tuVi) || 0) + tvGain;
               toast('📖 Tử Viêm Ma Điển thôn phệ tu vi địch: +' + num(tvGain) + ' Tu vi!');
