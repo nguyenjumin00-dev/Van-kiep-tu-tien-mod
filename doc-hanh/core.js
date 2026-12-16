@@ -197,20 +197,21 @@
         var bOk = btn('✦ Lĩnh Mệnh Thiên Đạo', function () { ov.remove(); }, true); bOk.style.background = '#b91c1c'; bOk.style.borderColor = '#991b1b'; bOk.style.color = '#fef08a';
     box.append(bOk); ov.append(box); document.body.appendChild(ov);
   }
-  function moDiTuongCapDoi(loai, d) {
+    function moDiTuongCapDoi(loai, d, kvTien) {
     if (!document.body || (d && d.lastCapDoiDt === loai)) return;
-    if (d) d.lastCapDoiDt = loai;
+    if (d) { d.lastCapDoiDt = loai; if (kvTien) d.lastDiTuongId = kvTien.id; }
     var old = document.getElementById('td-dh-di-tuong'); if (old) old.remove();
-    var laHd = loai === 'hon_don';
+    var laHd = loai === 'hon_don' || Boolean(kvTien);
     var ov = el('div', 'position:fixed;inset:0;z-index:2147483647;background:rgba(15,10,5,.84);display:flex;align-items:center;justify-content:center;padding:16px;'); ov.id = 'td-dh-di-tuong';
     var box = el('div', 'width:min(92vw,420px);background:' + (laHd ? 'linear-gradient(160deg,#fef9c3,#fde047 55%,#f59e0b)' : 'linear-gradient(160deg,#f0fdfa,#99f6e4 55%,#14b8a6)') + ';border:2.5px solid ' + (laHd ? '#b45309' : '#0f766e') + ';border-radius:12px;padding:16px;box-shadow:0 0 36px ' + (laHd ? 'rgba(250,204,21,.75)' : 'rgba(45,212,191,.7)') + ';color:' + (laHd ? '#991b1b' : '#134e4a') + ';font-family:"Noto Serif",Georgia,serif;display:grid;gap:9px;text-align:center;');
-    var td = laHd ? '【 HỖN ĐỘN CHÍ TÔN · VẠN ĐẠO TRIỀU BÁI 】' : '【 VÔ CẤU PHẢN PHÁC · ĐẠI ĐẠO CHÍ GIẢN 】';
-    var l1 = laHd ? '“Thái sơ hỗn mang phá giới nhi xuất, cửu sắc thần quang quán triệt thiên khung!”' : '“Tuyệt linh chi mạch hóa thành lưu ly tịnh thổ, thân bất nhiễm trần, vạn pháp tự quy!”';
-    var l2 = laHd ? 'Tiên thiên Hỗn Độn Linh Căn giao cảm cùng Hỗn Độn Thần Thể — Vạn cổ dị tượng giáng lâm, chư thiên vạn đạo đồng loạt quy tông!' : 'Vô Linh Căn hợp nhất Vô Cấu Linh Thể — Phản phác quy chân, tu hành một ngày bằng người thường mười năm (1000% tốc độ)!';
-    box.append(el('div', 'font-size:11.5px;font-weight:700;letter-spacing:1.1px;', '✦ THIÊN ĐỊA DỊ TƯỢNG · CĂN THỂ CỘNG HƯỞNG ✦'),
+    var td = loai === 'hon_don' ? '【 HỖN ĐỘN CHÍ TÔN · VẠN ĐẠO TRIỀU BÁI 】' : '【 VÔ CẤU PHẢN PHÁC · ĐẠI ĐẠO CHÍ GIẢN 】';
+    var l1 = loai === 'hon_don' ? '“Thái sơ hỗn mang phá giới nhi xuất, cửu sắc thần quang quán triệt thiên khung!”' : '“Tuyệt linh chi mạch hóa thành lưu ly tịnh thổ, thân bất nhiễm trần, vạn pháp tự quy!”';
+    var l2 = loai === 'hon_don' ? 'Tiên thiên Hỗn Độn Linh Căn giao cảm cùng Hỗn Độn Thần Thể — Vạn cổ dị tượng giáng lâm, chư thiên vạn đạo đồng loạt quy tông!' : 'Vô Linh Căn hợp nhất Vô Cấu Linh Thể — Phản phác quy chân, tu hành một ngày bằng người thường mười năm (1000% tốc độ)!';
+    box.append(el('div', 'font-size:11.5px;font-weight:700;letter-spacing:1.1px;', kvTien ? '✦ SONG TRÙNG DỊ TƯỢNG · TIÊN MỆNH & CĂN THỂ ✦' : '✦ THIÊN ĐỊA DỊ TƯỢNG · CĂN THỂ CỘNG HƯỞNG ✦'),
       el('div', 'font-size:16.5px;font-weight:700;', td),
       el('div', 'font-size:12.5px;font-style:italic;line-height:1.5;', l1),
       el('div', 'font-size:12px;font-weight:600;line-height:1.45;', l2));
+    if (kvTien) box.append(el('div', 'padding:7px;background:rgba(255,251,235,.88);border:1.5px solid #d97706;border-radius:6px;font-size:11.5px;color:#78350f;', '★ Kèm Tiên Phẩm Khí Vận 【' + kvTien.ten + '】: ' + kvTien.moTa));
     var bOk = btn('✦ Cảm Ngộ Thiên Đạo', function () { ov.remove(); }, true);
     if (laHd) { bOk.style.background = '#b91c1c'; bOk.style.borderColor = '#991b1b'; bOk.style.color = '#fef08a'; }
     box.append(bOk); ov.append(box); document.body.appendChild(ov);
@@ -920,8 +921,8 @@
           toc_do: 1.45,
           dot_pha: 0.15,
           bac_dot_pha: 1,
-          gia_chon: 250,
-          ti_le_nac:,
+           gia_chon: 250,
+          ti_le_nac: new Array(0, 0, 3, 5, 7),
           so_he: new Array(5, 5),
           hat_moi_he: 2,
           he_bien_di: ['loi', 'bang', 'phong', 'am'],
@@ -1016,9 +1017,10 @@
         }
         if (nv && isHonDonLc(nv.linhCan) && (nv.linhCan.pham !== LC_HD_PHAM || nv.linhCan.he.length < 5)) tt.game.modAction(MOD_ID, 'dh_doi_lc', { pham: LC_HD_PHAM });
         else if (nv && syncHonDonLock(nv)) { refreshMeridians({ run: r, content: TT.content }); toast('🔒 Hỗn Độn Thần Thể cần Hỗn Độn Linh Căn mới có thể duy trì, tạm phong ấn về Phàm thể!'); }
-        if (nv && isHonDonLc(nv.linhCan) && nv.theChat === TC_HON_DON) setTimeout(function () { moDiTuongCapDoi('hon_don', d); }, 450);
-        else if (nv && nv.linhCan && nv.linhCan.pham === 'vo' && nv.theChat === TC_VO_CAU) setTimeout(function () { moDiTuongCapDoi('vo_cau', d); }, 450);
-        tt.game.modAction(MOD_ID, 'dh_doi_kv', { kvId: getKv().id });
+                var kv0 = getKv(r), kvTien0 = (kv0 && kv0.tier === 'tien') ? kv0 : null;
+        if (nv && isHonDonLc(nv.linhCan) && nv.theChat === TC_HON_DON) setTimeout(function () { moDiTuongCapDoi('hon_don', d, kvTien0); }, 450);
+        else if (nv && nv.linhCan && nv.linhCan.pham === 'vo' && nv.theChat === TC_VO_CAU) setTimeout(function () { moDiTuongCapDoi('vo_cau', d, kvTien0); }, 450);
+        tt.game.modAction(MOD_ID, 'dh_doi_kv', { kvId: kv0.id });
         if (!d.initDone) { d.initDone = true; tt.game.modAction(MOD_ID, 'dh_mo_tui', {}); tt.game.modAction(MOD_ID, 'dh_luan_hoi_tb', { act: 'ke_thua' }); }
       });
       tt.on('breakthrough', function (ev) { if (ev && ev.success) tt.game.modAction(MOD_ID, 'dh_them_kv_ht', {}); });
