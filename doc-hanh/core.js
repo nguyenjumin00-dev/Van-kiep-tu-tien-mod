@@ -104,10 +104,10 @@
     { id: 'kiem_dao', tier: 'thanh', ten: 'Kiếm Tâm Thông Minh', kiemMul: 1.30, linhLucMul: 1.15, extraSlot: 1, moTa: 'Sát thương kiếm tu (tag Kiếm) +30%, linh lực kinh mạch +15%, khai thông +1 ô.' },
     { id: 'luyen_khi', tier: 'thanh', ten: 'Thiên Công Thần Tượng', craftMul: 1.25, dmgMul: 1.12, hpMul: 1.15, moTa: 'Luyện bảo & chế phù +25%, sát thương toàn hệ +12%, khí huyết tối đa +15%.' },
     { id: 'van_phap', tier: 'thanh', ten: 'Vạn Pháp Bất Xâm', stats: { dao_tam: 5 }, hpMul: 1.25, defMul: 0.85, moTa: 'Đạo tâm +5, khí huyết tối đa +25%, giảm 15% sát thương phải chịu trong trận.' },
-        { id: 'truong_sinh', tier: 'dia', ten: 'Trường Sinh Bất Lão', stats: { can_cot: 5 }, hpMul: 1.30, thoAdd: 100, moTa: 'Căn cốt +5, khí huyết tối đa +30%, thọ nguyên +100 năm.' },
-        { id: 'tai_than', tier: 'dia', ten: 'Tài Thần Giáng Thế', stats: { khi_van: 6 }, sellMul: 1.30, ltAdd: 5000, moTa: 'Khí vận +6, giá bán +30%, nhận ngay +5.000 LT & tự thu 300–15k LT/năm theo cảnh giới.' },
-        { id: 'ma_than', tier: 'tien', ten: 'Ma Thần Giáng Thế', dmgMul: 1.25, maScale: true, dp: 0.15, postHeal: 0.20, stats: { than_thuc: 6, can_cot: 4, dao_tam: -5 }, tamMaAdd: 25, moTa: 'Tâm ma +25, thần thức +6, căn cốt +4, đột phá +15%, sát thương +25% (cộng thêm +5% mỗi 10 Tâm ma, tối đa +35%), thắng trận hồi 20% HP & hấp thụ +2 Tâm ma; đổi lại đạo tâm -5.' },
-        { id: 'dao_tam_ban_thach', tier: 'than', ten: 'Đạo Tâm Như Bàn Thạch', stats: { dao_tam: 8 }, dp: 0.12, antiTamMa: 0.35, moTa: 'Đạo tâm +8, tỷ lệ đột phá +12%, giảm 35% tâm ma nhận vào từ sự kiện & chiến đấu.' },
+     { id: 'truong_sinh', tier: 'dia', ten: 'Trường Sinh Bất Lão', stats: { can_cot: 5 }, hpMul: 1.30, thoAdd: 100, moTa: 'Căn cốt +5, khí huyết tối đa +30%, thọ nguyên +100 năm.' },
+     { id: 'tai_than', tier: 'dia', ten: 'Tài Thần Giáng Thế', stats: { khi_van: 6 }, sellMul: 1.30, ltAdd: 5000, moTa: 'Khí vận +6, giá bán +30%, nhận ngay +5.000 LT & tự thu 300–15k LT/năm theo cảnh giới.' },
+    { id: 'ma_than', tier: 'tien', ten: 'Ma Thần Giáng Thế', dmgMul: 1.25, maScale: true, dp: 0.15, postHeal: 0.20, stats: { than_thuc: 6, can_cot: 4, dao_tam: -5 }, tamMaAdd: 25, moTa: 'Khai kiếp nhận trọn bộ Tam Ma Bảo Độc Lập (Kiếm, Giáp, Ma Điển); tâm ma +25, thần thức +6, căn cốt +4, đột phá +15%, sát thương +25% (+5% mỗi 10 Tâm ma, tối đa +35%), thắng trận hồi 20% HP & hấp thụ +2 Tâm ma; đạo tâm -5.' },
+    { id: 'dao_tam_ban_thach', tier: 'than', ten: 'Đạo Tâm Như Bàn Thạch', stats: { dao_tam: 8 }, dp: 0.12, antiTamMa: 0.35, moTa: 'Đạo tâm +8, tỷ lệ đột phá +12%, giảm 35% tâm ma nhận vào từ sự kiện & chiến đấu.' },
     { id: 'van_phap_quy_nguyen', tier: 'than', ten: 'Vạn Pháp Quy Nguyên', stats: { than_thuc: 2, ngo_tinh: 2, khi_van: 2, than_phap: 2, can_cot: 2, dao_tam: 2 }, moTa: 'Toàn bộ 6 chỉ số bản nguyên +2.' },
     { id: 'cuu_chuyen_linh_thai', tier: 'thanh', ten: 'Cửu Chuyển Linh Thai', hpMul: 1.20, linhLucMul: 1.20, postHeal: 0.15, moTa: 'Khí huyết tối đa +20%, linh lực kinh mạch +20%, hồi 15% HP sau trận.' },
     { id: 'tao_hoa_bat_diet', tier: 'thanh', ten: 'Tạo Hóa Bất Diệt', thoAdd: 80, stats: { can_cot: 5 }, defMul: 0.90, moTa: 'Thọ nguyên +80 năm, căn cốt +5, giảm 10% sát thương gánh chịu.' },
@@ -675,10 +675,11 @@
       }
       f3.append(filterRow, grid.children.length ? grid : el('div', 'font-size:11px;color:#64748b;text-align:center;padding:8px;', 'Không tìm thấy khí vận phù hợp.'), descBox);
       var f4 = el('div', 'padding:8px;border:1px dashed #0f766e;border-radius:6px;background:#f0fdfa;display:grid;gap:3px;font-size:10.5px;color:#134e4a;');
-      f4.append(el('div', 'font-weight:700;color:#0f766e;', '📖 CHÚ GIẢI PHẨM CẤP, TỶ LỆ & CÁCH NHẬN'),
+            f4.append(el('div', 'font-weight:700;color:#0f766e;', '📖 CHÚ GIẢI PHẨM CẤP, TỶ LỆ & CÁCH NHẬN'),
         el('div', '', '• Phẩm cấp theo màu: Hoàng kim chữ đỏ (Tiên Phẩm) · Tím (Thần Phẩm) · Xanh lam (Thánh Phẩm) · Xanh lục (Địa Phẩm).'),
         el('div', '', '• Roll Tiên Thiên (đầu kiếp / Cải mệnh): Tiên 5% · Thần 15% · Thánh 35% · Địa 45% (Bảo hiểm Tiên Phẩm: ' + pity + '/20).'),
-        el('div', '', '• Roll Hậu Thiên (đột phá đại cảnh giới / kỳ ngộ du phương): Thần 20% · Thánh 40% · Địa 40% (không ra Tiên Phẩm, tối đa 10 khí vận/kiếp).'));
+        el('div', '', '• Roll Hậu Thiên (đột phá đại cảnh giới / kỳ ngộ du phương): Thần 20% · Thánh 40% · Địa 40% (không ra Tiên Phẩm, tối đa 10 khí vận/kiếp).'),
+        el('div', '', '• Cách nhận Tam Ma Bảo: Sở hữu [Ma Thần Giáng Thế] nhận trọn bộ đầu kiếp; các khí vận khác nhặt riêng lẻ qua kỳ ngộ Ma Đạo (Tâm ma ≥ 10 / tà tu) hoặc kế thừa qua Luân Hồi Ấn.'));
       var modBox = el('div', 'display:flex;gap:4px;align-items:center;padding-top:4px;border-top:1px dashed #cbd5e1;');
       if (!CFG.modderUnlocked) {
         var inpC = el('input', 'flex:1;min-width:0;padding:4px 6px;border:1px solid #0f766e;border-radius:4px;font-size:11px;'); inpC.type = 'password'; inpC.placeholder = '🔑 Mã bảo mật Modder...';
@@ -993,10 +994,10 @@
         })
       ] });
     }
-        mod.addContent({ 'vat_pham/doc_hanh_tam_bao.yaml': [
-      { id: KIEM_ID, ten: 'Huyết Ngục Ma Kiếm', loai: 'phap_khi', pham_cap: 1, canh_gioi: 0, he: ['am'], hinh: ['X'], gia: 25, tag: ['kiem', 'ma', 'nghich'], bi_dong: { an_tuc: 8 }, chieu: { ten: 'Huyết Ảnh Ma Trảm', phi: 1, hoi: 0, uy: 1, dang: 'cong' }, mo_ta: 'Ma bảo sát phạt: Chỉ khi Kết liễu sau trận mới nuốt tàn hồn hồi HP & tích linh tính.' },
-      { id: GIAP_ID, ten: 'Huyền U Ma Long Giáp', loai: 'phap_khi', pham_cap: 1, canh_gioi: 0, he: ['am'], hinh: ['X'], gia: 25, tag: ['the', 'ma', 'nghich'], bi_dong: { an_tuc: 8 }, chieu: { ten: 'Ma Long Hộ Thể', phi: 1, hoi: 0, uy: 1, dang: 'thu' }, mo_ta: 'Ma bảo hộ thân: Chịu đòn tích tầng Sát Khí giảm thương & phản kích; Kết liễu mới luyện hóa linh tính.' },
-      { id: CP_ID, ten: 'Tử Viêm Ma Điển', loai: 'cong_phap', pham_cap: 1, canh_gioi: 0, he: ['am', 'hoa'], hinh: ['X'], gia: 25, tag: ['ma', 'nghich'], linh_luc: 0.55, toc_do: 0.08, bi_dong: { an_tuc: 8 }, mo_ta: 'Thái cổ ma công: Kết liễu địch sau trận sẽ thôn phệ tu vi địch theo chênh lệch cảnh giới & tích linh tính.' }
+                mod.addContent({ 'vat_pham/doc_hanh_tam_bao.yaml': [
+      { id: KIEM_ID, ten: 'Huyết Ngục Ma Kiếm', loai: 'phap_khi', pham_cap: 1, canh_gioi: 0, he: ['am'], hinh: ['X', 'X', 'X'], gia: 25, tag: ['kiem', 'ma', 'nghich'], bi_dong: { an_tuc: 8 }, chieu: { ten: 'Huyết Ảnh Ma Trảm', phi: 1, hoi: 0, uy: 1, dang: 'cong' }, mo_ta: 'Ma bảo sát phạt: Chỉ khi Kết liễu sau trận mới nuốt tàn hồn hồi HP & tích linh tính.' },
+      { id: GIAP_ID, ten: 'Huyền U Ma Long Giáp', loai: 'phap_khi', pham_cap: 1, canh_gioi: 0, he: ['am'], hinh: ['XX', 'XX'], gia: 25, tag: ['the', 'ma', 'nghich'], bi_dong: { an_tuc: 8 }, chieu: { ten: 'Ma Long Hộ Thể', phi: 1, hoi: 0, uy: 1, dang: 'thu' }, mo_ta: 'Ma bảo hộ thân: Chịu đòn tích tầng Sát Khí giảm thương & phản kích; Kết liễu mới luyện hóa linh tính.' },
+      { id: CP_ID, ten: 'Tử Viêm Ma Điển', loai: 'cong_phap', pham_cap: 1, canh_gioi: 0, he: ['am'], hinh: ['XX', 'XX', 'XX'], gia: 25, tag: ['ma', 'nghich'], linh_luc: 0.55, toc_do: 0.08, bi_dong: { an_tuc: 8 }, mo_ta: 'Thái cổ ma công: Kết liễu địch sau trận sẽ thôn phệ tu vi địch theo chênh lệch cảnh giới & tích linh tính.' }
     ] });
   }
   // --- [KHỐI 13/14] ---
