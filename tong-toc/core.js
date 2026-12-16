@@ -2382,7 +2382,7 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
         return 'khong_tick';
       });
 
-      mod.setBalance({ 'admin.FOUND_REALM': 0, 'factionLife.TIER_HEAD_FLOOR.mon_phai': 0, 'admin.MANOR_REALM': 0, 'factionLife.TIER_HEAD_FLOOR.hao_toc': 0, 'admin.AUTO_GAIN': 0, 'admin.VOTE_FRIEND_AFFINITY': -100, 'admin.NEW_HEAD_AFFINITY': 100, 'sect.NPC_VERDICT_CHANCE': 0 });
+            mod.setBalance({ 'admin.FOUND_REALM': 0, 'factionLife.TIER_HEAD_FLOOR.mon_phai': 0, 'admin.MANOR_REALM': 0, 'factionLife.TIER_HEAD_FLOOR.hao_toc': 0, 'admin.AUTO_GAIN': 0 });
                   var tinhNguongTuVi = function (cg, tcg) {
         var perStage = new Array(20, 40, 130, 800, 2000, 4000);
         var base = perStage[Math.max(0, Math.min(perStage.length - 1, Number(cg) || 0))] || 4000;
@@ -2717,7 +2717,37 @@ if (d.daiHoi) { var gDh = 0; while (d.daiHoi && (Number(d.daiHoi.step) || 0) < 3
           });
         }
       });
-      safe(function () {
+            safe(function () {
+        var isPlayerHead = function (rObj, keyOrSlot) {
+          var adms = (rObj && rObj.admin) || {}, fl = (rObj && rObj.factionLive) || {};
+          return Object.keys(adms).some(function (k) {
+            var a = adms[k];
+            return a && (a.role === 'head' || a.role === 'ancestor' || a.isPlayer) && (!keyOrSlot || k === keyOrSlot || a.slot === keyOrSlot || (fl[k] && fl[k].slot === keyOrSlot));
+          });
+        };
+        var suc = tt.core && tt.core['admin/succession'];
+        if (suc && typeof suc.tallyVotes === 'function' && !suc._tdVotePatched) {
+          suc._tdVotePatched = true;
+          var origTally = suc.tallyVotes;
+          suc.tallyVotes = function (e, n, t) {
+            var res = origTally.apply(this, arguments), rObj = e && e.run;
+            if (res && rObj && isPlayerHead(rObj, n)) {
+              var tot = (res.rows && res.rows.length) || ((res.player || 0) + (res.rival || 0)) || 1;
+              return Object.assign({}, res, { player: tot, rival: 0, margin: tot, outcome: 'win' });
+            }
+            return res;
+          };
+        }
+        var law = tt.core && tt.core['progress/sect_law'];
+        if (law && typeof law.npcVerdicts === 'function' && !law._tdVerdictPatched) {
+          law._tdVerdictPatched = true;
+          var origVerdicts = law.npcVerdicts;
+          law.npcVerdicts = function (e, n) {
+            var rObj = e && e.run;
+            if (rObj && isPlayerHead(rObj, (n && n.slot) || (rObj.tongMon && rObj.tongMon.slot))) return;
+            return origVerdicts.apply(this, arguments);
+          };
+        }
         var fac = tt.core && tt.core['world/faction'];
         if (fac && typeof fac.computeScale === 'function' && !fac._tdScalePatched) {
 
