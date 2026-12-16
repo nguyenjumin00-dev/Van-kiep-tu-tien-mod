@@ -850,10 +850,10 @@
         Object.assign({}, mauGoc, { id: TC_HON_DON, ten: 'Hỗn Độn Thần Thể', ti_le: 3, gia_chon: 200, khuon: kHonDon, vung: undefined, dac_tinh: { toc_do: 0.4, khi_huyet: 2.0, ho_the: 0.1, khang_tam_ma: 0.3, uy_luc_he: { kim: 0.15, moc: 0.15, thuy: 0.15, hoa: 0.15, tho: 0.15, bang: 0.15, loi: 0.15, phong: 0.15, am: 0.15 } }, mo_ta: 'Bản nguyên Hỗn Độn, kinh mạch 11×11, khí huyết +200%, linh lực +35%, đột phá +15%.' })
       ] });
     }
-                var lcMau = mod.original('linh_can.ngu_hanh') || mod.original('linh_can.song');
+               var lcMau = mod.original('linh_can.ngu_hanh') || mod.original('linh_can.song');
     if (lcMau) {
       mod.addContent({ 'linh_can/doc_hanh.yaml': [
-        Object.assign({}, lcMau, { id: LC_HON_DON, ten: 'Hỗn Độn linh căn', mo_ta: 'Dung hợp ngẫu nhiên 5–9 hệ nguyên tố từ thuở sơ khai: tu luyện ×1,45, đột phá +15%. Điều kiện tiên quyết để thức tỉnh Hỗn Độn Thần Thể.', xam: 0.08, toc_do: 1.45, dot_pha: 0.15, bac_dot_pha: 1, gia_chon: 250, so_he: 9, hat_moi_he: 2, hat_bien_di: 2, hat_goc: 1, thien_menh: true })
+        Object.assign({}, lcMau, { id: LC_HON_DON, ten: 'Hỗn Độn linh căn', mo_ta: 'Dung hợp ngẫu nhiên 5–9 hệ nguyên tố từ thuở sơ khai: tu luyện ×1,45, đột phá +15%. Điều kiện tiên quyết để thức tỉnh Hỗn Độn Thần Thể.', xam: 0.08, toc_do: 1.45, dot_pha: 0.15, bac_dot_pha: 1, gia_chon: 250, so_he: new Array(5, 9), hat_moi_he: 2, hat_bien_di: 2, hat_goc: 1, thien_menh: true })
       ] });
     }
     mod.addContent({ 'vat_pham/doc_hanh_tam_bao.yaml': [
@@ -899,8 +899,8 @@
             if (kv.defMul) v *= kv.defMul; if (kv.enemyDmgMul) v *= kv.enemyDmgMul; if (kv.antiTaDefMul && isATa) v *= kv.antiTaDefMul;
             if (kv.petBond && petN > 0) v *= Math.max(0.75, 1 - petN * 0.05); if (kv.iceThorns) thorns += kv.iceThorns;
           });
-          v = Math.max(1, Math.round(v));
-          if (thorns > 0 && c.attacker && c.attacker.khiHuyet > 1) { c.attacker.khiHuyet = Math.max(1, c.attacker.khiHuyet - Math.max(1, Math.round(v * thorns))); c.attacker.linhLuc = Math.max(0, (c.attacker.linhLuc || 0) - 1); }
+           v = Math.max(1, Math.round(v));
+          if (thorns > 0 && !c.isPreview && c.attacker && c.attacker.khiHuyet > 1) { c.attacker.khiHuyet = Math.max(1, c.attacker.khiHuyet - Math.max(1, Math.round(v * thorns))); c.attacker.linhLuc = Math.max(0, (c.attacker.linhLuc || 0) - 1); }
         }
         return v;
       });
