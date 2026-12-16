@@ -790,7 +790,16 @@
       Object.keys(g).forEach(function (fn) { if (('game.' + fn).toLowerCase().indexOf(q) !== -1) out.push('--- [game.' + fn + (typeof g[fn] === 'function' ? '(' + g[fn].length + ')' : '') + '] ---'); });
       var nv = safe(function () { return TT.state().run.nhanVat; }, null) || {};
       Object.keys(nv).forEach(function (f) { if (('nhanVat.' + f).toLowerCase().indexOf(q) !== -1) out.push('--- [nhanVat.' + f + '] ---\n' + cut(js(nv[f]), 800)); });
-      ta.value = out.length ? out.join('\n\n') : 'Không tìm thấy: ' + q;
+           var ct = (TT && TT.content) || {};
+      Object.keys(ct).forEach(function (cKey) {
+        var mp = ct[cKey]; if (!mp) return;
+        var entries = typeof mp.entries === 'function' ? Array.from(mp.entries()) : Object.entries(mp);
+        entries.forEach(function (kv) {
+          var full = 'content.' + cKey + '.' + kv[0];
+          if (full.toLowerCase().indexOf(q) !== -1) out.push('--- [' + full + '] ---\n' + cut(js(kv[1]), lim));
+        });
+      });
+    ta.value = out.length ? out.join('\n\n') : 'Không tìm thấy: ' + q;
     };
     rTop.append(inp, btn('🔍 Soi', function () { soi(inp.value); }, true), btn('📊 Run', function () { soi('run'); }, false));
     var rBot = el('div', 'display:grid;grid-template-columns:1fr 1fr;gap:8px;');
@@ -851,10 +860,24 @@
         Object.assign({}, mauGoc, { id: TC_HON_DON, ten: 'Hỗn Độn Thần Thể', ti_le: 3, gia_chon: 200, khuon: kHonDon, vung: undefined, dac_tinh: { toc_do: 0.4, khi_huyet: 2.0, ho_the: 0.1, khang_tam_ma: 0.3, uy_luc_he: { kim: 0.15, moc: 0.15, thuy: 0.15, hoa: 0.15, tho: 0.15, bang: 0.15, loi: 0.15, phong: 0.15, am: 0.15 } }, mo_ta: 'Bản nguyên Hỗn Độn, kinh mạch 11×11, khí huyết +200%, linh lực +35%, đột phá +15%.' })
       ] });
     }
-               var lcMau = mod.original('linh_can.ngu_hanh') || mod.original('linh_can.song');
+          var lcMau = mod.original('linh_can.ngu_hanh') || mod.original('linh_can.song');
     if (lcMau) {
       mod.addContent({ 'linh_can/doc_hanh.yaml': [
-        Object.assign({}, lcMau, { id: LC_HON_DON, ten: 'Hỗn Độn linh căn', mo_ta: 'Dung hợp ngẫu nhiên 5–9 hệ nguyên tố từ thuở sơ khai: tu luyện ×1,45, đột phá +15%. Điều kiện tiên quyết để thức tỉnh Hỗn Độn Thần Thể.', xam: 0.08, toc_do: 1.45, dot_pha: 0.15, bac_dot_pha: 1, gia_chon: 250, so_he: new Array(5, 9), hat_moi_he: 2, hat_bien_di: 2, hat_goc: 1, thien_menh: true })
+        Object.assign({}, lcMau, {
+          id: LC_HON_DON,
+          ten: 'Hỗn Độn linh căn',
+          mo_ta: 'Dung hợp ngẫu nhiên 5–9 hệ nguyên tố từ thuở sơ khai: tu luyện ×1,45, đột phá +15%. Điều kiện tiên quyết để thức tỉnh Hỗn Độn Thần Thể.',
+          xam: 0.08,
+          toc_do: 1.45,
+          dot_pha: 0.15,
+          bac_dot_pha: 1,
+          gia_chon: 250,
+          so_he: 9,
+          hat_moi_he: 2,
+          hat_bien_di: undefined,
+          hat_goc: undefined,
+          thien_menh: undefined
+        })
       ] });
     }
     mod.addContent({ 'vat_pham/doc_hanh_tam_bao.yaml': [
