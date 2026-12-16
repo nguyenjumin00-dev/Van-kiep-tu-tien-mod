@@ -44,8 +44,8 @@
       var s = String(msg || '');
       if (!document.body) { TT && TT.ui && TT.ui.toast(s); return; }
       var box = document.getElementById('td-dh-toast');
-      if (!box) {
-        box = el('div', 'position:fixed;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:2147483647;display:grid;gap:6px;width:min(88vw,400px);pointer-events:none;');
+            if (!box) {
+        box = el('div', 'position:fixed;top:max(58px,calc(env(safe-area-inset-top) + 46px));left:50%;transform:translateX(-50%);z-index:2147483647;display:grid;gap:6px;width:min(88vw,400px);pointer-events:none;');
         box.id = 'td-dh-toast'; document.body.appendChild(box);
       }
       var it = el('div', 'padding:7px 12px;border-radius:6px;background:rgba(15,41,46,0.96);color:#ccfbf1;border:1px solid #2dd4bf;font-family:"Noto Serif",Georgia,serif;font-size:12.5px;font-weight:600;text-align:center;transition:opacity .25s;', '❖ ' + s);
@@ -858,16 +858,37 @@
       var selH = el('select', 'width:100%;padding:6px;border:1px solid #0f766e;border-radius:5px;background:#fff;font-weight:700;font-size:11.5px;');
       HUONG_TU_27.forEach(function (h) { var o = el('option', '', '🧭 ' + h.ten); o.value = h.id; selH.append(o); });
       selH.value = htDao; selH.onchange = function () { htDao = selH.value; redraw(); };
-            var g = HUONG_TU_27.find(function (x) { return x.id === htDao; }) || HUONG_TU_27[0];
+                  var nvNow = run && run.nhanVat, lcNow = nvNow && nvNow.linhCan, curKvs = getKvList(run), ownedKvSet = new Set(curKvs.map(function (x) { return x.id; }));
+      var LC_PHAM_TEN = { doc_hanh_hon_don: 'Hỗn Độn Linh Căn', hon_don: 'Hỗn Độn Linh Căn', thien: 'Thiên Linh Căn', bien_di: 'Biến Dị Linh Căn', song: 'Song Linh Căn', tap: 'Tạp Linh Căn', ngu_hanh: 'Ngũ Hành Linh Căn', vo: 'Vô Linh Căn' };
+      var HE_TEN = { kim: 'Kim', moc: 'Mộc', thuy: 'Thủy', hoa: 'Hỏa', tho: 'Thổ', bang: 'Băng', loi: 'Lôi', phong: 'Phong', am: 'Ám', vo_sac: 'Vô sắc' };
+      var fmtHe = function (arr) { return (Array.isArray(arr) && arr.length) ? arr.map(function (h) { return HE_TEN[h] || h; }).join(', ') : 'Không hệ'; };
+      var tenTcNow = safe(function () { var def = TT.content && TT.content.theChat && TT.content.theChat.get(nvNow.theChat); return (def && def.ten) || nvNow.theChat; }, 'Phàm thể');
+      var tenLcNow = lcNow ? ((LC_PHAM_TEN[lcNow.pham] || lcNow.pham) + ' (' + fmtHe(lcNow.he) + ')') : 'Chưa rõ';
+      var tenKvNow = curKvs.map(function (k, i) { return (i === 0 ? '★ ' : '• ') + k.ten; }).join(' · ');
+      var curBox = el('div', 'padding:7px 8px;background:#ecfdf5;border:1px solid #10b981;border-left:4px solid #059669;border-radius:6px;display:grid;gap:3px;font-size:11px;color:#064e3b;');
+      curBox.append(
+        el('div', 'font-weight:700;color:#047857;', '🔎 BẢN NGUYÊN HIỆN TẠI CỦA BẠN'),
+        el('div', '', '• Linh căn: ' + tenLcNow),
+        el('div', '', '• Thể chất: ' + tenTcNow),
+        el('div', '', '• Khí vận (' + curKvs.length + '/10): ' + (tenKvNow || 'Chưa có'))
+      );
+
+      var g = HUONG_TU_27.find(function (x) { return x.id === htDao; }) || HUONG_TU_27[0];
+      var tenTcGoiY = safe(function () { var def = TT.content && TT.content.theChat && TT.content.theChat.get(g.tc); return (def && def.ten) || g.tc; }, g.tc);
+      var tenLcGoiY = (LC_PHAM_TEN[g.pham] || g.pham) + ' (' + (g.pham === 'hon_don' ? 'Roll 5–9 hệ' : fmtHe(g.he)) + ')';
       var kvIds = g.kvGoiY || KV_BY_GROUP[g.id] || ['hon_nguyen', 'van_phap_quy_nguyen', 'dao_tam_ban_thach'];
-      var kvTen = kvIds.map(function (id) { var k = KHI_VAN.find(function (x) { return x.id === id; }); return k ? k.ten : id; }).join(' · ');
+      var kvTen = kvIds.map(function (id) { var k = KHI_VAN.find(function (x) { return x.id === id; }); return (ownedKvSet.has(id) ? '✔ ' : '') + (k ? k.ten : id); }).join(' · ');
       var cG = el('div', 'padding:8px;background:#f0fdfa;border:1.5px solid #0f766e;border-radius:6px;display:grid;gap:4px;font-size:11px;');
-            cG.append(el('div', 'font-weight:700;color:#0f766e;', '📜 ' + g.ten + ' · Bái sư: ' + (g.tong || 'Tự do')), el('div', '', '• ' + g.loi),
+      cG.append(
+        el('div', 'font-weight:700;color:#0f766e;', '📜 ' + g.ten + ' · Bái sư: ' + (g.tong || 'Tự do')),
+        el('div', 'color:#0f766e;font-weight:600;', '🧬 Chuẩn đề xuất: ' + tenLcGoiY + ' + ' + tenTcGoiY),
+        el('div', '', '• ' + g.loi),
         el('div', 'color:#b45309;font-weight:600;', '⚔ ' + (KHAC_CHE_28[g.id] || 'Cân bằng đa hệ')),
-        el('div', 'color:#7e22ce;font-weight:600;', '✦ Combo Khí Vận: ' + kvTen),
-        btn('⚡ Áp Dụng Combo (' + g.he.join('/').toUpperCase() + ')', function () { TT.game.modAction(MOD_ID, 'dh_combo_huong', { pham: g.pham, he: g.he, tc: g.tc }); redraw(); }, true));
+        el('div', 'color:#7e22ce;font-weight:600;', '✦ Combo Khí Vận (✔ đã có): ' + kvTen),
+        btn('⚡ Áp Dụng Combo (' + (g.pham === 'hon_don' ? '5–9 HỆ' : g.he.join('/').toUpperCase()) + ')', function () { TT.game.modAction(MOD_ID, 'dh_combo_huong', { pham: g.pham, he: g.he, tc: g.tc }); redraw(); }, true)
+      );
       var inpK = el('input', 'width:100%;padding:5px;border:1px solid #0f766e;border-radius:4px;background:#fff;box-sizing:border-box;'); inpK.placeholder = '🔍 Tìm công pháp / pháp khí...'; inpK.value = htKw; inpK.oninput = function () { htKw = inpK.value; redraw(); };
-      body.append(selH, cG, inpK);
+      body.append(curBox, selH, cG, inpK);
       var all = (TT.content && TT.content.items) ? Array.from(TT.content.items.values()) : [], kw = String(htKw || '').toLowerCase();
       all.filter(function (it) { return it && (it.loai === 'cong_phap' || it.loai === 'phap_khi') && (!kw || String(it.ten || '').toLowerCase().indexOf(kw) !== -1) && (kw || (Array.isArray(it.tag) && g.tags.some(function (t) { return it.tag.indexOf(t) !== -1; }))); }).slice(0, 12).forEach(function (it) {
         var b = el('div', 'padding:6px;background:#fff;border-left:3.5px solid #0f766e;border-radius:4px;font-size:11px;');
@@ -997,9 +1018,82 @@
                 mod.addContent({ 'vat_pham/doc_hanh_tam_bao.yaml': [
       { id: KIEM_ID, ten: 'Huyết Ngục Ma Kiếm', loai: 'phap_khi', pham_cap: 1, canh_gioi: 0, he: ['am'], hinh: ['X', 'X', 'X'], gia: 25, tag: ['kiem', 'ma', 'nghich'], bi_dong: { an_tuc: 8 }, chieu: { ten: 'Huyết Ảnh Ma Trảm', phi: 1, hoi: 0, uy: 1, dang: 'cong' }, mo_ta: 'Ma bảo sát phạt: Chỉ khi Kết liễu sau trận mới nuốt tàn hồn hồi HP & tích linh tính.' },
       { id: GIAP_ID, ten: 'Huyền U Ma Long Giáp', loai: 'phap_khi', pham_cap: 1, canh_gioi: 0, he: ['am'], hinh: ['XX', 'XX'], gia: 25, tag: ['the', 'ma', 'nghich'], bi_dong: { an_tuc: 8 }, chieu: { ten: 'Ma Long Hộ Thể', phi: 1, hoi: 0, uy: 1, dang: 'thu' }, mo_ta: 'Ma bảo hộ thân: Chịu đòn tích tầng Sát Khí giảm thương & phản kích; Kết liễu mới luyện hóa linh tính.' },
-      { id: CP_ID, ten: 'Tử Viêm Ma Điển', loai: 'cong_phap', pham_cap: 1, canh_gioi: 0, he: ['am'], hinh: ['XX', 'XX', 'XX'], gia: 25, tag: ['ma', 'nghich'], linh_luc: 0.55, toc_do: 0.08, bi_dong: { an_tuc: 8 }, mo_ta: 'Thái cổ ma công: Kết liễu địch sau trận sẽ thôn phệ tu vi địch theo chênh lệch cảnh giới & tích linh tính.' }
+            { id: CP_ID, ten: 'Tử Viêm Ma Điển', loai: 'cong_phap', pham_cap: 1, canh_gioi: 0, he: ['am'], hinh: ['XX', 'XX', 'XX'], gia: 25, tag: ['ma', 'nghich'], linh_luc: 0.55, toc_do: 0.08, bi_dong: { an_tuc: 8 }, mo_ta: 'Thái cổ ma công: Kết liễu địch sau trận sẽ thôn phệ tu vi địch theo chênh lệch cảnh giới & tích linh tính.' }
     ] });
-  }
+        mod.addContent({ 'su_kien/doc_hanh_ky_ngo.yaml': [
+      {
+        id: 'ev.doc_hanh_bia_da_co', kind: 'su_kien', ten: 'Cổ Bi Vô Tự',
+        tags: { noi: new Array('bi_canh', 'son_mach', 'hoang_nguyen'), canh_gioi: new Array(0, 5), tinh_chat: new Array('co_duyen') },
+        weight: 4, limits: { moi_run: 1 }, requires: { not_flag: 'dh_ev_bia_da_done' },
+        text: 'Bên vách núi phủ sương tại {dia_danh} dựng một tấm bia đá rêu phong, mặt bia không khắc tên nhưng ẩn hiện những đường đạo văn cổ xưa tự xoay chuyển theo nhịp thở của ngươi.\n',
+        choices: [
+          { text: 'Tĩnh tâm tham ngộ đạo văn', check: { chi_so: 'than_thuc', do_kho: '+5' },
+            success: [{ flag: 'dh_ev_bia_da_done' }, { flag: 'dh_kn_bia_da' }, { tu_vi: 0.5 }, { time: 0.02 }, { log: 'Đạo văn hóa thành lưu quang nhập thẳng vào thức hải, ngươi lĩnh ngộ được một luồng khí vận mới!' }],
+            failure: [{ flag: 'dh_ev_bia_da_done' }, { injury: 1 }, { time: 0.02 }, { log: 'Đạo văn quá thâm sâu, thần thức chấn động khiến ngươi hộc một ngụm máu.' }] },
+          { text: 'Dùng khí vận cảm ứng cơ duyên', check: { chi_so: 'khi_van', do_kho: '+4' },
+            success: [{ flag: 'dh_ev_bia_da_done' }, { flag: 'dh_kn_bia_da' }, { time: 0.01 }, { log: 'Khí vận hộ thân hòa nhịp cùng cổ bi, một luồng linh quang giáng xuống bản nguyên!' }],
+            failure: [{ flag: 'dh_ev_bia_da_done' }, { linh_thach: { bac: 2 } }, { log: 'Cổ bi lặng im, chỉ rơi ra vài viên linh thạch cổ từ khe đá dưới chân.' }] },
+          { text: 'Chắp tay bái biệt rồi đi', effects: [{ log: 'Ngươi cúi đầu trước cổ bi rồi tiếp tục hành trình.' }] }
+        ]
+      },
+      {
+        id: 'ev.doc_hanh_tan_hon_ma_ton', kind: 'su_kien', ten: 'Tàn Hồn Ma Tôn',
+        tags: { noi: new Array('bi_canh', 'hoang_mac', 'rung_ram'), canh_gioi: new Array(0, 5), tinh_chat: new Array('co_duyen', 'nguy_hiem') },
+        weight: 4, limits: { moi_run: 1 }, requires: { not_flag: 'dh_ev_ma_kiem_done' },
+        vars: { thu_hon: { from: 'enemy', tag: new Array('ta_vat'), canh_gioi: new Array(0, 0), theo_dia_hinh: false } },
+        text: 'Sâu trong khe núi đỏ thẫm ở {dia_danh}, một thanh huyết kiếm cắm ngập vào tảng đá đen, sát khí ngút trời. Một luồng tàn hồn gầm lên: “Kẻ phàm tục, dám chạm vào Huyết Ngục Ma Kiếm của bản tôn?”\n',
+        choices: [
+          { text: 'Chịu ma khí ăn mòn, rút kiếm nhận chủ', check: { chi_so: 'dao_tam', do_kho: '+4' },
+            success: [{ flag: 'dh_ev_ma_kiem_done' }, { add_item: KIEM_ID }, { nghiep: 1 }, { log: 'Đạo tâm vững vàng trấn áp sát khí, Huyết Ngục Ma Kiếm phát tiếng rít trầm đục rồi nhận chủ!' }],
+            failure: [{ flag: 'dh_ev_ma_kiem_done' }, { add_item: KIEM_ID }, { injury: 1 }, { nghiep: 1 }, { log: 'Ma khí xộc ngược làm kinh mạch tổn thương, nhưng thanh huyết kiếm đã nằm gọn trong tay ngươi!' }] },
+          { text: 'Đánh tan tàn hồn, cướp lấy ma bảo', effects: [{ flag: 'dh_ev_ma_kiem_done' }, { combat: '{thu_hon}' }, { add_item: KIEM_ID, if: 'won' }, { tu_vi: 0.4, if: 'won' }, { nghiep: 1, if: 'won' }, { log: 'Tàn hồn tan biến, ngươi thu lấy Huyết Ngục Ma Kiếm.', if: 'won' }] },
+          { text: 'Lui khỏi hang động', effects: [{ log: 'Ngươi lặng lẽ rút lui khỏi luồng sát khí lạnh lẽo.' }] }
+        ]
+      },
+      {
+        id: 'ev.doc_hanh_long_cot_ma_uyen', kind: 'su_kien', ten: 'Ma Uyên Long Cốt',
+        tags: { noi: new Array('bi_canh', 'ho_nuoc', 'son_mach'), canh_gioi: new Array(0, 5), tinh_chat: new Array('co_duyen', 'nguy_hiem') },
+        weight: 4, limits: { moi_run: 1 }, requires: { not_flag: 'dh_ev_ma_giap_done' },
+        vars: { yeu_thu: { from: 'enemy', tag: new Array('ta_vat'), canh_gioi: new Array(0, 0), theo_dia_hinh: false } },
+        text: 'Dưới đáy vực sâu tại {dia_danh} nằm vắt ngang bộ hài cốt Hắc Long dài trăm trượng. Giữa xương ức rồng còn khảm bộ Huyền U Ma Long Giáp tỏa hắc khí cuồn cuộn.\n',
+        choices: [
+          { text: 'Dùng tinh huyết tế luyện long giáp', check: { chi_so: 'can_cot', do_kho: '+4' },
+            success: [{ flag: 'dh_ev_ma_giap_done' }, { add_item: GIAP_ID }, { nghiep: 1 }, { log: 'Hắc giáp nuốt giọt tinh huyết, hóa thành lưu quang đen tuyền nhập vào túi trữ vật!' }],
+            failure: [{ flag: 'dh_ev_ma_giap_done' }, { injury: 1 }, { log: 'Long uy phản chấn hất văng ngươi ra xa, bộ giáp chìm sâu vào bùn đen.' }] },
+          { text: 'Trảm yêu thú thủ mộ, đoạt lấy giáp', effects: [{ flag: 'dh_ev_ma_giap_done' }, { combat: '{yeu_thu}' }, { add_item: GIAP_ID, if: 'won' }, { nghiep: 1, if: 'won' }, { log: 'Yêu thú ngã xuống, ngươi gỡ được Huyền U Ma Long Giáp khỏi hài cốt rồng.', if: 'won' }] },
+          { text: 'Không trêu vào ma vật', effects: [{ log: 'Ngươi quay đầu rời khỏi đáy vực âm u.' }] }
+        ]
+      },
+      {
+        id: 'ev.doc_hanh_huyet_ngoc_gian', kind: 'su_kien', ten: 'Huyết Ngọc Ma Điển',
+        tags: { noi: new Array('thanh', 'tran', 'bi_canh'), canh_gioi: new Array(0, 5), tinh_chat: new Array('co_duyen') },
+        weight: 4, limits: { moi_run: 1 }, requires: { not_flag: 'dh_ev_ma_dien_done' },
+        text: 'Tại góc khuất ở {dia_danh}, một kẻ áo choàng đen bày ra quyển ngọc giản nhuốm máu, chữ cổ trên bìa ánh lên tia lửa tím: “Tử Viêm Ma Điển — thôn tu vi thiên hạ, ngươi dám tu không?”\n',
+        choices: [
+          { text: 'Cưỡng ép đọc tâm pháp trên ngọc giản', check: { chi_so: 'ngo_tinh', do_kho: '+4' },
+            success: [{ flag: 'dh_ev_ma_dien_done' }, { add_item: CP_ID }, { tu_vi: 0.3 }, { nghiep: 1 }, { log: 'Ngộ tính siêu phàm giúp ngươi khắc trọn ma quyết vào tâm, kẻ áo đen cười lớn rồi biến mất, để lại Tử Viêm Ma Điển.' }],
+            failure: [{ flag: 'dh_ev_ma_dien_done' }, { injury: 1 }, { log: 'Tâm pháp ma đạo rối loạn khiến khí huyết nghịch hành, kẻ áo đen đã biến mất tự lúc nào.' }] },
+          { text: 'Bỏ linh thạch mua đứt ma điển', requires: { linh_thach: { bac: 3 } },
+            effects: [{ flag: 'dh_ev_ma_dien_done' }, { linh_thach: { bac: -3 } }, { add_item: CP_ID }, { nghiep: 1 }, { log: 'Kẻ áo đen nhận linh thạch, ném Tử Viêm Ma Điển vào tay ngươi rồi hòa vào bóng tối.' }] },
+          { text: 'Phủi áo bỏ đi', effects: [{ log: 'Ngươi không ngoái đầu, bước nhanh khỏi góc tối.' }] }
+        ]
+      },
+      {
+        id: 'ev.doc_hanh_thien_co_lao_nhan', kind: 'su_kien', ten: 'Lão Giả Quán Trà Thiên Cơ',
+        tags: { noi: new Array('thanh', 'tran', 'kinh_do'), canh_gioi: new Array(0, 5), tinh_chat: new Array('co_duyen') },
+        weight: 4, limits: { moi_run: 1 }, requires: { not_flag: 'dh_ev_thien_co_done' },
+        vars: { lao: { from: 'ten', goi: 'lao' } },
+        text: 'Bên quán trà ven đường tại {dia_danh}, {lao.hoa} mắt mù gõ nhẹ chén sứ, gọi trúng đạo hiệu của ngươi: “Độc hành trên con đường nghịch thiên này, tiểu hữu muốn xin một quẻ cải mệnh chăng?”\n',
+        choices: [
+          { text: 'Mời lão một chén linh trà, cầu xin chỉ điểm', requires: { linh_thach: { bac: 2 } },
+            effects: [{ flag: 'dh_ev_thien_co_done' }, { flag: 'dh_kn_thien_co' }, { linh_thach: { bac: -2 } }, { say: { ai: '{lao}', text: 'Thiên cơ đã mở, một tia khí vận mới đã gieo vào mệnh cách của ngươi rồi.' } }, { log: 'Uống cạn chén trà, ngươi cảm thấy khí vận quanh thân bỗng sáng rực lên!' }] },
+          { text: 'Cười nhạt bảo mệnh do ta định, không do trời',
+            effects: [{ flag: 'dh_ev_thien_co_done' }, { flag: 'dh_kn_nghich_thien' }, { say: { ai: '{lao}', text: 'Hảo một câu mệnh do ta định! Khí phách này đáng thưởng.' } }, { log: 'Đạo tâm của ngươi kiên định hơn hẳn sau lời đối đáp.' }] },
+          { text: 'Chắp tay chào rồi rời đi', effects: [{ log: 'Ngươi gật đầu chào lão giả rồi hòa vào dòng người.' }] }
+        ]
+      }
+    ] });
+ }
   // --- [KHỐI 13/14] ---
     window.__TD_DH_CORE_DEF = {
     id: MOD_ID, name: 'Thiên Đạo : Độc Hành Tu Tiên', version: MOD_VER, author: 'Thiên Đạo', apiVersion: 1,
@@ -1181,6 +1275,14 @@
         if (ltM > 1 && curLt > prevLt) { var addLt = Math.round((curLt - prevLt) * (ltM - 1)); if (addLt > 0) { nv.linhThach = curLt + addLt; curLt = nv.linhThach; } }
         var antiTm = Math.min(0.8, kvs.reduce(function (a, x) { return a + (x.antiTamMa || 0); }, 0));
         if (antiTm > 0 && nv.chiSo && curTm > prevTm) { var cutTm = Math.floor((curTm - prevTm) * antiTm); if (cutTm > 0) { nv.chiSo.tam_ma = Math.max(0, curTm - cutTm); curTm = nv.chiSo.tam_ma; } }
+                var fl = r.flags || {};
+        if (fl.dh_kn_bia_da && !d.knBiaDaDone) { d.knBiaDaDone = true; tt.game.modAction(MOD_ID, 'dh_them_kv_ht', {}); }
+        if (fl.dh_kn_thien_co && !d.knThienCoDone) { d.knThienCoDone = true; tt.game.modAction(MOD_ID, 'dh_them_kv_ht', {}); }
+        if (fl.dh_kn_nghich_thien && !d.knNghichThienDone) {
+          d.knNghichThienDone = true;
+          if (nv.chiSo) { nv.chiSo.dao_tam = (Number(nv.chiSo.dao_tam) || 0) + 2; nv.chiSo.khi_van = (Number(nv.chiSo.khi_van) || 0) + 2; }
+          toast('✨ Lão Giả Thiên Cơ tán thưởng: Đạo tâm +2, Khí vận +2 vĩnh viễn!');
+        }
         prevLt = curLt; prevTm = curTm;
       });
       tt.on('timePass', function () {
@@ -1284,7 +1386,10 @@
           for (var i = 0; i < muts.length; i++) { if (muts[i].addedNodes && muts[i].addedNodes.length) { if (!dhObsTimer) dhObsTimer = setTimeout(capNhatUiGoc, 250); break; } }
         }).observe(document.body, { childList: true, subtree: true });
       }
-      setTimeout(function () { checkUpdate(false); }, 3000);
+            setTimeout(function () {
+        if (document.getElementById('td-tt-ngoc-gian')) setTimeout(function () { checkUpdate(false); }, 3500);
+        else checkUpdate(false);
+      }, 4800);
     }
   };
 })();
