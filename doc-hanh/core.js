@@ -85,9 +85,9 @@
   // --- [KHỐI 2/11] ---
     var KHI_VAN = [
     { id: 'thien_menh', tier: 'tien', ten: 'Thiên Mệnh Chi Tử', stats: { khi_van: 5 }, dp: 0.15, thienUy: true, kyNgo: true, moTa: 'Khí vận +5, đột phá +15%, Thiên Uy đầu trận bào mòn 15% HP & -1 linh lực địch, đi đường nhặt bảo vật chuẩn cảnh giới.' },
-    { id: 'hon_nguyen', tier: 'tien', ten: 'Hỗn Nguyên Đạo Thai', extraSlot: 2, linhLucMul: 1.25, dp: 0.10, moTa: 'Khai thông +2 ô kinh mạch, linh lực kinh mạch +25%, đột phá +10%, đa hệ tương sinh không xung.' },
+        { id: 'hon_nguyen', tier: 'tien', ten: 'Hỗn Nguyên Đạo Thai', extraSlot: 2, linhLucMul: 1.25, dp: 0.10, moTa: 'Khai thông +2 ô kinh mạch, linh lực kinh mạch +25%, tỷ lệ đột phá +10%.' },
     { id: 'dan_thanh', tier: 'than', ten: 'Đan Đạo Chí Tôn', danCucMul: 1.25, moTa: 'Luyện đan +25% (tăng tỷ lệ thành đan Thượng & Cực hạng), luyện đan có cơ duyên cảm ngộ tăng chỉ số bản nguyên.' },
-    { id: 'ngo_tinh', tier: 'than', ten: 'Ngộ Tính Nghịch Thiên', stats: { ngo_tinh: 6 }, dp: 0.10, linhLucMul: 1.15, moTa: 'Ngộ tính +6, đột phá +10%, linh lực kinh mạch +15%, lĩnh ngộ công pháp cực nhanh.' },
+    { id: 'ngo_tinh', tier: 'than', ten: 'Ngộ Tính Nghịch Thiên', stats: { ngo_tinh: 6 }, dp: 0.10, linhLucMul: 1.15, moTa: 'Ngộ tính +6, đột phá +10%, linh lực kinh mạch +15%, giảm 12% thời gian lĩnh ngộ công pháp.' },
     { id: 'thien_luan', tier: 'than', ten: 'Thiên Luân Chi Nhãn', stats: { than_thuc: 5, ngo_tinh: 2 }, dp: 0.05, dmgMul: 1.15, copySkill: true, moTa: 'Thần thức +5, ngộ tính +2, sát thương +15%, nhìn thấu ý định & sao chép chiêu/bảo vật địch trong trận.' },
     { id: 'kiem_dao', tier: 'thanh', ten: 'Kiếm Tâm Thông Minh', kiemMul: 1.30, linhLucMul: 1.15, extraSlot: 1, moTa: 'Sát thương kiếm tu (tag Kiếm) +30%, linh lực kinh mạch +15%, khai thông +1 ô.' },
     { id: 'luyen_khi', tier: 'thanh', ten: 'Thiên Công Thần Tượng', craftMul: 1.25, dmgMul: 1.12, hpMul: 1.15, moTa: 'Luyện bảo & chế phù +25%, sát thương toàn hệ +12%, khí huyết tối đa +15%.' },
@@ -95,14 +95,14 @@
         { id: 'truong_sinh', tier: 'dia', ten: 'Trường Sinh Bất Lão', stats: { can_cot: 5 }, hpMul: 1.30, thoAdd: 100, moTa: 'Căn cốt +5, khí huyết tối đa +30%, thọ nguyên +100 năm.' },
     { id: 'tai_than', tier: 'dia', ten: 'Tài Thần Giáng Thế', stats: { khi_van: 6 }, sellMul: 1.30, ltAdd: 5000, moTa: 'Khí vận +6, giá bán +30%, nhận ngay +5.000 LT & tự thu 1k–80k LT/năm theo cảnh giới.' },
         { id: 'ma_than', tier: 'tien', ten: 'Ma Thần Giáng Thế', dmgMul: 1.25, maScale: true, dp: 0.15, postHeal: 0.20, stats: { than_thuc: 6, can_cot: 4, dao_tam: -5 }, tamMaAdd: 25, moTa: 'Tâm ma +25, thần thức +6, căn cốt +4, đột phá +15%, sát thương +25% (cộng thêm +5% mỗi 10 Tâm ma, tối đa +35%), thắng trận hồi 20% HP & hấp thụ +2 Tâm ma; đổi lại đạo tâm -5.' },
-    { id: 'dao_tam_ban_thach', tier: 'than', ten: 'Đạo Tâm Như Bàn Thạch', stats: { dao_tam: 8 }, dp: 0.12, moTa: 'Đạo tâm +8, kháng tâm ma mạnh, tỷ lệ đột phá +12%.' },
+        { id: 'dao_tam_ban_thach', tier: 'than', ten: 'Đạo Tâm Như Bàn Thạch', stats: { dao_tam: 8 }, dp: 0.12, antiTamMa: 0.35, moTa: 'Đạo tâm +8, tỷ lệ đột phá +12%, giảm 35% tâm ma nhận vào từ sự kiện & chiến đấu.' },
     { id: 'van_phap_quy_nguyen', tier: 'than', ten: 'Vạn Pháp Quy Nguyên', stats: { than_thuc: 2, ngo_tinh: 2, khi_van: 2, than_phap: 2, can_cot: 2, dao_tam: 2 }, moTa: 'Toàn bộ 6 chỉ số bản nguyên +2.' },
     { id: 'cuu_chuyen_linh_thai', tier: 'thanh', ten: 'Cửu Chuyển Linh Thai', hpMul: 1.20, linhLucMul: 1.20, postHeal: 0.15, moTa: 'Khí huyết tối đa +20%, linh lực kinh mạch +20%, hồi 15% HP sau trận.' },
     { id: 'tao_hoa_bat_diet', tier: 'thanh', ten: 'Tạo Hóa Bất Diệt', thoAdd: 80, stats: { can_cot: 5 }, defMul: 0.90, moTa: 'Thọ nguyên +80 năm, căn cốt +5, giảm 10% sát thương gánh chịu.' },
     { id: 'thien_co_nhat_tuyen', tier: 'thanh', ten: 'Thiên Cơ Nhất Tuyến', stats: { khi_van: 6, ngo_tinh: 4 }, kyNgoRate: 0.65, moTa: 'Khí vận +6, ngộ tính +4, tăng mạnh cơ hội gặp kỳ ngộ du phương.' },
     { id: 'linh_khi_ho_the', tier: 'dia', ten: 'Linh Khí Hộ Thể', defMul: 0.90, hpMul: 1.10, moTa: 'Giảm 10% sát thương nhận vào, khí huyết tối đa +10%.' },
-    { id: 'tue_can_khai_minh', tier: 'dia', ten: 'Tuệ Căn Khai Minh', stats: { ngo_tinh: 5 }, expMul: 1.15, moTa: 'Ngộ tính +5, tăng 15% linh tính bảo vật & tốc độ lĩnh ngộ.' },
-     { id: 'than_phap_ngu_phong', tier: 'dia', ten: 'Thân Pháp Ngự Phong', stats: { than_phap: 6 }, moTa: 'Thân pháp +6, tăng khả năng ra tay trước & né tránh.' },
+    { id: 'tue_can_khai_minh', tier: 'dia', ten: 'Tuệ Căn Khai Minh', stats: { ngo_tinh: 5 }, expMul: 1.15, moTa: 'Ngộ tính +5, tăng 15% linh tính bảo vật & giảm 10% thời gian lĩnh ngộ.' },
+     { id: 'than_phap_ngu_phong', tier: 'dia', ten: 'Thân Pháp Ngự Phong', stats: { than_phap: 6 }, moTa: 'Thân pháp +6, ưu tiên ra tay trước trong trận & tăng tốc độ đi đường.' },
     { id: 'tu_bao_tich_linh', tier: 'dia', ten: 'Tụ Bảo Tích Linh', stats: { khi_van: 4 }, ltAdd: 2000, ltMul: 1.15, moTa: 'Khí vận +4, nhận ngay +2.000 LT và +15% linh thạch thu được.' },
     { id: 'pha_gioi_cuong_ma', tier: 'than', ten: 'Phá Giới Cuồng Ma', dmgMul: 1.40, defMul: 1.20, tamMaAdd: 10, moTa: 'Sát thương +40%, nhưng sát thương nhận vào +20% và tâm ma +10.' },
     { id: 'dot_dao_cau_thanh', tier: 'than', ten: 'Đốt Đạo Cầu Thành', dp: 0.25, stats: { ngo_tinh: 6, dao_tam: -4 }, thoAdd: -60, moTa: 'Đột phá +25%, ngộ tính +6, nhưng thọ nguyên -60 năm và đạo tâm -4.' },
@@ -671,7 +671,7 @@
       rA.append(btn('🛡 Bày Trận (-' + num(dk.phamMoi * 500) + ' LT)', function () { TT.game.modAction(MOD_ID, 'dh_do_kiep_tb', { act: 'tran' }); redraw(); }, false, dk.tran),
         btn('💊 Uống Đan (' + dk.dan + '/2)', function () { TT.game.modAction(MOD_ID, 'dh_do_kiep_tb', { act: 'dan' }); redraw(); }, false, dk.dan >= 2),
         btn('🌀 Dẫn Linh Khí', function () { TT.game.modAction(MOD_ID, 'dh_do_kiep_tb', { act: 'dan_linh' }); redraw(); }, false, dk.danLinh),
-        btn('🔥 Đốt ' + (dk.phamMoi * 5) + ' Năm Thọ', function () { TT.game.modAction(MOD_ID, 'dh_do_kiep_tb', { act: 'dot_tho' }); redraw(); }, false, dk.dotTho));
+        btn('?? Đốt ' + (dk.phamMoi * 5) + ' Năm Thọ', function () { TT.game.modAction(MOD_ID, 'dh_do_kiep_tb', { act: 'dot_tho' }); redraw(); }, false, dk.dotTho));
       box.append(rA, btn('⚡ ĐÓN LÔI KIẾP NGAY', function () { TT.game.modAction(MOD_ID, 'dh_do_kiep_tb', { act: 'don_loi' }); redraw(); }, true));
       dk.log.slice(-3).forEach(function (l) { box.append(el('div', 'font-size:11px;color:#451a03;', l)); });
       body.append(box); return;
@@ -877,14 +877,15 @@
         return Boolean(def && Array.isArray(def.tag) && def.tag.indexOf('kiem') !== -1);
       };
       var getTbObj = function (id) { var d = getData(); return id === KIEM_ID ? d.tb.kiem : (id === GIAP_ID ? d.tb.giap : (id === CP_ID ? d.tb.cp : null)); };
-            mod.modify('damage', function (c) {
+                        mod.modify('damage', function (c) {
         if (!c) return 0; var v = Number(c.value) || 0, r = safe(function () { return TT.state().run; }, null), kvs = getKvList(r), h1 = r && r.tran && r.tran.hiep === 1;
-        var petN = Math.min(5, ((r && Array.isArray(r.nguLinh)) ? r.nguLinh.length : 0) + (getData(r).petSlots ? getData(r).petSlots.length : 0));
+        var famArr = (r && r.nhanVat && Array.isArray(r.nhanVat.familiars)) ? r.nhanVat.familiars : ((r && Array.isArray(r.nguLinh)) ? r.nguLinh : []);
+        var petN = Math.min(5, famArr.length + (getData(r).petSlots ? getData(r).petSlots.length : 0));
         if (c.attacker && c.attacker.ma === 'ta') {
           var hes = [].concat((c.skill && c.skill.he) || [], (c.item && c.item.he) || []), tgs = [].concat((c.skill && c.skill.tag) || [], (c.item && c.item.tag) || []);
           var tHe = (c.target && c.target.he) || [], isTa = ['am', 'ma', 'quy', 'thi'].indexOf(c.target && c.target.chung) !== -1 || tHe.indexOf('am') !== -1;
           var isSolo = r && r.nhanVat && !r.tongMon && !(r.nhanVat.familiarSlots && r.nhanVat.familiarSlots.length);
-          var faster = (Number(c.attacker.thanPhap) || 0) > (Number(c.target && c.target.thanPhap) || 0);
+          var faster = (Number(c.attacker.toc) || 0) > (Number(c.target && c.target.toc) || 0);
           kvs.forEach(function (kv) {
             if (kv.dmgMul) v *= kv.dmgMul; if (kv.maScale && r && r.nhanVat && r.nhanVat.chiSo) v *= 1 + Math.min(0.35, Math.floor((Number(r.nhanVat.chiSo.tam_ma) || 0) / 10) * 0.05); if (kv.kiemMul && isKiemSk(c.skill, c.item)) v *= kv.kiemMul;
             if (kv.firstTurnMul && h1) v *= kv.firstTurnMul; if (kv.soloDmgMul && isSolo) v *= kv.soloDmgMul; if (kv.speedCrit && faster) v *= kv.speedCrit;
@@ -910,10 +911,16 @@
       mod.modify('craftDistribution', function (i) { if (!i || !i.value) return i && i.value; var nx = Object.assign({}, i.value), dM = mulKv(null, function (a, x) { return a * (x.danCucMul || 1); }), cM = mulKv(null, function (a, x) { return a * (x.craftMul || 1); }); if (i.profession === 'luyen_dan' && dM !== 1) { nx.thuong = (nx.thuong || 0) * dM; nx.cuc = (nx.cuc || 0) * dM + 0.05; } else if (i.profession !== 'luyen_dan' && cM !== 1) { nx.thuong = (nx.thuong || 0) * cM; nx.cuc = (nx.cuc || 0) * cM; } return nx; });
       mod.modify('itemTile', function (i) { var t = i && getTbObj(i.item); return t ? Object.assign({}, i.value, { pham: t.pham || 1 }) : i.value; });
       mod.modify('itemCard', function (i) { var t = i && getTbObj(i.item); return t ? Object.assign({}, i.value, { pham: { label: PHAM_NAMES[t.pham || 1] || 'Phàm phẩm' } }) : i.value; });
-      mod.modify('playerSheet', function (i) {
+            mod.modify('playerSheet', function (i) {
         var r = safe(function () { return TT.state().run; }, null); if (!i || !i.value || !r) return i && i.value;
         var hd = (r.nhanVat && r.nhanVat.theChat) === TC_HON_DON, hpM = mulKv(r, function (a, x) { return a * (x.hpMul || 1); });
         return Object.assign({}, i.value, { maxHp: Math.round((i.value.maxHp || 100) * hpM) + (hd ? 1500 : 0), spiritMax: (i.value.spiritMax || 10) + (hd ? 80 : 0), spellPower: Math.round((i.value.spellPower || 10) * (hd ? 1.5 : 1)) });
+      });
+      mod.modify('enemySheet', function (i) {
+        if (!i || !i.value || !i.ally) return i && i.value;
+        var r = safe(function () { return TT.state().run; }, null), pM = mulKv(r, function (a, x) { return a * (x.petMul || 1); });
+        if (pM === 1) return i.value;
+        return Object.assign({}, i.value, { maxHp: Math.round((i.value.maxHp || 50) * pM), spellPower: Math.round((i.value.spellPower || 10) * pM) });
       });
       mod.modify('meridians', function (i) {
         var o = Object.assign({}, (i && i.value) || {}), r = safe(function () { return TT.state().run; }, null); if (!i || i.owner !== 'player' || !r) return o;
@@ -948,7 +955,18 @@
         if (healR > 0 && r && r.nhanVat && r.nhanVat.thuongThe > 0 && Math.random() < Math.min(0.95, healR * 2.5)) r.nhanVat.thuongThe = Math.max(0, r.nhanVat.thuongThe - 1);
         if (kvs.some(function (x) { return x.maScale; }) && r && r.nhanVat && r.nhanVat.path === 'ta' && r.nhanVat.chiSo) r.nhanVat.chiSo.tam_ma = (Number(r.nhanVat.chiSo.tam_ma) || 0) + 2;
       });
-      tt.on('craft', function (ev) { if (ev && ev.profession === 'luyen_dan' && getKvList().some(function (x) { return x.id === 'dan_thanh'; })) tt.game.modAction(MOD_ID, 'dh_dan_linh_ngo', { res: ev.result }); });
+            tt.on('craft', function (ev) { if (ev && ev.profession === 'luyen_dan' && getKvList().some(function (x) { return x.id === 'dan_thanh'; })) tt.game.modAction(MOD_ID, 'dh_dan_linh_ngo', { res: ev.result }); });
+      var prevSeed = '', prevLt = null, prevTm = null;
+      tt.subscribe(function (st) {
+        var r = st && st.run, nv = r && r.nhanVat; if (!nv || r.ketThuc) { prevLt = null; prevTm = null; return; }
+        var sd = String(r.seed || '') + '_k' + (r.kiep || 1), curLt = Number(nv.linhThach) || 0, curTm = Number(nv.chiSo && nv.chiSo.tam_ma) || 0;
+        if (sd !== prevSeed || prevLt === null) { prevSeed = sd; prevLt = curLt; prevTm = curTm; return; }
+        var kvs = getKvList(r), ltM = kvs.reduce(function (a, x) { return a * (x.ltMul || 1); }, 1);
+        if (ltM > 1 && curLt > prevLt) { var addLt = Math.round((curLt - prevLt) * (ltM - 1)); if (addLt > 0) { nv.linhThach = curLt + addLt; curLt = nv.linhThach; } }
+        var antiTm = Math.min(0.8, kvs.reduce(function (a, x) { return a + (x.antiTamMa || 0); }, 0));
+        if (antiTm > 0 && nv.chiSo && curTm > prevTm) { var cutTm = Math.floor((curTm - prevTm) * antiTm); if (cutTm > 0) { nv.chiSo.tam_ma = Math.max(0, curTm - cutTm); curTm = nv.chiSo.tam_ma; } }
+        prevLt = curLt; prevTm = curTm;
+      });
       tt.on('timePass', function () {
         var r = safe(function () { return TT.state().run; }, null), nv = r && r.nhanVat, kvs = getKvList(r), d = getData(r); if (!nv) return;
                 if (r.tran && Array.isArray(r.tran.dich)) {
