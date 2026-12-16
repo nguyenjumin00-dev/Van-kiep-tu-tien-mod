@@ -160,7 +160,7 @@
   var TC_VO_CAU = 'the_chat.doc_hanh_vo_cau', TC_HON_DON = 'the_chat.doc_hanh_hon_don';
   var TB_IDS = [KIEM_ID, GIAP_ID, CP_ID], TB_SET = new Set(TB_IDS);
   var TB_TEN = { kiem: 'Huyết Ngục Ma Kiếm', giap: 'Huyền U Ma Long Giáp', cp: 'Tử Viêm Ma Điển' };
-  function reqTamMaTb(pham) { return 5 + Math.max(1, Number(pham) || 1) * 5; }
+    function reqTamMaTb(pham) { return 10 + Math.max(1, Number(pham) || 1) * 10; }
     var PHAM_NAMES = new Array('', 'Phàm phẩm', 'Hoàng phẩm', 'Huyền phẩm', 'Địa phẩm', 'Thiên phẩm', 'Tiên phẩm', 'Thần phẩm', 'Nghịch Thiên');
   var PHAM_MULT = new Array(0, 1.0, 1.5, 2.2, 3.2, 4.5, 6.2, 8.5, 11.5);
   var LS_LUAN_HOI = 'mod:' + MOD_ID + ':luan_hoi';
@@ -400,7 +400,31 @@
     if (nv.tuiDo && nv.tuiDo[itemId] > 0) return true;
     return isMaBaoEquipped(nv, itemId);
   }
-  function registerBaoVatLinhThuActions(mod) {
+    function registerBaoVatLinhThuActions(mod) {
+    mod.addAction('dh_test_tool', function (ctx, p) {
+      if (!CFG.modderUnlocked) return 'khong_tick';
+      var r = ctx.run, nv = r && r.nhanVat, d = getData(r), act = p && p.act;
+      if (!nv) return 'khong_tick';
+      if (act === 'tam_ma' && nv.chiSo) { nv.chiSo.tam_ma = (Number(nv.chiSo.tam_ma) || 0) + 20; toast('🧪 Tâm Ma +20 (Hiện tại: ' + nv.chiSo.tam_ma + ')'); }
+      else if (act === 'full_exp') {
+        new Array('kiem', 'giap', 'cp').forEach(function (k) { if (d.tb[k] && !d.tb[k].lost) d.tb[k].exp = 100; });
+        toast('🧪 Đã nạp đầy 100% linh tính cho Tam Ma Bảo!');
+      } else if (act === 'up_pham' && p.key && d.tb[p.key]) {
+        var o = d.tb[p.key]; o.lost = false; o.pham = Math.min(8, (o.pham || 1) + 1); o.exp = 0;
+        toast('🧪 ' + TB_TEN[p.key] + ' thăng thẳng lên ' + PHAM_NAMES[o.pham] + '!');
+      } else if (act === 'do_kiep_kit') {
+        var mp = ctx.content && ctx.content.items, allIt = mp ? Array.from(mp.values()) : new Array();
+        var tbIt = allIt.filter(function (it) { return it && it.loai === 'tran_ban'; }).shift();
+        var danIt = allIt.filter(function (it) { return it && it.loai === 'dan_duoc' && ((it.hoi_phuc && it.hoi_phuc.khi_huyet) || it.khi_huyet || /huyet|sinh|linh|phuc|hoan/i.test(it.id)); }).shift();
+        if (tbIt) nv.tuiDo[tbIt.id] = (nv.tuiDo[tbIt.id] || 0) + 1;
+        if (danIt) nv.tuiDo[danIt.id] = (nv.tuiDo[danIt.id] || 0) + 3;
+        toast('🧪 Đã bơm ' + (tbIt ? tbIt.ten : 'Trận bàn') + ' & 3 ' + (danIt ? danIt.ten : 'Đan dược') + ' vào túi!');
+      } else if (act === 'reset_seen') {
+        d.tbSeen = {}; d.khongGietNam = 0;
+        toast('🧪 Đã xóa cờ giới hạn kiếp & Khát Hồn về 0!');
+      }
+      return 'khong_tick';
+    });
     mod.addAction('dh_nhan_ma_bao', function (ctx, p) {
       var nv = ctx.run && ctx.run.nhanVat, d = getData(ctx.run); if (!nv) return 'khong_tick';
             if (!d.tbSeen) d.tbSeen = {};
@@ -815,8 +839,18 @@
     var kgNam = Number(d.khongGietNam) || 0, truyNaN = Object.values(run.thuOan || {}).filter(function (x) { return x && x.muc >= 3; }).length;
     body.append(tipBox('Tam Ma Bảo Độc Lập: Nhận trọn bộ từ khí vận [Ma Thần Giáng Thế] hoặc nhặt riêng lẻ qua kỳ ngộ Ma Tu. Phải [Kết liễu] địch sau trận mới nuôi ma bảo; quá 6 năm không kết liễu sẽ gặp Ma Kiếp Thân Tử Đạo Tiêu!'));
     var stBar = el('div', 'padding:6px 8px;border-radius:5px;background:' + (kgNam >= 4 ? '#fef2f2' : '#f8fafc') + ';border:1px solid ' + (kgNam >= 4 ? '#dc2626' : '#cbd5e1') + ';font-size:11px;display:flex;justify-content:space-between;font-weight:700;color:' + (kgNam >= 4 ? '#b91c1c' : '#334155') + ';');
-    stBar.append(el('span', '', '🩸 Tâm Ma: ' + tm + ' · Khát Hồn: ' + kgNam + '/6 năm'), el('span', '', '📜 Truy Nã: ' + truyNaN + ' thế lực'));
+        stBar.append(el('span', '', '🩸 Tâm Ma: ' + tm + ' · Khát Hồn: ' + kgNam + '/6 năm'), el('span', '', '📜 Truy Nã: ' + truyNaN + ' thế lực'));
     body.append(stBar);
+    if (CFG.modderUnlocked) {
+      var testBox = el('div', 'padding:6px;background:#fefce8;border:1.5px dashed #ca8a04;border-radius:6px;display:grid;grid-template-columns:1fr 1fr;gap:4px;');
+      testBox.append(
+        btn('🧪 +20 Tâm Ma', function () { TT.game.modAction(MOD_ID, 'dh_test_tool', { act: 'tam_ma' }); redraw(); }, false),
+        btn('🧪 Full 100% Linh Tính', function () { TT.game.modAction(MOD_ID, 'dh_test_tool', { act: 'full_exp' }); redraw(); }, false),
+        btn('🧪 +Trận Bàn & 3 Đan', function () { TT.game.modAction(MOD_ID, 'dh_test_tool', { act: 'do_kiep_kit' }); redraw(); }, false),
+        btn('🧪 Reset Cờ Kiếp', function () { TT.game.modAction(MOD_ID, 'dh_test_tool', { act: 'reset_seen' }); redraw(); }, false)
+      );
+      body.append(testBox);
+    }
             if (dk) {
       var bagMap = (nv && nv.tuiDo) || {}, itemMap = TT.content && TT.content.items;
       var bagItems = Object.keys(bagMap).filter(function (id) { return bagMap[id] > 0 && itemMap && itemMap.get(id); }).map(function (id) { return itemMap.get(id); });
@@ -855,7 +889,10 @@
       r.append(btn('⚡ Độ Kiếp Thăng Phẩm', function () { TT.game.modAction(MOD_ID, 'dh_do_kiep_tb', { act: 'bat_dau', key: k }); redraw(); }, true, !owned || !duTm || o.lost || o.pham >= 8 || o.exp < 100),
         btn((o.pham || 1) >= 6 ? '☯ Ấn Ký Luân Hồi' : '🔒 Ấn Ký (Tiên Phẩm)', function () { TT.game.modAction(MOD_ID, 'dh_luan_hoi_tb', { act: 'an_ky', key: k }); }, false, !owned || o.lost || (o.pham || 1) < 6));
       c.append(r);
-      if (CFG.modderUnlocked && (!owned || o.lost)) c.append(btn('🧪 Triệu Hồi Test (' + TB_TEN[k] + ')', function () { TT.game.modAction(MOD_ID, 'dh_nhan_ma_bao', { key: k, revive: true }); redraw(); }, false));
+            if (CFG.modderUnlocked) {
+        if (!owned || o.lost) c.append(btn('🧪 Triệu Hồi Test (' + TB_TEN[k] + ')', function () { TT.game.modAction(MOD_ID, 'dh_nhan_ma_bao', { key: k, revive: true }); redraw(); }, false));
+        else if ((o.pham || 1) < 8) c.append(btn('🧪 Tăng +1 Phẩm (' + PHAM_NAMES[o.pham + 1] + ')', function () { TT.game.modAction(MOD_ID, 'dh_test_tool', { act: 'up_pham', key: k }); redraw(); }, false));
+      }
       body.append(c);
     });
   }
