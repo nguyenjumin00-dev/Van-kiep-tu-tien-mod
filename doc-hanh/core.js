@@ -76,22 +76,25 @@
       }).catch(function () { if (manual) toast('Lỗi kết nối GitHub.'); });
   }
     var MODDER_SECRET = '051000';
-    function ensureKvFxCss() {
+      function ensureKvFxCss() {
     if (!document.head || document.getElementById('td-dh-kv-fx')) return;
     var st = document.createElement('style'); st.id = 'td-dh-kv-fx';
-    st.textContent = '@keyframes tdDhTienFire{0%,100%{box-shadow:0 0 8px #f59e0b,0 0 16px rgba(239,68,68,.55),inset 0 0 7px rgba(254,240,138,.9);background-position:0% 50%}50%{box-shadow:0 0 13px #fbbf24,0 0 24px rgba(220,38,38,.78),inset 0 0 11px #fff;background-position:100% 50%}}' +
-      '@keyframes tdDhThanAura{0%,100%{box-shadow:0 0 6px rgba(168,85,247,.45),inset 0 0 5px rgba(233,213,255,.75)}50%{box-shadow:0 0 13px rgba(192,38,211,.72),0 0 20px rgba(147,51,234,.38),inset 0 0 9px #f3e8ff}}' +
-      '.td-dh-tier-tien{background-size:200% 200%!important;will-change:box-shadow,background-position;animation:tdDhTienFire 2.6s ease-in-out infinite!important}' +
-      '.td-dh-tier-than{will-change:box-shadow;animation:tdDhThanAura 3s ease-in-out infinite!important}' +
-      '.td-dh-tier-thanh{box-shadow:0 0 8px rgba(59,130,246,.38),inset 0 0 6px rgba(219,234,254,.85)!important}' +
-      '.td-dh-tier-dia{box-shadow:0 0 7px rgba(34,197,94,.32),inset 0 0 5px rgba(220,252,231,.85)!important}';
+    st.textContent = '@keyframes tdDhTienGlow{0%,100%{box-shadow:0 2px 6px rgba(0,0,0,.55),0 0 9px rgba(245,158,11,.65),inset 0 1px 0 rgba(254,240,138,.85),inset 0 -2px 3px rgba(69,10,10,.75)}50%{box-shadow:0 2px 8px rgba(0,0,0,.6),0 0 15px rgba(251,191,36,.95),inset 0 1px 0 #fff,inset 0 -2px 3px rgba(69,10,10,.8)}}' +
+      '.td-dh-tier-tien{will-change:box-shadow;animation:tdDhTienGlow 2.8s ease-in-out infinite!important}' +
+      '.td-dh-tier-than{box-shadow:0 2px 5px rgba(0,0,0,.48),0 0 8px rgba(168,85,247,.5),inset 0 1px 0 rgba(243,232,255,.55),inset 0 -2px 3px rgba(46,16,101,.75)!important}' +
+      '.td-dh-tier-thanh{box-shadow:0 2px 5px rgba(0,0,0,.45),0 0 7px rgba(56,189,248,.42),inset 0 1px 0 rgba(224,242,254,.5),inset 0 -2px 3px rgba(23,37,84,.75)!important}' +
+      '.td-dh-tier-dia{box-shadow:0 2px 4px rgba(0,0,0,.42),0 0 6px rgba(52,211,153,.35),inset 0 1px 0 rgba(220,252,231,.45),inset 0 -2px 3px rgba(5,46,22,.75)!important}' +
+      '.td-dh-txt-tien{color:#fef08a!important;text-shadow:0 1px 0 #78350f,0 2px 3px rgba(0,0,0,.95),0 0 7px rgba(250,204,21,.75)!important;letter-spacing:.3px}' +
+      '.td-dh-txt-than{color:#f3e8ff!important;text-shadow:0 1px 0 #3b0764,0 2px 3px rgba(0,0,0,.9),0 0 6px rgba(192,132,252,.65)!important;letter-spacing:.25px}' +
+      '.td-dh-txt-thanh{color:#e0f2fe!important;text-shadow:0 1px 0 #1e3a8a,0 2px 2px rgba(0,0,0,.88),0 0 5px rgba(56,189,248,.55)!important;letter-spacing:.2px}' +
+      '.td-dh-txt-dia{color:#dcfce7!important;text-shadow:0 1px 0 #14532d,0 2px 2px rgba(0,0,0,.85)!important;letter-spacing:.2px}';
     document.head.appendChild(st);
   }
   var KV_TIER = {
-    tien: { ten: 'Tiên Phẩm', mau: '#b91c1c', cls: 'td-dh-tier-tien', nen: 'linear-gradient(125deg,#fde047 0%,#fef9c3 25%,#f59e0b 50%,#fef08a 75%,#eab308 100%)', vien: '#d97706', bong: '0 0 12px rgba(250,204,21,0.85),inset 0 0 8px rgba(255,255,255,0.9)' },
-    than: { ten: 'Thần Phẩm', mau: '#7e22ce', cls: 'td-dh-tier-than', nen: 'linear-gradient(135deg,#faf5ff 0%,#f3e8ff 50%,#ede9fe 100%)', vien: '#9333ea', bong: '0 0 8px rgba(168,85,247,0.45)' },
-    thanh: { ten: 'Thánh Phẩm', mau: '#1d4ed8', cls: 'td-dh-tier-thanh', nen: 'linear-gradient(135deg,#eff6ff 0%,#dbeafe 55%,#e0f2fe 100%)', vien: '#2563eb', bong: '0 0 8px rgba(59,130,246,0.38)' },
-    dia: { ten: 'Địa Phẩm', mau: '#15803d', cls: 'td-dh-tier-dia', nen: 'linear-gradient(135deg,#f0fdf4 0%,#dcfce7 55%,#ecfdf5 100%)', vien: '#16a34a', bong: '0 0 7px rgba(34,197,94,0.32)' }
+    tien: { ten: 'Tiên Phẩm', mau: '#fef08a', sub: '#fde68a', txtCls: 'td-dh-txt-tien', cls: 'td-dh-tier-tien', nen: 'linear-gradient(135deg,#7f1d1d 0%,#b91c1c 48%,#d97706 100%)', vien: '#fbbf24', bong: '0 2px 7px rgba(0,0,0,.55),0 0 11px rgba(245,158,11,.7),inset 0 1px 0 rgba(254,240,138,.85)' },
+    than: { ten: 'Thần Phẩm', mau: '#f3e8ff', sub: '#e9d5ff', txtCls: 'td-dh-txt-than', cls: 'td-dh-tier-than', nen: 'linear-gradient(135deg,#3b0764 0%,#6b21a8 52%,#7e22ce 100%)', vien: '#c084fc', bong: '0 2px 5px rgba(0,0,0,.48),0 0 8px rgba(168,85,247,.5),inset 0 1px 0 rgba(243,232,255,.55)' },
+    thanh: { ten: 'Thánh Phẩm', mau: '#e0f2fe', sub: '#bae6fd', txtCls: 'td-dh-txt-thanh', cls: 'td-dh-tier-thanh', nen: 'linear-gradient(135deg,#1e3a8a 0%,#1d4ed8 55%,#0284c7 100%)', vien: '#38bdf8', bong: '0 2px 5px rgba(0,0,0,.45),0 0 7px rgba(56,189,248,.42),inset 0 1px 0 rgba(224,242,254,.5)' },
+    dia: { ten: 'Địa Phẩm', mau: '#dcfce7', sub: '#bbf7d0', txtCls: 'td-dh-txt-dia', cls: 'td-dh-tier-dia', nen: 'linear-gradient(135deg,#14532d 0%,#15803d 55%,#0d9488 100%)', vien: '#34d399', bong: '0 2px 4px rgba(0,0,0,.42),0 0 6px rgba(52,211,153,.35),inset 0 1px 0 rgba(220,252,231,.45)' }
   };
   // --- [KHỐI 2/11] ---
     var KHI_VAN = [
@@ -623,11 +626,12 @@
       ensureKvFxCss();
       var list = getKvList(run), owned = new Set(list.map(function (x) { return x.id; })), soLan = Number(d.kvRolls) || 0, pity = Number(d.kvPity) || 0;
       var phi = soLan < 2 ? 0 : (500 * Math.pow(2, soLan - 2)), ttKv = list[0], ttTr = KV_TIER[ttKv.tier] || KV_TIER.thanh;
-      var f1 = el('div', 'padding:8px;border:1.5px solid ' + ttTr.vien + ';border-left:4px solid ' + ttTr.mau + ';border-radius:6px;background:' + ttTr.nen + ';' + (ttTr.bong ? 'box-shadow:' + ttTr.bong + ';' : '') + 'display:grid;gap:5px;');
+            var f1 = el('div', 'padding:8px;border:1.5px solid ' + ttTr.vien + ';border-left:4px solid ' + ttTr.vien + ';border-radius:6px;background:' + ttTr.nen + ';' + (ttTr.bong ? 'box-shadow:' + ttTr.bong + ';' : '') + 'display:grid;gap:5px;');
       if (ttTr.cls) f1.className = ttTr.cls;
-      f1.append(el('div', 'font-weight:700;font-size:11px;color:#475569;', '✦ TIÊN THIÊN KHÍ VẬN (Khởi đầu kiếp · ' + ttTr.ten + ')'),
-        el('div', 'font-weight:700;font-size:13px;color:' + ttTr.mau + ';', '★ ' + ttKv.ten),
-        el('div', 'font-size:11px;color:#1e293b;', ttKv.moTa),
+      var t1Title = el('div', 'font-weight:700;font-size:13.5px;color:' + ttTr.mau + ';', '★ ' + ttKv.ten);
+      if (ttTr.txtCls) t1Title.className = ttTr.txtCls;
+      f1.append(el('div', 'font-weight:700;font-size:10.5px;color:' + (ttTr.sub || '#fef3c7') + ';opacity:.92;', '✦ TIÊN THIÊN KHÍ VẬN (Khởi đầu kiếp · ' + ttTr.ten + ')'), t1Title,
+        el('div', 'font-size:11px;color:#f8fafc;text-shadow:0 1px 2px rgba(0,0,0,.75);', ttKv.moTa),
         btn(phi === 0 ? ('🎲 Nghịch Thiên Cải Mệnh (Free ' + Math.max(0, 2 - soLan) + '/2)') : ('🎲 Nghịch Thiên Cải Mệnh (' + num(phi) + ' LT)'), function () { TT.game.modAction(MOD_ID, 'dh_quay_kv', {}); redraw(); }, true));
       if (CFG.modderUnlocked) {
         var rTest = el('div', 'display:grid;grid-template-columns:1fr 1fr;gap:4px;');
@@ -638,9 +642,11 @@
       f2.append(el('div', 'font-weight:700;font-size:11px;color:#0f766e;', '🌿 HẬU THIÊN KHÍ VẬN (' + htList.length + '/9 · Tổng: ' + list.length + '/10)'));
       if (!htList.length) f2.append(el('div', 'font-size:11px;color:#64748b;', 'Chưa lĩnh ngộ thêm khí vận hậu thiên. Đột phá đại cảnh giới hoặc gặp kỳ ngộ du phương sẽ có cơ hội nhận thêm.'));
       htList.forEach(function (kv) {
-        var tr = KV_TIER[kv.tier] || KV_TIER.thanh, bx = el('div', 'padding:5px 7px;border:1px solid ' + tr.vien + ';border-left:3.5px solid ' + tr.mau + ';border-radius:5px;background:' + tr.nen + ';display:grid;gap:2px;');
+        var tr = KV_TIER[kv.tier] || KV_TIER.thanh, bx = el('div', 'padding:6px 8px;border:1.5px solid ' + tr.vien + ';border-left:4px solid ' + tr.vien + ';border-radius:5px;background:' + tr.nen + ';' + (tr.bong ? 'box-shadow:' + tr.bong + ';' : '') + 'display:grid;gap:2px;');
         if (tr.cls) bx.className = tr.cls;
-        bx.append(el('div', 'font-weight:700;color:' + tr.mau + ';', '• ' + kv.ten + ' (' + tr.ten + ')'), el('div', 'font-size:10.5px;color:#1e293b;', kv.moTa));
+        var hTitle = el('div', 'font-weight:700;font-size:12px;color:' + tr.mau + ';', '• ' + kv.ten + ' (' + tr.ten + ')');
+        if (tr.txtCls) hTitle.className = tr.txtCls;
+        bx.append(hTitle, el('div', 'font-size:10.5px;color:#f8fafc;text-shadow:0 1px 2px rgba(0,0,0,.7);', kv.moTa));
         f2.append(bx);
       });
       body.append(f1, f2);
@@ -648,7 +654,7 @@
       f3.append(el('div', 'font-weight:700;font-size:11px;color:#0f766e;', '🔍 TRA CỨU KHO KHÍ VẬN (' + KHI_VAN.length + ' Khí Vận)'));
       var filterRow = el('div', 'display:grid;grid-template-columns:1fr 1fr;gap:4px;');
       var selTier = el('select', 'width:100%;padding:5px;border:1px solid #0f766e;border-radius:4px;background:#f0fdfa;font-size:11px;font-weight:700;color:#134e4a;');
-      [['all', 'Tất cả phẩm cấp'], ['tien', 'Tiên Phẩm (Hoàng Kim)'], ['than', 'Thần Phẩm (Tím)'], ['thanh', 'Thánh Phẩm (Xanh lam)'], ['dia', 'Địa Phẩm (Xanh lục)']].forEach(function (t) { var o = el('option', '', t[1]); o.value = t[0]; selTier.append(o); });
+      [['all', 'Tất cả phẩm cấp'], ['tien', 'Tiên Phẩm (Đỏ Hoàng Kim)'], ['than', 'Thần Phẩm (Tím)'], ['thanh', 'Thánh Phẩm (Xanh lam)'], ['dia', 'Địa Phẩm (Xanh lục)']].forEach(function (t) { var o = el('option', '', t[1]); o.value = t[0]; selTier.append(o); });
       selTier.value = kvTierFilter; selTier.onchange = function () { kvTierFilter = selTier.value; redraw(); };
       var inpName = el('input', 'width:100%;padding:5px;border:1px solid #0f766e;border-radius:4px;background:#fff;font-size:11px;box-sizing:border-box;');
       inpName.placeholder = 'Tìm tên khí vận...'; inpName.value = kvSearchKw; inpName.oninput = function () { kvSearchKw = inpName.value; redraw(); };
@@ -659,14 +665,18 @@
       filtered.forEach(function (x) {
         var xt = KV_TIER[x.tier] || KV_TIER.thanh, isOwn = owned.has(x.id), isPick = kvInspectId === x.id;
         var xb = btn((isOwn ? '★ ' : '') + x.ten, function () { kvInspectId = x.id; redraw(); }, isPick);
-        xb.style.borderColor = xt.vien; xb.style.fontSize = '10.5px'; if (xt.bong) xb.style.boxShadow = xt.bong; if (!isPick) { xb.style.background = xt.nen; xb.style.color = xt.mau; if (xt.cls) xb.className = xt.cls; }
+        xb.style.borderColor = isPick ? '#fff' : xt.vien; xb.style.borderWidth = isPick ? '2px' : '1.5px'; xb.style.fontSize = '10.5px'; xb.style.background = xt.nen; xb.style.color = xt.mau;
+        if (xt.bong) xb.style.boxShadow = xt.bong;
+        xb.className = [xt.cls, xt.txtCls].filter(Boolean).join(' ');
         grid.append(xb);
       });
       var inspKv = KHI_VAN.find(function (x) { return x.id === kvInspectId; }) || filtered[0] || ttKv;
       var iTr = KV_TIER[inspKv.tier] || KV_TIER.thanh;
-      var descBox = el('div', 'padding:7px 8px;border:1.5px solid ' + iTr.vien + ';border-left:4px solid ' + iTr.mau + ';border-radius:5px;background:' + iTr.nen + ';' + (iTr.bong ? 'box-shadow:' + iTr.bong + ';' : '') + 'display:grid;gap:4px;');
+      var descBox = el('div', 'padding:7px 8px;border:1.5px solid ' + iTr.vien + ';border-left:4px solid ' + iTr.vien + ';border-radius:5px;background:' + iTr.nen + ';' + (iTr.bong ? 'box-shadow:' + iTr.bong + ';' : '') + 'display:grid;gap:4px;');
       if (iTr.cls) descBox.className = iTr.cls;
-      descBox.append(el('div', 'font-weight:700;color:' + iTr.mau + ';', '📜 ' + inspKv.ten + ' — ' + iTr.ten), el('div', 'font-size:11px;color:#1e293b;', inspKv.moTa));
+      var dTitle = el('div', 'font-weight:700;font-size:12px;color:' + iTr.mau + ';', '📜 ' + inspKv.ten + ' — ' + iTr.ten);
+      if (iTr.txtCls) dTitle.className = iTr.txtCls;
+      descBox.append(dTitle, el('div', 'font-size:11px;color:#f8fafc;text-shadow:0 1px 2px rgba(0,0,0,.7);', inspKv.moTa));
       if (CFG.modderUnlocked) {
         var mActs = el('div', 'display:grid;grid-template-columns:1fr 1fr;gap:4px;');
         mActs.append(btn('🧪 Đặt Làm Tiên Thiên', function () { var seed = (run.seed || 'default') + ((run.kiep > 1) ? ('_k' + run.kiep) : ''); CFG.kvBySeed[seed] = inspKv.id; saveCfg(); TT.game.modAction(MOD_ID, 'dh_doi_kv', { kvId: inspKv.id }); redraw(); }, true),
@@ -1374,10 +1384,10 @@
                 rowKv = rowTc.cloneNode(true); rowKv.id = 'td-dh-kv-row';
                 rowTc.parentElement.insertBefore(rowKv, rowTc);
               }
-              rowKv.className = (rowTc.className ? rowTc.className + ' ' : '') + (tr.cls || '');
-              rowKv.style.cssText = 'cursor:pointer;padding:4px 7px;margin:3px 0;border-radius:6px;border:1.5px solid ' + tr.vien + ';border-left:4px solid ' + tr.mau + ';background:' + tr.nen + ';' + (tr.bong ? 'box-shadow:' + tr.bong + ';' : '');
-              if (rowKv.children[0]) { rowKv.children[0].textContent = 'Tiên thiên khí vận'; rowKv.children[0].style.color = '#334155'; rowKv.children[0].style.fontWeight = '600'; }
-              if (rowKv.children[1]) { rowKv.children[1].textContent = '✦ ' + kv.ten; rowKv.children[1].style.color = tr.mau; rowKv.children[1].style.fontWeight = '700'; }
+                            rowKv.className = (rowTc.className ? rowTc.className + ' ' : '') + (tr.cls || '');
+              rowKv.style.cssText = 'cursor:pointer;padding:5px 8px;margin:3px 0;border-radius:6px;border:1.5px solid ' + tr.vien + ';border-left:4px solid ' + tr.vien + ';background:' + tr.nen + ';' + (tr.bong ? 'box-shadow:' + tr.bong + ';' : '');
+              if (rowKv.children[0]) { rowKv.children[0].textContent = 'Tiên thiên khí vận'; rowKv.children[0].style.color = tr.sub || '#f8fafc'; rowKv.children[0].style.fontWeight = '600'; rowKv.children[0].style.textShadow = '0 1px 2px rgba(0,0,0,.75)'; }
+              if (rowKv.children[1]) { rowKv.children[1].textContent = '✦ ' + kv.ten; rowKv.children[1].className = tr.txtCls || ''; rowKv.children[1].style.color = tr.mau; rowKv.children[1].style.fontWeight = '700'; }
               rowKv.onclick = function () { toast('✦ ' + kv.ten + ' (' + tr.ten + '): ' + kv.moTa); };
             }
           }
