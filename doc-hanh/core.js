@@ -439,9 +439,10 @@
       }
       return 'khong_tick';
     });
-        mod.addAction('dh_combo_huong', function (ctx, p) {
+      mod.addAction('dh_combo_huong', function (ctx, p) {
       var nv = ctx.run && ctx.run.nhanVat; if (!nv) return 'khong_tick';
-      var pham = p.pham || 'thien', he = pham === 'hon_don' ? rollHonDonHe() : (Array.isArray(p.he) && p.he.length ? p.he.slice() : ['kim']);
+      var laHd = p.pham === LC_HD_PHAM || p.pham === 'hon_don';
+      var pham = laHd ? LC_HD_PHAM : (p.pham || 'thien'), he = laHd ? rollHonDonHe() : (Array.isArray(p.he) && p.he.length ? p.he.slice() : ['kim']);
       nv.linhCan = { pham: pham, he: he };
       if (p.tc) nv.theChat = p.tc;
       refreshMeridians(ctx); toast('✨ Đã áp dụng Combo Linh Căn & Thể Chất!'); return 'khong_tick';
@@ -927,10 +928,11 @@
     },
         ready: function (tt) {
       TT = tt; mountFab();
-                       tt.on('runStart', function () {
+         tt.on('runStart', function () {
         var r = safe(function () { return TT.state().run; }, null), nv = r && r.nhanVat, d = getData(r);
-        if (nv && isHonDonLc(nv.linhCan) && nv.linhCan.he.length < 5) tt.game.modAction(MOD_ID, 'dh_doi_lc', { pham: LC_HD_PHAM });
+        if (nv && isHonDonLc(nv.linhCan) && (nv.linhCan.pham !== LC_HD_PHAM || nv.linhCan.he.length < 5)) tt.game.modAction(MOD_ID, 'dh_doi_lc', { pham: LC_HD_PHAM });
         else if (nv && syncHonDonLock(nv)) { refreshMeridians({ run: r, content: TT.content }); toast('🔒 Hỗn Độn Thần Thể cần Hỗn Độn Linh Căn mới có thể duy trì, tạm phong ấn về Phàm thể!'); }
+
          tt.game.modAction(MOD_ID, 'dh_doi_kv', { kvId: getKv().id });
         if (!d.initDone) { d.initDone = true; tt.game.modAction(MOD_ID, 'dh_mo_tui', {}); tt.game.modAction(MOD_ID, 'dh_luan_hoi_tb', { act: 'ke_thua' }); }
       });
