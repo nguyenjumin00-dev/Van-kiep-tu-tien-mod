@@ -824,7 +824,6 @@
         tb: bagItems.filter(function (it) { return it && it.loai === 'tran_ban'; }).sort(function (a, b) { return ((a.tran_phap && a.tran_phap.kieu === 'phong_ho') ? -1 : 0) - ((b.tran_phap && b.tran_phap.kieu === 'phong_ho') ? -1 : 0) || (b.pham_cap || 1) - (a.pham_cap || 1); }).shift() || null,
         dan: bagItems.filter(function (it) { return it && it.loai === 'dan_duoc' && ((it.hoi_phuc && it.hoi_phuc.khi_huyet) || it.khi_huyet || /huyet|sinh|linh|phuc|hoan|tu|thanh/i.test(it.id)); }).sort(function (a, b) { return (b.pham_cap || 1) - (a.pham_cap || 1); }).shift() || null
       };
-      };
       var box = el('div', 'padding:8px;border:2px solid #b45309;border-radius:6px;background:#fef3c7;display:grid;gap:6px;');
       box.append(el('div', 'font-weight:700;color:#92400e;', '⚡ ĐỘ KIẾP: ' + dk.ten + ' (Đạo ' + dk.dao + '/3)'), el('div', 'font-size:11.5px;', 'Khí huyết thật: ' + num(dk.hp) + '/' + num(dk.maxHp) + ' · Sát thương đạo này: ' + num(dk.dmg[dk.dao - 1] || 0)));
       var rA = el('div', 'display:grid;grid-template-columns:1fr 1fr;gap:4px;');
@@ -1078,10 +1077,10 @@
         })
       ] });
     }
-         mod.addContent({ 'vat_pham/doc_hanh_tam_bao.yaml': new Array(
+             mod.addContent({ 'vat_pham/doc_hanh_tam_bao.yaml': new Array(
       { id: KIEM_ID, ten: 'Huyết Ngục Ma Kiếm', loai: 'phap_khi', pham_cap: 1, canh_gioi: 0, he: new Array('am'), hinh: new Array('X', 'X', 'X'), gia: 25, tag: new Array('kiem', 'ma', 'nghich'), bi_dong: { an_tuc: 8 }, chieu: { ten: 'Huyết Ảnh Ma Trảm', phi: 1, hoi: 0, uy: 1, dang: 'cong' }, mo_ta: 'Ma bảo sát phạt: Chỉ khi Kết liễu sau trận mới nuốt tàn hồn hồi HP & tích linh tính.' },
       { id: GIAP_ID, ten: 'Huyền U Ma Long Giáp', loai: 'phap_khi', pham_cap: 1, canh_gioi: 0, he: new Array('am'), hinh: new Array('XX', 'XX'), gia: 25, tag: new Array('the', 'ma', 'nghich'), bi_dong: { an_tuc: 8 }, chieu: { ten: 'Ma Long Hộ Thể', phi: 1, hoi: 0, uy: 1, dang: 'thu' }, mo_ta: 'Ma bảo hộ thân: Chịu đòn tích tầng Sát Khí giảm thương & phản kích; Kết liễu mới luyện hóa linh tính.' },
-                      text: 'Tại góc khuất ở {dia_danh}, một kẻ áo choàng đen bày ra quyển ngọc giản nhuốm máu, chữ cổ trên bìa ánh lên tia lửa tím: “Tử Viêm Ma Điển — thôn tu vi thiên hạ, ngươi dám tu chăng?”\n',
+      { id: CP_ID, ten: 'Tử Viêm Ma Điển', loai: 'cong_phap', pham_cap: 1, canh_gioi: 0, he: new Array('am'), hinh: new Array('XX', 'XX', 'XX'), gia: 25, tag: new Array('ma', 'nghich'), linh_luc: 0.46, toc_do: 0.06, bi_dong: { an_tuc: 8 }, mo_ta: 'Thái cổ ma điển: Kết liễu địch sau trận sẽ thôn phệ tu vi địch theo chênh lệch cảnh giới & tích linh tính.' }
     ) });
         mod.addContent({ 'su_kien/doc_hanh_ky_ngo.yaml': [
            {
