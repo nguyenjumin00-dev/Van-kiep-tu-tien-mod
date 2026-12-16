@@ -76,25 +76,29 @@
       }).catch(function () { if (manual) toast('Lỗi kết nối GitHub.'); });
   }
     var MODDER_SECRET = '051000';
-      function ensureKvFxCss() {
+        function ensureKvFxCss() {
     if (!document.head || document.getElementById('td-dh-kv-fx')) return;
     var st = document.createElement('style'); st.id = 'td-dh-kv-fx';
-    st.textContent = '@keyframes tdDhTienGlow{0%,100%{box-shadow:0 2px 6px rgba(0,0,0,.55),0 0 9px rgba(245,158,11,.65),inset 0 1px 0 rgba(254,240,138,.85),inset 0 -2px 3px rgba(69,10,10,.75)}50%{box-shadow:0 2px 8px rgba(0,0,0,.6),0 0 15px rgba(251,191,36,.95),inset 0 1px 0 #fff,inset 0 -2px 3px rgba(69,10,10,.8)}}' +
+    st.textContent = '@keyframes tdDhSweep{0%{transform:translateX(-140%) skewX(-24deg)}45%,100%{transform:translateX(260%) skewX(-24deg)}}' +
+      '@keyframes tdDhTienGlow{0%,100%{box-shadow:0 3px 7px rgba(0,0,0,.6),0 0 10px rgba(245,158,11,.7),inset 0 0 0 1.5px rgba(254,240,138,.55)}50%{box-shadow:0 3px 9px rgba(0,0,0,.65),0 0 17px rgba(251,191,36,.95),inset 0 0 0 1.5px #fff}}' +
+      '.td-dh-plaque{position:relative;overflow:hidden;outline:1px solid rgba(0,0,0,.45);outline-offset:-3px}' +
       '.td-dh-tier-tien{will-change:box-shadow;animation:tdDhTienGlow 2.8s ease-in-out infinite!important}' +
-      '.td-dh-tier-than{box-shadow:0 2px 5px rgba(0,0,0,.48),0 0 8px rgba(168,85,247,.5),inset 0 1px 0 rgba(243,232,255,.55),inset 0 -2px 3px rgba(46,16,101,.75)!important}' +
-      '.td-dh-tier-thanh{box-shadow:0 2px 5px rgba(0,0,0,.45),0 0 7px rgba(56,189,248,.42),inset 0 1px 0 rgba(224,242,254,.5),inset 0 -2px 3px rgba(23,37,84,.75)!important}' +
-      '.td-dh-tier-dia{box-shadow:0 2px 4px rgba(0,0,0,.42),0 0 6px rgba(52,211,153,.35),inset 0 1px 0 rgba(220,252,231,.45),inset 0 -2px 3px rgba(5,46,22,.75)!important}' +
-      '.td-dh-txt-tien{color:#fef08a!important;text-shadow:0 1px 0 #78350f,0 2px 3px rgba(0,0,0,.95),0 0 7px rgba(250,204,21,.75)!important;letter-spacing:.3px}' +
-      '.td-dh-txt-than{color:#f3e8ff!important;text-shadow:0 1px 0 #3b0764,0 2px 3px rgba(0,0,0,.9),0 0 6px rgba(192,132,252,.65)!important;letter-spacing:.25px}' +
-      '.td-dh-txt-thanh{color:#e0f2fe!important;text-shadow:0 1px 0 #1e3a8a,0 2px 2px rgba(0,0,0,.88),0 0 5px rgba(56,189,248,.55)!important;letter-spacing:.2px}' +
-      '.td-dh-txt-dia{color:#dcfce7!important;text-shadow:0 1px 0 #14532d,0 2px 2px rgba(0,0,0,.85)!important;letter-spacing:.2px}';
+      '.td-dh-tier-tien::after{content:"";position:absolute;top:0;left:0;width:42%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,251,235,.48),transparent);pointer-events:none;will-change:transform;animation:tdDhSweep 3.4s ease-in-out infinite}' +
+      '.td-dh-tier-than{box-shadow:0 2px 6px rgba(0,0,0,.52),0 0 9px rgba(168,85,247,.52),inset 0 0 0 1.5px rgba(243,232,255,.35)!important}' +
+      '.td-dh-tier-thanh{box-shadow:0 2px 5px rgba(0,0,0,.48),0 0 7px rgba(56,189,248,.45),inset 0 0 0 1.5px rgba(224,242,254,.32)!important}' +
+      '.td-dh-tier-dia{box-shadow:0 2px 5px rgba(0,0,0,.45),0 0 6px rgba(52,211,153,.38),inset 0 0 0 1.5px rgba(220,252,231,.28)!important}' +
+      '.td-dh-txt-tien{color:#fef08a!important;text-shadow:0 1px 0 #78350f,0 2px 3px rgba(0,0,0,.98),0 0 8px rgba(250,204,21,.85)!important;letter-spacing:.35px}' +
+      '.td-dh-txt-than{color:#f3e8ff!important;text-shadow:0 1px 0 #3b0764,0 2px 3px rgba(0,0,0,.95),0 0 7px rgba(192,132,252,.7)!important;letter-spacing:.3px}' +
+      '.td-dh-txt-thanh{color:#e0f2fe!important;text-shadow:0 1px 0 #1e3a8a,0 2px 2px rgba(0,0,0,.92),0 0 5px rgba(56,189,248,.6)!important;letter-spacing:.25px}' +
+      '.td-dh-txt-dia{color:#dcfce7!important;text-shadow:0 1px 0 #14532d,0 2px 2px rgba(0,0,0,.9)!important;letter-spacing:.25px}' +
+      '.td-dh-seal{padding:1px 4px;border-radius:3px;font-size:8.5px;font-weight:700;background:rgba(0,0,0,.42);border:1px solid currentColor;letter-spacing:.4px;flex-shrink:0}';
     document.head.appendChild(st);
   }
   var KV_TIER = {
-    tien: { ten: 'Tiên Phẩm', mau: '#fef08a', sub: '#fde68a', txtCls: 'td-dh-txt-tien', cls: 'td-dh-tier-tien', nen: 'linear-gradient(135deg,#7f1d1d 0%,#b91c1c 48%,#d97706 100%)', vien: '#fbbf24', bong: '0 2px 7px rgba(0,0,0,.55),0 0 11px rgba(245,158,11,.7),inset 0 1px 0 rgba(254,240,138,.85)' },
-    than: { ten: 'Thần Phẩm', mau: '#f3e8ff', sub: '#e9d5ff', txtCls: 'td-dh-txt-than', cls: 'td-dh-tier-than', nen: 'linear-gradient(135deg,#3b0764 0%,#6b21a8 52%,#7e22ce 100%)', vien: '#c084fc', bong: '0 2px 5px rgba(0,0,0,.48),0 0 8px rgba(168,85,247,.5),inset 0 1px 0 rgba(243,232,255,.55)' },
-    thanh: { ten: 'Thánh Phẩm', mau: '#e0f2fe', sub: '#bae6fd', txtCls: 'td-dh-txt-thanh', cls: 'td-dh-tier-thanh', nen: 'linear-gradient(135deg,#1e3a8a 0%,#1d4ed8 55%,#0284c7 100%)', vien: '#38bdf8', bong: '0 2px 5px rgba(0,0,0,.45),0 0 7px rgba(56,189,248,.42),inset 0 1px 0 rgba(224,242,254,.5)' },
-    dia: { ten: 'Địa Phẩm', mau: '#dcfce7', sub: '#bbf7d0', txtCls: 'td-dh-txt-dia', cls: 'td-dh-tier-dia', nen: 'linear-gradient(135deg,#14532d 0%,#15803d 55%,#0d9488 100%)', vien: '#34d399', bong: '0 2px 4px rgba(0,0,0,.42),0 0 6px rgba(52,211,153,.35),inset 0 1px 0 rgba(220,252,231,.45)' }
+    tien: { ten: 'Tiên Phẩm', trien: 'TIÊN', mau: '#fef08a', sub: '#fde68a', txtCls: 'td-dh-txt-tien', cls: 'td-dh-plaque td-dh-tier-tien', nen: 'repeating-linear-gradient(45deg,rgba(255,255,255,.05) 0 4px,transparent 4px 10px),linear-gradient(135deg,#6b1414 0%,#b91c1c 45%,#d97706 100%)', vien: '#fbbf24', bong: '0 3px 8px rgba(0,0,0,.6),0 0 12px rgba(245,158,11,.75)' },
+    than: { ten: 'Thần Phẩm', trien: 'THẦN', mau: '#f3e8ff', sub: '#e9d5ff', txtCls: 'td-dh-txt-than', cls: 'td-dh-plaque td-dh-tier-than', nen: 'repeating-linear-gradient(45deg,rgba(255,255,255,.04) 0 4px,transparent 4px 10px),linear-gradient(135deg,#2e0652 0%,#6b21a8 52%,#7e22ce 100%)', vien: '#c084fc', bong: '0 2px 6px rgba(0,0,0,.52),0 0 9px rgba(168,85,247,.52)' },
+    thanh: { ten: 'Thánh Phẩm', trien: 'THÁNH', mau: '#e0f2fe', sub: '#bae6fd', txtCls: 'td-dh-txt-thanh', cls: 'td-dh-plaque td-dh-tier-thanh', nen: 'repeating-linear-gradient(45deg,rgba(255,255,255,.04) 0 4px,transparent 4px 10px),linear-gradient(135deg,#172e6e 0%,#1d4ed8 55%,#0284c7 100%)', vien: '#38bdf8', bong: '0 2px 5px rgba(0,0,0,.48),0 0 7px rgba(56,189,248,.45)' },
+    dia: { ten: 'Địa Phẩm', trien: 'ĐỊA', mau: '#dcfce7', sub: '#bbf7d0', txtCls: 'td-dh-txt-dia', cls: 'td-dh-plaque td-dh-tier-dia', nen: 'repeating-linear-gradient(45deg,rgba(255,255,255,.04) 0 4px,transparent 4px 10px),linear-gradient(135deg,#0f3f22 0%,#15803d 55%,#0d9488 100%)', vien: '#34d399', bong: '0 2px 5px rgba(0,0,0,.45),0 0 6px rgba(52,211,153,.38)' }
   };
   // --- [KHỐI 2/11] ---
     var KHI_VAN = [
@@ -628,9 +632,12 @@
       var phi = soLan < 2 ? 0 : (500 * Math.pow(2, soLan - 2)), ttKv = list[0], ttTr = KV_TIER[ttKv.tier] || KV_TIER.thanh;
             var f1 = el('div', 'padding:8px;border:1.5px solid ' + ttTr.vien + ';border-left:4px solid ' + ttTr.vien + ';border-radius:6px;background:' + ttTr.nen + ';' + (ttTr.bong ? 'box-shadow:' + ttTr.bong + ';' : '') + 'display:grid;gap:5px;');
       if (ttTr.cls) f1.className = ttTr.cls;
-      var t1Title = el('div', 'font-weight:700;font-size:13.5px;color:' + ttTr.mau + ';', '★ ' + ttKv.ten);
+            var t1Row = el('div', 'display:flex;align-items:center;justify-content:space-between;gap:6px;');
+      var t1Title = el('span', 'font-weight:700;font-size:13.5px;color:' + ttTr.mau + ';', '★ ' + ttKv.ten);
       if (ttTr.txtCls) t1Title.className = ttTr.txtCls;
-      f1.append(el('div', 'font-weight:700;font-size:10.5px;color:' + (ttTr.sub || '#fef3c7') + ';opacity:.92;', '✦ TIÊN THIÊN KHÍ VẬN (Khởi đầu kiếp · ' + ttTr.ten + ')'), t1Title,
+      var t1Seal = el('span', 'color:' + ttTr.mau + ';', ttTr.trien || ''); t1Seal.className = 'td-dh-seal';
+      t1Row.append(t1Title, t1Seal);
+      f1.append(el('div', 'font-weight:700;font-size:10.5px;color:' + (ttTr.sub || '#fef3c7') + ';opacity:.92;', '✦ TIÊN THIÊN KHÍ VẬN (Khởi đầu kiếp · ' + ttTr.ten + ')'), t1Row,
         el('div', 'font-size:11px;color:#f8fafc;text-shadow:0 1px 2px rgba(0,0,0,.75);', ttKv.moTa),
         btn(phi === 0 ? ('🎲 Nghịch Thiên Cải Mệnh (Free ' + Math.max(0, 2 - soLan) + '/2)') : ('🎲 Nghịch Thiên Cải Mệnh (' + num(phi) + ' LT)'), function () { TT.game.modAction(MOD_ID, 'dh_quay_kv', {}); redraw(); }, true));
       if (CFG.modderUnlocked) {
@@ -644,9 +651,11 @@
       htList.forEach(function (kv) {
         var tr = KV_TIER[kv.tier] || KV_TIER.thanh, bx = el('div', 'padding:6px 8px;border:1.5px solid ' + tr.vien + ';border-left:4px solid ' + tr.vien + ';border-radius:5px;background:' + tr.nen + ';' + (tr.bong ? 'box-shadow:' + tr.bong + ';' : '') + 'display:grid;gap:2px;');
         if (tr.cls) bx.className = tr.cls;
-        var hTitle = el('div', 'font-weight:700;font-size:12px;color:' + tr.mau + ';', '• ' + kv.ten + ' (' + tr.ten + ')');
+        var hRow = el('div', 'display:flex;align-items:center;justify-content:space-between;gap:6px;');
+        var hTitle = el('span', 'font-weight:700;font-size:12px;color:' + tr.mau + ';', '• ' + kv.ten);
         if (tr.txtCls) hTitle.className = tr.txtCls;
-        bx.append(hTitle, el('div', 'font-size:10.5px;color:#f8fafc;text-shadow:0 1px 2px rgba(0,0,0,.7);', kv.moTa));
+        var hSeal = el('span', 'color:' + tr.mau + ';', tr.trien || ''); hSeal.className = 'td-dh-seal';
+        hRow.append(hTitle, hSeal); bx.append(hRow, el('div', 'font-size:10.5px;color:#f8fafc;text-shadow:0 1px 2px rgba(0,0,0,.7);', kv.moTa));
         f2.append(bx);
       });
       body.append(f1, f2);
@@ -664,11 +673,12 @@
       var grid = el('div', 'display:grid;grid-template-columns:1fr 1fr;gap:5px;max-height:175px;overflow-y:auto;padding:3px;');
       filtered.forEach(function (x) {
         var xt = KV_TIER[x.tier] || KV_TIER.thanh, isOwn = owned.has(x.id), isPick = kvInspectId === x.id;
-        var xb = btn((isOwn ? '★ ' : '') + x.ten, function () { kvInspectId = x.id; redraw(); }, isPick);
-        xb.style.borderColor = isPick ? '#fff' : xt.vien; xb.style.borderWidth = isPick ? '2px' : '1.5px'; xb.style.fontSize = '10.5px'; xb.style.background = xt.nen; xb.style.color = xt.mau;
-        if (xt.bong) xb.style.boxShadow = xt.bong;
+        var xb = btn('', function () { kvInspectId = x.id; redraw(); }, isPick);
+        xb.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:4px;padding:6px 7px;border-radius:5px;cursor:pointer;font-size:10.5px;font-weight:700;touch-action:manipulation;text-align:left;border:' + (isPick ? '2px solid #fff;' : ('1.5px solid ' + xt.vien + ';')) + 'background:' + xt.nen + ';color:' + xt.mau + ';' + (xt.bong ? 'box-shadow:' + xt.bong + ';' : '');
         xb.className = [xt.cls, xt.txtCls].filter(Boolean).join(' ');
-        grid.append(xb);
+        var sNm = el('span', 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap;', (isOwn ? '★ ' : '') + x.ten);
+        var sTg = el('span', 'color:' + xt.mau + ';', xt.trien || ''); sTg.className = 'td-dh-seal';
+        xb.append(sNm, sTg); grid.append(xb);
       });
       var inspKv = KHI_VAN.find(function (x) { return x.id === kvInspectId; }) || filtered[0] || ttKv;
       var iTr = KV_TIER[inspKv.tier] || KV_TIER.thanh;
