@@ -1031,9 +1031,9 @@
             { id: CP_ID, ten: 'Tử Viêm Ma Điển', loai: 'cong_phap', pham_cap: 1, canh_gioi: 0, he: ['am'], hinh: ['XX', 'XX', 'XX'], gia: 25, tag: ['ma', 'nghich'], linh_luc: 0.55, toc_do: 0.08, bi_dong: { an_tuc: 8 }, mo_ta: 'Thái cổ ma công: Kết liễu địch sau trận sẽ thôn phệ tu vi địch theo chênh lệch cảnh giới & tích linh tính.' }
     ] });
         mod.addContent({ 'su_kien/doc_hanh_ky_ngo.yaml': [
-      {
+           {
         id: 'ev.doc_hanh_bia_da_co', kind: 'su_kien', ten: 'Cổ Bi Vô Tự',
-        tags: { noi: new Array('bi_canh', 'son_mach', 'hoang_nguyen'), canh_gioi: new Array(0, 5), tinh_chat: new Array('co_duyen') },
+        tags: { noi: new Array('bi_canh', 'di_tich'), canh_gioi: new Array(0, 5), tinh_chat: new Array('co_duyen') },
         weight: 4, limits: { moi_run: 1 }, requires: { not_flag: 'dh_ev_bia_da_done' },
         text: 'Bên vách núi phủ sương tại {dia_danh} dựng một tấm bia đá rêu phong, mặt bia không khắc tên nhưng ẩn hiện những đường đạo văn cổ xưa tự xoay chuyển theo nhịp thở của ngươi.\n',
         choices: [
@@ -1042,13 +1042,13 @@
             failure: [{ flag: 'dh_ev_bia_da_done' }, { injury: 1 }, { time: 0.02 }, { log: 'Đạo văn quá thâm sâu, thần thức chấn động khiến ngươi hộc một ngụm máu.' }] },
           { text: 'Dùng khí vận cảm ứng cơ duyên', check: { chi_so: 'khi_van', do_kho: '+4' },
             success: [{ flag: 'dh_ev_bia_da_done' }, { flag: 'dh_kn_bia_da' }, { time: 0.01 }, { log: 'Khí vận hộ thân hòa nhịp cùng cổ bi, một luồng linh quang giáng xuống bản nguyên!' }],
-            failure: [{ flag: 'dh_ev_bia_da_done' }, { linh_thach: { bac: 2 } }, { log: 'Cổ bi lặng im, chỉ rơi ra vài viên linh thạch cổ từ khe đá dưới chân.' }] },
+            failure: [{ flag: 'dh_ev_bia_da_done' }, { linh_thach: 80 }, { log: 'Cổ bi lặng im, chỉ rơi ra vài viên linh thạch cổ từ khe đá dưới chân.' }] },
           { text: 'Chắp tay bái biệt rồi đi', effects: [{ log: 'Ngươi cúi đầu trước cổ bi rồi tiếp tục hành trình.' }] }
         ]
       },
       {
         id: 'ev.doc_hanh_tan_hon_ma_ton', kind: 'su_kien', ten: 'Tàn Hồn Ma Tôn',
-        tags: { noi: new Array('bi_canh', 'hoang_mac', 'rung_ram'), canh_gioi: new Array(0, 5), tinh_chat: new Array('co_duyen', 'nguy_hiem') },
+        tags: { noi: new Array('bi_canh', 'di_tich'), canh_gioi: new Array(0, 5), tinh_chat: new Array('co_duyen', 'nguy_hiem') },
         weight: 4, limits: { moi_run: 1 }, requires: { not_flag: 'dh_ev_ma_kiem_done' },
         vars: { thu_hon: { from: 'enemy', tag: new Array('ta_vat'), canh_gioi: new Array(0, 0), theo_dia_hinh: false } },
         text: 'Sâu trong khe núi đỏ thẫm ở {dia_danh}, một thanh huyết kiếm cắm ngập vào tảng đá đen, sát khí ngút trời. Một luồng tàn hồn gầm lên: “Kẻ phàm tục, dám chạm vào Huyết Ngục Ma Kiếm của bản tôn?”\n',
@@ -1062,7 +1062,7 @@
       },
       {
         id: 'ev.doc_hanh_long_cot_ma_uyen', kind: 'su_kien', ten: 'Ma Uyên Long Cốt',
-        tags: { noi: new Array('bi_canh', 'ho_nuoc', 'son_mach'), canh_gioi: new Array(0, 5), tinh_chat: new Array('co_duyen', 'nguy_hiem') },
+        tags: { noi: new Array('bi_canh', 'di_tich'), canh_gioi: new Array(0, 5), tinh_chat: new Array('co_duyen', 'nguy_hiem') },
         weight: 4, limits: { moi_run: 1 }, requires: { not_flag: 'dh_ev_ma_giap_done' },
         vars: { yeu_thu: { from: 'enemy', tag: new Array('ta_vat'), canh_gioi: new Array(0, 0), theo_dia_hinh: false } },
         text: 'Dưới đáy vực sâu tại {dia_danh} nằm vắt ngang bộ hài cốt Hắc Long dài trăm trượng. Giữa xương ức rồng còn khảm bộ Huyền U Ma Long Giáp tỏa hắc khí cuồn cuộn.\n',
@@ -1074,7 +1074,7 @@
           { text: 'Không trêu vào ma vật', effects: [{ log: 'Ngươi quay đầu rời khỏi đáy vực âm u.' }] }
         ]
       },
-      {
+            {
         id: 'ev.doc_hanh_huyet_ngoc_gian', kind: 'su_kien', ten: 'Huyết Ngọc Ma Điển',
         tags: { noi: new Array('thanh', 'tran', 'bi_canh'), canh_gioi: new Array(0, 5), tinh_chat: new Array('co_duyen') },
         weight: 4, limits: { moi_run: 1 }, requires: { not_flag: 'dh_ev_ma_dien_done' },
@@ -1083,8 +1083,8 @@
           { text: 'Cưỡng ép đọc tâm pháp trên ngọc giản', check: { chi_so: 'ngo_tinh', do_kho: '+4' },
             success: [{ flag: 'dh_ev_ma_dien_done' }, { add_item: CP_ID }, { tu_vi: 0.3 }, { nghiep: 1 }, { log: 'Ngộ tính siêu phàm giúp ngươi khắc trọn ma quyết vào tâm, kẻ áo đen cười lớn rồi biến mất, để lại Tử Viêm Ma Điển.' }],
             failure: [{ flag: 'dh_ev_ma_dien_done' }, { injury: 1 }, { log: 'Tâm pháp ma đạo rối loạn khiến khí huyết nghịch hành, kẻ áo đen đã biến mất tự lúc nào.' }] },
-          { text: 'Bỏ linh thạch mua đứt ma điển', requires: { linh_thach: { bac: 3 } },
-            effects: [{ flag: 'dh_ev_ma_dien_done' }, { linh_thach: { bac: -3 } }, { add_item: CP_ID }, { nghiep: 1 }, { log: 'Kẻ áo đen nhận linh thạch, ném Tử Viêm Ma Điển vào tay ngươi rồi hòa vào bóng tối.' }] },
+          { text: 'Bỏ 300 linh thạch mua đứt ma điển', requires: { linh_thach: 300 },
+            effects: [{ flag: 'dh_ev_ma_dien_done' }, { linh_thach: -300 }, { add_item: CP_ID }, { nghiep: 1 }, { log: 'Kẻ áo đen nhận linh thạch, ném Tử Viêm Ma Điển vào tay ngươi rồi hòa vào bóng tối.' }] },
           { text: 'Phủi áo bỏ đi', effects: [{ log: 'Ngươi không ngoái đầu, bước nhanh khỏi góc tối.' }] }
         ]
       },
@@ -1095,10 +1095,8 @@
         vars: { lao: { from: 'ten', goi: 'lao' } },
         text: 'Bên quán trà ven đường tại {dia_danh}, {lao.hoa} mắt mù gõ nhẹ chén sứ, gọi trúng đạo hiệu của ngươi: “Độc hành trên con đường nghịch thiên này, tiểu hữu muốn xin một quẻ cải mệnh chăng?”\n',
         choices: [
-          { text: 'Mời lão một chén linh trà, cầu xin chỉ điểm', requires: { linh_thach: { bac: 2 } },
-            effects: [{ flag: 'dh_ev_thien_co_done' }, { flag: 'dh_kn_thien_co' }, { linh_thach: { bac: -2 } }, { say: { ai: '{lao}', text: 'Thiên cơ đã mở, một tia khí vận mới đã gieo vào mệnh cách của ngươi rồi.' } }, { log: 'Uống cạn chén trà, ngươi cảm thấy khí vận quanh thân bỗng sáng rực lên!' }] },
-          { text: 'Cười nhạt bảo mệnh do ta định, không do trời',
-            effects: [{ flag: 'dh_ev_thien_co_done' }, { flag: 'dh_kn_nghich_thien' }, { say: { ai: '{lao}', text: 'Hảo một câu mệnh do ta định! Khí phách này đáng thưởng.' } }, { log: 'Đạo tâm của ngươi kiên định hơn hẳn sau lời đối đáp.' }] },
+          { text: 'Mời lão một chén linh trà (50 LT), cầu xin chỉ điểm', requires: { linh_thach: 50 },
+            effects: [{ flag: 'dh_ev_thien_co_done' }, { flag: 'dh_kn_thien_co' }, { linh_thach: -50 }, { say: { ai: '{lao}', text: 'Thiên cơ đã mở, một tia khí vận mới đã gieo vào mệnh cách của ngươi rồi.' } }, { log: 'Uống cạn chén trà, ngươi cảm thấy khí vận quanh thân bỗng sáng rực lên!' }] },
           { text: 'Chắp tay chào rồi rời đi', effects: [{ log: 'Ngươi gật đầu chào lão giả rồi hòa vào dòng người.' }] }
         ]
       }
