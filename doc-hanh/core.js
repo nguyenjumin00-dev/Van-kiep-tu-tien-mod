@@ -1081,7 +1081,7 @@
          mod.addContent({ 'vat_pham/doc_hanh_tam_bao.yaml': new Array(
       { id: KIEM_ID, ten: 'Huyết Ngục Ma Kiếm', loai: 'phap_khi', pham_cap: 1, canh_gioi: 0, he: new Array('am'), hinh: new Array('X', 'X', 'X'), gia: 25, tag: new Array('kiem', 'ma', 'nghich'), bi_dong: { an_tuc: 8 }, chieu: { ten: 'Huyết Ảnh Ma Trảm', phi: 1, hoi: 0, uy: 1, dang: 'cong' }, mo_ta: 'Ma bảo sát phạt: Chỉ khi Kết liễu sau trận mới nuốt tàn hồn hồi HP & tích linh tính.' },
       { id: GIAP_ID, ten: 'Huyền U Ma Long Giáp', loai: 'phap_khi', pham_cap: 1, canh_gioi: 0, he: new Array('am'), hinh: new Array('XX', 'XX'), gia: 25, tag: new Array('the', 'ma', 'nghich'), bi_dong: { an_tuc: 8 }, chieu: { ten: 'Ma Long Hộ Thể', phi: 1, hoi: 0, uy: 1, dang: 'thu' }, mo_ta: 'Ma bảo hộ thân: Chịu đòn tích tầng Sát Khí giảm thương & phản kích; Kết liễu mới luyện hóa linh tính.' },
-      { id: CP_ID, ten: 'Tử Viêm Ma Điển', loai: 'cong_phap', pham_cap: 1, canh_gioi: 0, he: new Array('am'), hinh: new Array('XX', 'XX', 'XX'), gia: 25, tag: new Array('ma', 'nghich'), linh_luc: 0.35, toc_do: 0.06, bi_dong: { an_tuc: 8 }, mo_ta: 'Thái cổ ma công: Kết liễu địch sau trận sẽ thôn phệ tu vi địch theo chênh lệch cảnh giới & tích linh tính.' }
+                      text: 'Tại góc khuất ở {dia_danh}, một kẻ áo choàng đen bày ra quyển ngọc giản nhuốm máu, chữ cổ trên bìa ánh lên tia lửa tím: “Tử Viêm Ma Điển — thôn tu vi thiên hạ, ngươi dám tu chăng?”\n',
     ) });
         mod.addContent({ 'su_kien/doc_hanh_ky_ngo.yaml': [
            {
@@ -1136,8 +1136,8 @@
           { text: 'Cưỡng ép đọc tâm pháp trên ngọc giản', check: { chi_so: 'ngo_tinh', do_kho: '+4' },
             success: [{ flag: 'dh_ev_ma_dien_done' }, { add_item: CP_ID }, { tu_vi: 0.3 }, { nghiep: 1 }, { log: 'Ngộ tính siêu phàm giúp ngươi khắc trọn ma quyết vào tâm, kẻ áo đen cười lớn rồi biến mất, để lại Tử Viêm Ma Điển.' }],
             failure: [{ flag: 'dh_ev_ma_dien_done' }, { injury: 1 }, { log: 'Tâm pháp ma đạo rối loạn khiến khí huyết nghịch hành, kẻ áo đen đã biến mất tự lúc nào.' }] },
-          { text: 'Bỏ 300 linh thạch mua đứt ma điển', requires: { linh_thach: 300 },
-            effects: [{ flag: 'dh_ev_ma_dien_done' }, { linh_thach: -300 }, { add_item: CP_ID }, { nghiep: 1 }, { log: 'Kẻ áo đen nhận linh thạch, ném Tử Viêm Ma Điển vào tay ngươi rồi hòa vào bóng tối.' }] },
+                    { text: 'Bỏ 200 linh thạch mua đứt ma điển', requires: { linh_thach: 200 },
+            effects: new Array({ flag: 'dh_ev_ma_dien_done' }, { linh_thach: -200 }, { add_item: CP_ID }, { nghiep: 1 }, { log: 'Kẻ áo đen nhận linh thạch, ném Tử Viêm Ma Điển vào tay ngươi rồi hòa vào bóng tối.' }) },
           { text: 'Phủi áo bỏ đi', effects: [{ log: 'Ngươi không ngoái đầu, bước nhanh khỏi góc tối.' }] }
         ]
       },
