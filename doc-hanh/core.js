@@ -1179,23 +1179,30 @@
     }
   }
     var bkLoai = 'all', bkTag = 'all', bkKw = '';
-  function tuXepKinhMachTheoHuong(run, huongId) {
+    function tuXepKinhMachTheoHuong(run, huongId) {
     var nv = run && run.nhanVat, km = TT.core && TT.core['character/kinh_mach'], mp = TT.content && TT.content.items;
     if (!nv || !nv.kinhMach || !km || !mp) return 0;
     var g = HUONG_TU_27.find(function (x) { return x.id === huongId; }) || HUONG_TU_27[0];
+    var kwDao = g.ten.replace(/^[✦★]\s*/, '').replace(/\s*\(.*\)$/, '').replace(/\s*Tu$/i, '').trim().toLowerCase();
     var bag = nv.tuiDo || {}, cands = new Array();
     Object.keys(bag).forEach(function (id) {
-      if (bag[id] <= 0) return;
+      var qty = Math.floor(Number(bag[id]) || 0); if (qty <= 0) return;
       var it = mp.get(id); if (!it || (it.loai !== 'cong_phap' && it.loai !== 'phap_khi')) return;
       var tgs = Array.isArray(it.tag) ? it.tag : new Array(), hes = Array.isArray(it.he) ? it.he : new Array();
-      var matchTag = g.tags.some(function (t) { return tgs.indexOf(t) !== -1; }), matchHe = g.he.some(function (h) { return hes.indexOf(h) !== -1; });
-      var score = (matchTag ? 1000 : 0) + (matchHe ? 300 : 0) + (Number(it.pham_cap) || 1) * 50 + (it.loai === 'cong_phap' ? 20 : 10);
-      cands.push({ id: id, score: score });
+      var tagHits = g.tags.filter(function (t) { return tgs.indexOf(t) !== -1; }).length;
+      var heHits = g.he.filter(function (h) { return hes.indexOf(h) !== -1; }).length;
+      var txt = (String(it.ten || '') + ' ' + String(it.mo_ta || '')).toLowerCase();
+      var kwHit = kwDao.length >= 2 && txt.indexOf(kwDao) !== -1 ? 1 : 0;
+      var power = (Number(it.pham_cap) || 1) * 80 + Math.round((Number(it.linh_luc) || 0) * 100) + (it.chieu ? 35 : 0) + (it.bi_dong ? 25 : 0);
+      var score = tagHits * 1200 + heHits * 450 + kwHit * 300 + power;
+      cands.push({ id: id, qty: qty, score: score });
     });
     cands.sort(function (a, b) { return b.score - a.score; });
     nv.kinhMach.manh = new Array();
     var placed = 0;
-    cands.forEach(function (c) { if (!km.tuDatManh(nv, TT.content, c.id)) placed++; });
+    cands.forEach(function (c) {
+      for (var i = 0; i < c.qty; i++) { if (!km.tuDatManh(nv, TT.content, c.id)) placed++; else break; }
+    });
     return placed;
   }
   function renderCamNangTab(body, run, redraw) {
