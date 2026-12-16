@@ -886,12 +886,12 @@
     if (mauGoc) {
       var kVoCau = '. . 5 4 f 4 5 . .\n. 4 3 2 1 2 3 4 .\n5 3 2 1 0 1 2 3 5\n4 2 1 0 0 0 1 2 4\ne 1 0 0 D 0 0 1 c\n4 2 1 0 0 0 1 2 4\n5 3 2 1 b 1 2 3 5\n. 4 3 2 1 2 3 4 .\n. . 5 4 d 4 5 . .';
       var kHonDon = '. . 5 5 4 f 4 5 5 . .\n. 4 3 3 2 1 2 3 3 4 .\n5 3 2 2 1 0 1 2 2 3 5\n5 3 2 1 0 0 0 1 2 3 5\n4 2 1 0 0 0 0 0 1 2 4\ne 1 0 0 0 D 0 0 0 1 c\n4 2 1 0 0 0 0 0 1 2 4\n5 3 2 1 0 0 0 1 2 3 5\n5 3 2 2 1 b 1 2 2 3 5\n. 4 3 3 2 1 2 3 3 4 .\n. . 5 5 4 d 4 5 5 . .';
-            mod.addContent({ 'the_chat/doc_hanh.yaml': [
-        Object.assign({}, mauGoc, { id: TC_VO_CAU, ten: 'Vô Cấu Linh Thể', ti_le: 4, gia_chon: 80, khuon: kVoCau, vung: undefined, dac_tinh: { toc_do: 0.25, khang_tam_ma: 0.2, khang_hieu_ung: 0.15, duoc_khang: 0.2 }, mo_ta: 'Cơ thể thanh tịnh vô cấu, linh lực +20%, đột phá +10%, kháng tâm ma +20%.' }),
-        Object.assign({}, mauGoc, { id: TC_HON_DON, ten: 'Hỗn Độn Thần Thể', ti_le: 3, gia_chon: 200, khuon: kHonDon, vung: undefined, dac_tinh: { toc_do: 0.4, khi_huyet: 2.0, ho_the: 0.1, khang_tam_ma: 0.3, uy_luc_he: { kim: 0.15, moc: 0.15, thuy: 0.15, hoa: 0.15, tho: 0.15, bang: 0.15, loi: 0.15, phong: 0.15, am: 0.15 } }, mo_ta: 'Bản nguyên Hỗn Độn, kinh mạch 11×11, khí huyết +200%, linh lực +35%, đột phá +15%.' })
+          mod.addContent({ 'the_chat/doc_hanh.yaml': [
+        Object.assign({}, mauGoc, { id: TC_VO_CAU, ten: 'Vô Cấu Linh Thể', ti_le: 4, gia_chon: 80, khuon: kVoCau, vung: undefined, dac_tinh: { toc_do: 0, khang_tam_ma: 0.2, khang_hieu_ung: 0.15, duoc_khang: 0.2 }, mo_ta: 'Cơ thể thanh tịnh vô cấu: tốc độ tu luyện đạt 200% với linh căn thường và 1000% khi mang Vô Linh Căn, linh lực +20%, đột phá +10%, kháng tâm ma +20%.' }),
+                Object.assign({}, mauGoc, { id: TC_HON_DON, ten: 'Hỗn Độn Thần Thể', ti_le: 3, gia_chon: 200, khuon: kHonDon, vung: undefined, dac_tinh: { toc_do: 0.4, khi_huyet: 2.0, ho_the: 0.1, khang_tam_ma: 0.3, uy_luc_he: { kim: 0.15, moc: 0.15, thuy: 0.15, hoa: 0.15, tho: 0.15, bang: 0.15, loi: 0.15, phong: 0.15, am: 0.15 } }, mo_ta: 'Bản nguyên Hỗn Độn, kinh mạch 11×11, khí huyết +200%, linh lực +35%, đột phá +15%.' })
       ] });
     }
-              var lcMau = mod.original('linh_can.ngu_hanh') || mod.original('linh_can.song');
+    var lcMau = mod.original('linh_can.ngu_hanh') || mod.original('linh_can.song');
     if (lcMau) {
       mod.addContent({ 'linh_can/doc_hanh.yaml': [
         Object.assign({}, lcMau, {
@@ -1009,9 +1009,22 @@
         if (kvs.some(function (x) { return x.maScale; }) && r && r.nhanVat && r.nhanVat.path === 'ta' && r.nhanVat.chiSo) r.nhanVat.chiSo.tam_ma = (Number(r.nhanVat.chiSo.tam_ma) || 0) + 2;
       });
             tt.on('craft', function (ev) { if (ev && ev.profession === 'luyen_dan' && getKvList().some(function (x) { return x.id === 'dan_thanh'; })) tt.game.modAction(MOD_ID, 'dh_dan_linh_ngo', { res: ev.result }); });
+            var syncVoCauSpeed = function (r, nv) {
+        if (!nv) return;
+        var d = getData(r), oldAdd = Number(d.voCauBonus) || 0;
+        if (oldAdd) { nv.tucTue = Math.max(0, Math.round(((Number(nv.tucTue) || 0) - oldAdd) * 1e4) / 1e4); d.voCauBonus = 0; }
+        if (nv.theChat !== TC_VO_CAU || !TT.core || !TT.core['character/character'] || !TT.content) return;
+        var cur = Number(TT.core['character/character'].tocDoTuLuyen(nv, TT.content)) || 0;
+        var target = (nv.linhCan && nv.linhCan.pham === 'vo') ? 10.0 : 2.0;
+        if (cur > 0 && Math.abs(cur - target) > 0.005) {
+          var newAdd = Math.max(0, Math.round(((target / cur) * (1 + (Number(nv.tucTue) || 0)) - 1 - (Number(nv.tucTue) || 0)) * 1e4) / 1e4);
+          if (newAdd > 0) { nv.tucTue = Math.round(((Number(nv.tucTue) || 0) + newAdd) * 1e4) / 1e4; d.voCauBonus = newAdd; }
+        }
+      };
       var prevSeed = '', prevLt = null, prevTm = null;
       tt.subscribe(function (st) {
         var r = st && st.run, nv = r && r.nhanVat; if (!nv || r.ketThuc) { prevLt = null; prevTm = null; return; }
+        syncVoCauSpeed(r, nv);
         var sd = String(r.seed || '') + '_k' + (r.kiep || 1), curLt = Number(nv.linhThach) || 0, curTm = Number(nv.chiSo && nv.chiSo.tam_ma) || 0;
         if (sd !== prevSeed || prevLt === null) { prevSeed = sd; prevLt = curLt; prevTm = curTm; return; }
         var kvs = getKvList(r), ltM = kvs.reduce(function (a, x) { return a * (x.ltMul || 1); }, 1);
