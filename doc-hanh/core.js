@@ -1157,16 +1157,18 @@
                 if (p && p !== document.body && p.children.length >= 2) { rowTc = p; break; }
               }
             }
-            if (rowTc && rowTc.parentElement) {
+                        if (rowTc && rowTc.parentElement) {
+              ensureKvFxCss();
               var rowKv = document.getElementById('td-dh-kv-row');
               if (!rowKv || rowKv.parentElement !== rowTc.parentElement) {
                 if (rowKv) rowKv.remove();
                 rowKv = rowTc.cloneNode(true); rowKv.id = 'td-dh-kv-row';
                 rowTc.parentElement.insertBefore(rowKv, rowTc);
               }
-               if (rowKv.children[0]) rowKv.children[0].textContent = 'Tiên thiên khí vận';
+              rowKv.className = (rowTc.className ? rowTc.className + ' ' : '') + (tr.cls || '');
+              rowKv.style.cssText = 'cursor:pointer;padding:4px 7px;margin:3px 0;border-radius:6px;border:1.5px solid ' + tr.vien + ';border-left:4px solid ' + tr.mau + ';background:' + tr.nen + ';' + (tr.bong ? 'box-shadow:' + tr.bong + ';' : '');
+              if (rowKv.children[0]) { rowKv.children[0].textContent = 'Tiên thiên khí vận'; rowKv.children[0].style.color = '#334155'; rowKv.children[0].style.fontWeight = '600'; }
               if (rowKv.children[1]) { rowKv.children[1].textContent = '✦ ' + kv.ten; rowKv.children[1].style.color = tr.mau; rowKv.children[1].style.fontWeight = '700'; }
-              rowKv.style.cursor = 'pointer';
               rowKv.onclick = function () { toast('✦ ' + kv.ten + ' (' + tr.ten + '): ' + kv.moTa); };
             }
           }
