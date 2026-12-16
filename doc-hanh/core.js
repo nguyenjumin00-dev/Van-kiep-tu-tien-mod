@@ -695,8 +695,8 @@
       }
       f3.append(filterRow, grid.children.length ? grid : el('div', 'font-size:11px;color:#64748b;text-align:center;padding:8px;', 'Không tìm thấy khí vận phù hợp.'), descBox);
       var f4 = el('div', 'padding:8px;border:1px dashed #0f766e;border-radius:6px;background:#f0fdfa;display:grid;gap:3px;font-size:10.5px;color:#134e4a;');
-            f4.append(el('div', 'font-weight:700;color:#0f766e;', '📖 CHÚ GIẢI PHẨM CẤP, TỶ LỆ & CÁCH NHẬN'),
-        el('div', '', '• Phẩm cấp theo màu: Hoàng kim chữ đỏ (Tiên Phẩm) · Tím (Thần Phẩm) · Xanh lam (Thánh Phẩm) · Xanh lục (Địa Phẩm).'),
+                        f4.append(el('div', 'font-weight:700;color:#0f766e;', '📖 CHÚ GIẢI PHẨM CẤP, TỶ LỆ & CÁCH NHẬN'),
+        el('div', '', '• Phẩm cấp theo màu: Đỏ hoàng kim chữ vàng (Tiên Phẩm) · Tím (Thần Phẩm) · Xanh lam (Thánh Phẩm) · Xanh lục (Địa Phẩm).'),
         el('div', '', '• Roll Tiên Thiên (đầu kiếp / Cải mệnh): Tiên 5% · Thần 15% · Thánh 35% · Địa 45% (Bảo hiểm Tiên Phẩm: ' + pity + '/20).'),
         el('div', '', '• Roll Hậu Thiên (đột phá đại cảnh giới / kỳ ngộ du phương): Thần 20% · Thánh 40% · Địa 40% (không ra Tiên Phẩm, tối đa 10 khí vận/kiếp).'),
         el('div', '', '• Cách nhận Tam Ma Bảo: Sở hữu [Ma Thần Giáng Thế] nhận trọn bộ đầu kiếp; các khí vận khác nhặt riêng lẻ qua kỳ ngộ Ma Đạo (Tâm ma ≥ 10 / tà tu) hoặc kế thừa qua Luân Hồi Ấn.'));
