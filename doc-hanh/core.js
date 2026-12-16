@@ -75,12 +75,23 @@
         else if (manual) toast('✔ Đang dùng bản mới nhất v' + MOD_VER);
       }).catch(function () { if (manual) toast('Lỗi kết nối GitHub.'); });
   }
-  var MODDER_SECRET = '051000';
-      var KV_TIER = {
-    tien: { ten: 'Tiên Phẩm', mau: '#b91c1c', nen: 'linear-gradient(135deg,#fde047 0%,#fef9c3 28%,#facc15 52%,#fef08a 76%,#eab308 100%)', vien: '#d97706', bong: '0 0 12px rgba(250,204,21,0.85),inset 0 0 8px rgba(255,255,255,0.9)' },
-    than: { ten: 'Thần Phẩm', mau: '#7e22ce', nen: '#faf5ff', vien: '#9333ea' },
-    thanh: { ten: 'Thánh Phẩm', mau: '#1d4ed8', nen: '#eff6ff', vien: '#2563eb' },
-    dia: { ten: 'Địa Phẩm', mau: '#15803d', nen: '#f0fdf4', vien: '#16a34a' }
+    var MODDER_SECRET = '051000';
+  function ensureKvFxCss() {
+    if (!document.head || document.getElementById('td-dh-kv-fx')) return;
+    var st = document.createElement('style'); st.id = 'td-dh-kv-fx';
+    st.textContent = '@keyframes tdDhTienFire{0%,100%{box-shadow:0 0 8px #f59e0b,0 0 18px rgba(239,68,68,.55),inset 0 0 8px rgba(254,240,138,.9);background-position:0% 50%}50%{box-shadow:0 0 14px #fbbf24,0 0 26px rgba(220,38,38,.8),inset 0 0 12px #fff;background-position:100% 50%}}' +
+      '@keyframes tdDhThanAura{0%,100%{box-shadow:0 0 6px rgba(168,85,247,.45),inset 0 0 6px rgba(233,213,255,.75)}50%{box-shadow:0 0 14px rgba(192,38,211,.75),0 0 22px rgba(147,51,234,.4),inset 0 0 10px #f3e8ff}}' +
+      '.td-dh-tier-tien{background-size:200% 200%!important;animation:tdDhTienFire 2.4s ease-in-out infinite!important}' +
+      '.td-dh-tier-than{animation:tdDhThanAura 2.8s ease-in-out infinite!important}' +
+      '.td-dh-tier-thanh{box-shadow:0 0 8px rgba(59,130,246,.38),inset 0 0 6px rgba(219,234,254,.85)!important}' +
+      '.td-dh-tier-dia{box-shadow:0 0 7px rgba(34,197,94,.32),inset 0 0 5px rgba(220,252,231,.85)!important}';
+    document.head.appendChild(st);
+  }
+  var KV_TIER = {
+    tien: { ten: 'Tiên Phẩm', mau: '#b91c1c', cls: 'td-dh-tier-tien', nen: 'linear-gradient(125deg,#fde047 0%,#fef9c3 25%,#f59e0b 50%,#fef08a 75%,#eab308 100%)', vien: '#d97706', bong: '0 0 12px rgba(250,204,21,0.85),inset 0 0 8px rgba(255,255,255,0.9)' },
+    than: { ten: 'Thần Phẩm', mau: '#7e22ce', cls: 'td-dh-tier-than', nen: 'linear-gradient(135deg,#faf5ff 0%,#f3e8ff 50%,#ede9fe 100%)', vien: '#9333ea', bong: '0 0 8px rgba(168,85,247,0.45)' },
+    thanh: { ten: 'Thánh Phẩm', mau: '#1d4ed8', cls: 'td-dh-tier-thanh', nen: 'linear-gradient(135deg,#eff6ff 0%,#dbeafe 55%,#e0f2fe 100%)', vien: '#2563eb', bong: '0 0 8px rgba(59,130,246,0.38)' },
+    dia: { ten: 'Địa Phẩm', mau: '#15803d', cls: 'td-dh-tier-dia', nen: 'linear-gradient(135deg,#f0fdf4 0%,#dcfce7 55%,#ecfdf5 100%)', vien: '#16a34a', bong: '0 0 7px rgba(34,197,94,0.32)' }
   };
   // --- [KHỐI 2/11] ---
     var KHI_VAN = [
@@ -577,10 +588,12 @@
       var b = btn(s[1], function () { CFG.bnSub = s[0]; saveCfg(); redraw(); }, CFG.bnSub === s[0]); b.style.padding = '5px 2px'; b.style.fontSize = '10.5px'; subBar.append(b);
     });
     body.append(subBar);
-    if (CFG.bnSub === 'kv') {
+        if (CFG.bnSub === 'kv') {
+      ensureKvFxCss();
       var list = getKvList(run), owned = new Set(list.map(function (x) { return x.id; })), soLan = Number(d.kvRolls) || 0, pity = Number(d.kvPity) || 0;
       var phi = soLan < 2 ? 0 : (500 * Math.pow(2, soLan - 2)), ttKv = list[0], ttTr = KV_TIER[ttKv.tier] || KV_TIER.thanh;
-            var f1 = el('div', 'padding:8px;border:1.5px solid ' + ttTr.vien + ';border-left:4px solid ' + ttTr.mau + ';border-radius:6px;background:' + ttTr.nen + ';' + (ttTr.bong ? 'box-shadow:' + ttTr.bong + ';' : '') + 'display:grid;gap:5px;');
+      var f1 = el('div', 'padding:8px;border:1.5px solid ' + ttTr.vien + ';border-left:4px solid ' + ttTr.mau + ';border-radius:6px;background:' + ttTr.nen + ';' + (ttTr.bong ? 'box-shadow:' + ttTr.bong + ';' : '') + 'display:grid;gap:5px;');
+      if (ttTr.cls) f1.className = ttTr.cls;
       f1.append(el('div', 'font-weight:700;font-size:11px;color:#475569;', '✦ TIÊN THIÊN KHÍ VẬN (Khởi đầu kiếp · ' + ttTr.ten + ')'),
         el('div', 'font-weight:700;font-size:13px;color:' + ttTr.mau + ';', '★ ' + ttKv.ten),
         el('div', 'font-size:11px;color:#1e293b;', ttKv.moTa),
@@ -595,11 +608,12 @@
       if (!htList.length) f2.append(el('div', 'font-size:11px;color:#64748b;', 'Chưa lĩnh ngộ thêm khí vận hậu thiên. Đột phá đại cảnh giới hoặc gặp kỳ ngộ du phương sẽ có cơ hội nhận thêm.'));
       htList.forEach(function (kv) {
         var tr = KV_TIER[kv.tier] || KV_TIER.thanh, bx = el('div', 'padding:5px 7px;border:1px solid ' + tr.vien + ';border-left:3.5px solid ' + tr.mau + ';border-radius:5px;background:' + tr.nen + ';display:grid;gap:2px;');
+        if (tr.cls) bx.className = tr.cls;
         bx.append(el('div', 'font-weight:700;color:' + tr.mau + ';', '• ' + kv.ten + ' (' + tr.ten + ')'), el('div', 'font-size:10.5px;color:#1e293b;', kv.moTa));
         f2.append(bx);
       });
       body.append(f1, f2);
-            var f3 = el('div', 'padding:8px;border:1.5px solid #0f766e;border-radius:6px;background:#fff;display:grid;gap:6px;');
+      var f3 = el('div', 'padding:8px;border:1.5px solid #0f766e;border-radius:6px;background:#fff;display:grid;gap:6px;');
       f3.append(el('div', 'font-weight:700;font-size:11px;color:#0f766e;', '🔍 TRA CỨU KHO KHÍ VẬN (' + KHI_VAN.length + ' Khí Vận)'));
       var filterRow = el('div', 'display:grid;grid-template-columns:1fr 1fr;gap:4px;');
       var selTier = el('select', 'width:100%;padding:5px;border:1px solid #0f766e;border-radius:4px;background:#f0fdfa;font-size:11px;font-weight:700;color:#134e4a;');
@@ -610,16 +624,17 @@
       filterRow.append(selTier, inpName);
       var kw = String(kvSearchKw || '').trim().toLowerCase();
       var filtered = KHI_VAN.filter(function (x) { return (kvTierFilter === 'all' || x.tier === kvTierFilter) && (!kw || x.ten.toLowerCase().indexOf(kw) !== -1 || x.moTa.toLowerCase().indexOf(kw) !== -1); });
-      var grid = el('div', 'display:grid;grid-template-columns:1fr 1fr;gap:4px;max-height:175px;overflow-y:auto;padding-right:2px;');
+      var grid = el('div', 'display:grid;grid-template-columns:1fr 1fr;gap:5px;max-height:175px;overflow-y:auto;padding:3px;');
       filtered.forEach(function (x) {
         var xt = KV_TIER[x.tier] || KV_TIER.thanh, isOwn = owned.has(x.id), isPick = kvInspectId === x.id;
         var xb = btn((isOwn ? '★ ' : '') + x.ten, function () { kvInspectId = x.id; redraw(); }, isPick);
-                xb.style.borderColor = xt.vien; xb.style.fontSize = '10.5px'; if (xt.bong) xb.style.boxShadow = xt.bong; if (!isPick) { xb.style.background = xt.nen; xb.style.color = xt.mau; }
+        xb.style.borderColor = xt.vien; xb.style.fontSize = '10.5px'; if (xt.bong) xb.style.boxShadow = xt.bong; if (!isPick) { xb.style.background = xt.nen; xb.style.color = xt.mau; if (xt.cls) xb.className = xt.cls; }
         grid.append(xb);
       });
       var inspKv = KHI_VAN.find(function (x) { return x.id === kvInspectId; }) || filtered[0] || ttKv;
       var iTr = KV_TIER[inspKv.tier] || KV_TIER.thanh;
       var descBox = el('div', 'padding:7px 8px;border:1.5px solid ' + iTr.vien + ';border-left:4px solid ' + iTr.mau + ';border-radius:5px;background:' + iTr.nen + ';' + (iTr.bong ? 'box-shadow:' + iTr.bong + ';' : '') + 'display:grid;gap:4px;');
+      if (iTr.cls) descBox.className = iTr.cls;
       descBox.append(el('div', 'font-weight:700;color:' + iTr.mau + ';', '📜 ' + inspKv.ten + ' — ' + iTr.ten), el('div', 'font-size:11px;color:#1e293b;', inspKv.moTa));
       if (CFG.modderUnlocked) {
         var mActs = el('div', 'display:grid;grid-template-columns:1fr 1fr;gap:4px;');
