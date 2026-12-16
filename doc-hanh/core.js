@@ -76,8 +76,8 @@
       }).catch(function () { if (manual) toast('Lỗi kết nối GitHub.'); });
   }
   var MODDER_SECRET = '051000';
-  var KV_TIER = {
-    tien: { ten: 'Tiên Phẩm', mau: '#b91c1c', nen: '#fef2f2', vien: '#dc2626' },
+    var KV_TIER = {
+    tien: { ten: 'Tiên Phẩm', mau: '#b91c1c', nen: '#fef08a', vien: '#ca8a04' },
     than: { ten: 'Thần Phẩm', mau: '#7e22ce', nen: '#faf5ff', vien: '#9333ea' },
     thanh: { ten: 'Thánh Phẩm', mau: '#1d4ed8', nen: '#eff6ff', vien: '#2563eb' },
     dia: { ten: 'Địa Phẩm', mau: '#15803d', nen: '#f0fdf4', vien: '#16a34a' }
@@ -175,14 +175,36 @@
     return d.kvList.map(function (id) { return KHI_VAN.find(function (x) { return x.id === id; }); }).filter(Boolean);
   }
   function getKv(run) { return getKvList(run)[0] || KHI_VAN[0]; }
-  // --- [KHỐI 3/11] ---
-  function applyKhiVanEffect(run, kvId) {
+    // --- [KHỐI 3/11] ---
+  var DI_TUONG_TIEN_PHAM = {
+    thien_menh: ['Tử khí đông lai ba vạn dặm, kim liên nở rộ giữa hư không!', 'Chư thiên tinh đẩu đồng loạt cúi đầu — Thiên Đạo hạ chiếu, ban mệnh [Thiên Mệnh Chi Tử]!'],
+    hon_nguyen: ['Thái sơ hỗn độn khai thiên tích địa, cửu khiếu linh quang quán thông nhật nguyệt!', 'Vạn đạo quy tông, ngũ hành tương sinh — [Hỗn Nguyên Đạo Thai] giáng lâm nhân gian!'],
+    ma_than: ['Huyết nguyệt hoành không, vạn ma triều bái, cửu u hoàng tuyền chấn động!', 'Ma uy cái thế, thôn thiên phệ địa — Thái Cổ [Ma Thần Giáng Thế]!']
+  };
+  function moDiTuongTienPham(kv, d) {
+    if (!kv || kv.tier !== 'tien' || !document.body) return;
+    if (d && d.lastDiTuongId === kv.id) return;
+    if (d) d.lastDiTuongId = kv.id;
+    var old = document.getElementById('td-dh-di-tuong'); if (old) old.remove();
+    var ov = el('div', 'position:fixed;inset:0;z-index:2147483647;background:rgba(15,10,5,.82);display:flex;align-items:center;justify-content:center;padding:16px;'); ov.id = 'td-dh-di-tuong';
+    var box = el('div', 'width:min(92vw,420px);background:linear-gradient(160deg,#fef9c3,#fde047 55%,#f59e0b);border:2.5px solid #b45309;border-radius:12px;padding:16px;box-shadow:0 0 36px rgba(250,204,21,.75);color:#991b1b;font-family:"Noto Serif",Georgia,serif;display:grid;gap:9px;text-align:center;');
+    var loi = DI_TUONG_TIEN_PHAM[kv.id] || ['Kim quang vạn trượng xé toạc cửu tiêu, thiên địa đồng chúc!', 'Tiên Phẩm Khí Vận [' + kv.ten + '] hiển thế!'];
+    box.append(el('div', 'font-size:12px;font-weight:700;letter-spacing:1.2px;color:#92400e;', '✦ THIÊN ĐỊA DỊ TƯỢNG · TIÊN PHẨM GIÁNG THẾ ✦'),
+      el('div', 'font-size:18px;font-weight:700;color:#b91c1c;text-shadow:0 1px 0 #fef08a;', '【 ' + kv.ten + ' 】'),
+      el('div', 'font-size:12.5px;font-style:italic;line-height:1.5;color:#7f1d1d;', '“' + loi[0] + '”'),
+      el('div', 'font-size:12px;font-weight:600;line-height:1.45;color:#991b1b;', loi[1]),
+      el('div', 'padding:7px;background:rgba(255,251,235,.85);border:1px solid #d97706;border-radius:6px;font-size:11.5px;color:#78350f;', kv.moTa));
+    var bOk = btn('✦ Lĩnh Mệnh Thiên Đạo', function () { ov.remove(); }, true); bOk.style.background = '#b91c1c'; bOk.style.borderColor = '#991b1b'; bOk.style.color = '#fef08a';
+    box.append(bOk); ov.append(box); document.body.appendChild(ov);
+  }
+  function applyKhiVanEffect(run, kvId, showDiTuong) {
     var nv = run && run.nhanVat; if (!nv) return;
     var d = getData(run), list = getKvList(run);
-        if (kvId && KHI_VAN.some(function (x) { return x.id === kvId; })) {
+            if (kvId && KHI_VAN.some(function (x) { return x.id === kvId; })) {
       d.kvList = [kvId].concat(d.kvList.filter(function (id, idx) { return idx > 0 && id !== kvId; })).slice(0, 10);
       d.kvId = kvId; list = getKvList(run);
     }
+    if (showDiTuong && list[0] && list[0].tier === 'tien') moDiTuongTienPham(list[0], d);
     if (nv.chiSo) {
       var oldSt = d.kvAppliedStats || {};
       Object.keys(oldSt).forEach(function (k) { nv.chiSo[k] = (Number(nv.chiSo[k]) || 0) - (Number(oldSt[k]) || 0); });
@@ -229,7 +251,7 @@
       if (!kvMoi) return 'khong_tick';
       if (!isTest) d.kvPity = kvMoi.tier === 'tien' ? 0 : nextPity;
       var seed = (run.seed || 'default') + ((run.kiep > 1) ? ('_k' + run.kiep) : '');
-      CFG.kvBySeed[seed] = kvMoi.id; saveCfg(); applyKhiVanEffect(run, kvMoi.id);
+            CFG.kvBySeed[seed] = kvMoi.id; saveCfg(); applyKhiVanEffect(run, kvMoi.id, true);
       toast('🎲 Cải mệnh thành công: ' + kvMoi.ten + ' (' + (KV_TIER[kvMoi.tier] || KV_TIER.thanh).ten + ')!'); return 'khong_tick';
     });
     mod.addAction('dh_them_kv_ht', function (ctx, args) {
@@ -245,7 +267,7 @@
   // --- [KHỐI 4/11] ---
 
   function registerTienIchActions(mod) {
-    mod.addAction('dh_doi_kv', function (ctx, p) { applyKhiVanEffect(ctx.run, p && p.kvId); return 'khong_tick'; });
+    mod.addAction('dh_doi_kv', function (ctx, p) { applyKhiVanEffect(ctx.run, p && p.kvId, true); return 'khong_tick'; });
     mod.addAction('dh_doi_tc', function (ctx, p) { if (ctx.run && ctx.run.nhanVat) { ctx.run.nhanVat.theChat = p.theChatId; refreshMeridians(ctx); } return 'khong_tick'; });
     mod.addAction('dh_doi_lc', function (ctx, p) {
       var nv = ctx.run && ctx.run.nhanVat; if (!nv) return 'khong_tick';
@@ -465,8 +487,8 @@
     if (thuoc.indexOf('tong_mon:') === 0) { var p = thuoc.split(':'); return 'Tông môn / Gia tộc tại ' + (TEN_NUOC[p[1]] || p[1]); }
     return 'Phường thị tu sĩ · Tông môn bản địa · Kỳ ngộ du phương';
   }
-  // --- [KHỐI 8/11] ---
-    var selPhamCache = '', selHeCache = null, selTcCache = '';
+   // --- [KHỐI 8/11] ---
+  var selPhamCache = '', selHeCache = null, selTcCache = '', kvTierFilter = 'all', kvSearchKw = '', kvInspectId = '';
   function renderBanNguyenTab(body, run, redraw) {
     var nv = run.nhanVat, d = getData(run);
     var subBar = el('div', 'display:grid;grid-template-columns:repeat(3,1fr);gap:4px;');
@@ -474,39 +496,68 @@
       var b = btn(s[1], function () { CFG.bnSub = s[0]; saveCfg(); redraw(); }, CFG.bnSub === s[0]); b.style.padding = '5px 2px'; b.style.fontSize = '10.5px'; subBar.append(b);
     });
     body.append(subBar);
-        if (CFG.bnSub === 'kv') {
+    if (CFG.bnSub === 'kv') {
       var list = getKvList(run), owned = new Set(list.map(function (x) { return x.id; })), soLan = Number(d.kvRolls) || 0, pity = Number(d.kvPity) || 0;
-      var phi = soLan < 2 ? 0 : (500 * Math.pow(2, soLan - 2));
-      var card = el('div', 'padding:8px;border:1.5px solid #0f766e;border-radius:6px;background:#f0fdfa;display:grid;gap:6px;');
-      card.append(el('div', 'font-weight:700;color:#0f766e;', '✦ Khí Vận Đang Sở Hữu (' + list.length + '/10)'), el('div', 'font-size:10.5px;color:#475569;', 'Phẩm cấp theo màu: Đỏ (Tiên Phẩm) · Tím (Thần Phẩm) · Xanh lam (Thánh Phẩm) · Xanh lục (Địa Phẩm) | Bảo hiểm Tiên: ' + pity + '/20'));
-      list.forEach(function (kv, idx) {
-        var tr = KV_TIER[kv.tier] || KV_TIER.thanh, box = el('div', 'padding:6px 8px;border:1.5px solid ' + tr.vien + ';border-left:4px solid ' + tr.mau + ';border-radius:5px;background:' + tr.nen + ';display:grid;gap:2px;');
-        box.append(el('div', 'font-weight:700;color:' + tr.mau + ';', (idx === 0 ? '★ ' : '• ') + kv.ten), el('div', 'font-size:11px;color:#1e293b;', kv.moTa + ' (Phẩm cấp: ' + tr.ten + (idx === 0 ? ' · Tiên thiên' : ' · Hậu thiên') + ')'));
-        card.append(box);
-      });
-      card.append(btn(phi === 0 ? ('🎲 Nghịch Thiên Cải Mệnh (Free ' + Math.max(0, 2 - soLan) + '/2)') : ('🎲 Nghịch Thiên Cải Mệnh (' + num(phi) + ' LT)'), function () { TT.game.modAction(MOD_ID, 'dh_quay_kv', {}); redraw(); }, true));
+      var phi = soLan < 2 ? 0 : (500 * Math.pow(2, soLan - 2)), ttKv = list[0], ttTr = KV_TIER[ttKv.tier] || KV_TIER.thanh;
+      var f1 = el('div', 'padding:8px;border:1.5px solid ' + ttTr.vien + ';border-left:4px solid ' + ttTr.mau + ';border-radius:6px;background:' + ttTr.nen + ';display:grid;gap:5px;');
+      f1.append(el('div', 'font-weight:700;font-size:11px;color:#475569;', '✦ TIÊN THIÊN KHÍ VẬN (Khởi đầu kiếp · ' + ttTr.ten + ')'),
+        el('div', 'font-weight:700;font-size:13px;color:' + ttTr.mau + ';', '★ ' + ttKv.ten),
+        el('div', 'font-size:11px;color:#1e293b;', ttKv.moTa),
+        btn(phi === 0 ? ('🎲 Nghịch Thiên Cải Mệnh (Free ' + Math.max(0, 2 - soLan) + '/2)') : ('🎲 Nghịch Thiên Cải Mệnh (' + num(phi) + ' LT)'), function () { TT.game.modAction(MOD_ID, 'dh_quay_kv', {}); redraw(); }, true));
       if (CFG.modderUnlocked) {
         var rTest = el('div', 'display:grid;grid-template-columns:1fr 1fr;gap:4px;');
         rTest.append(btn('🧪 Quay Tiên Thiên (Test)', function () { TT.game.modAction(MOD_ID, 'dh_quay_kv', { test: true }); redraw(); }, false), btn('🧪 Thêm Hậu Thiên (Test)', function () { TT.game.modAction(MOD_ID, 'dh_them_kv_ht', {}); redraw(); }, false, list.length >= 10));
-        card.append(rTest);
+        f1.append(rTest);
       }
-      var grid = el('div', 'display:grid;grid-template-columns:1fr 1fr;gap:4px;max-height:220px;overflow-y:auto;padding-right:2px;');
-      KHI_VAN.forEach(function (x) {
-        var xt = KV_TIER[x.tier] || KV_TIER.thanh, isSel = owned.has(x.id);
-        var xb = btn((isSel ? '★ ' : '') + x.ten, function () {
-          if (!CFG.modderUnlocked) return toast(x.ten + ' (' + xt.ten + '): ' + x.moTa);
-          var seed = (run.seed || 'default') + ((run.kiep > 1) ? ('_k' + run.kiep) : ''); CFG.kvBySeed[seed] = x.id; saveCfg();
-          TT.game.modAction(MOD_ID, 'dh_doi_kv', { kvId: x.id }); toast('🧪 [Test] ' + x.ten); redraw();
-        }, isSel);
-        xb.style.borderColor = xt.vien; xb.style.fontSize = '10.5px'; if (!isSel) { xb.style.background = xt.nen; xb.style.color = xt.mau; }
+      var htList = list.slice(1), f2 = el('div', 'padding:8px;border:1.5px solid #0f766e;border-radius:6px;background:#f0fdfa;display:grid;gap:5px;');
+      f2.append(el('div', 'font-weight:700;font-size:11px;color:#0f766e;', '🌿 HẬU THIÊN KHÍ VẬN (' + htList.length + '/9 · Tổng: ' + list.length + '/10)'));
+      if (!htList.length) f2.append(el('div', 'font-size:11px;color:#64748b;', 'Chưa lĩnh ngộ thêm khí vận hậu thiên. Đột phá đại cảnh giới hoặc gặp kỳ ngộ du phương sẽ có cơ hội nhận thêm.'));
+      htList.forEach(function (kv) {
+        var tr = KV_TIER[kv.tier] || KV_TIER.thanh, bx = el('div', 'padding:5px 7px;border:1px solid ' + tr.vien + ';border-left:3.5px solid ' + tr.mau + ';border-radius:5px;background:' + tr.nen + ';display:grid;gap:2px;');
+        bx.append(el('div', 'font-weight:700;color:' + tr.mau + ';', '• ' + kv.ten + ' (' + tr.ten + ')'), el('div', 'font-size:10.5px;color:#1e293b;', kv.moTa));
+        f2.append(bx);
+      });
+      body.append(f1, f2);
+            var f3 = el('div', 'padding:8px;border:1.5px solid #0f766e;border-radius:6px;background:#fff;display:grid;gap:6px;');
+      f3.append(el('div', 'font-weight:700;font-size:11px;color:#0f766e;', '🔍 TRA CỨU KHO KHÍ VẬN (' + KHI_VAN.length + ' Khí Vận)'));
+      var filterRow = el('div', 'display:grid;grid-template-columns:1fr 1fr;gap:4px;');
+      var selTier = el('select', 'width:100%;padding:5px;border:1px solid #0f766e;border-radius:4px;background:#f0fdfa;font-size:11px;font-weight:700;color:#134e4a;');
+      [['all', 'Tất cả phẩm cấp'], ['tien', 'Tiên Phẩm (Hoàng Kim)'], ['than', 'Thần Phẩm (Tím)'], ['thanh', 'Thánh Phẩm (Xanh lam)'], ['dia', 'Địa Phẩm (Xanh lục)']].forEach(function (t) { var o = el('option', '', t[1]); o.value = t[0]; selTier.append(o); });
+      selTier.value = kvTierFilter; selTier.onchange = function () { kvTierFilter = selTier.value; redraw(); };
+      var inpName = el('input', 'width:100%;padding:5px;border:1px solid #0f766e;border-radius:4px;background:#fff;font-size:11px;box-sizing:border-box;');
+      inpName.placeholder = 'Tìm tên khí vận...'; inpName.value = kvSearchKw; inpName.oninput = function () { kvSearchKw = inpName.value; redraw(); };
+      filterRow.append(selTier, inpName);
+      var kw = String(kvSearchKw || '').trim().toLowerCase();
+      var filtered = KHI_VAN.filter(function (x) { return (kvTierFilter === 'all' || x.tier === kvTierFilter) && (!kw || x.ten.toLowerCase().indexOf(kw) !== -1 || x.moTa.toLowerCase().indexOf(kw) !== -1); });
+      var grid = el('div', 'display:grid;grid-template-columns:1fr 1fr;gap:4px;max-height:175px;overflow-y:auto;padding-right:2px;');
+      filtered.forEach(function (x) {
+        var xt = KV_TIER[x.tier] || KV_TIER.thanh, isOwn = owned.has(x.id), isPick = kvInspectId === x.id;
+        var xb = btn((isOwn ? '★ ' : '') + x.ten, function () { kvInspectId = x.id; redraw(); }, isPick);
+        xb.style.borderColor = xt.vien; xb.style.fontSize = '10.5px'; if (!isPick) { xb.style.background = xt.nen; xb.style.color = xt.mau; }
         grid.append(xb);
       });
+      var inspKv = KHI_VAN.find(function (x) { return x.id === kvInspectId; }) || filtered[0] || ttKv;
+      var iTr = KV_TIER[inspKv.tier] || KV_TIER.thanh;
+      var descBox = el('div', 'padding:7px 8px;border:1.5px solid ' + iTr.vien + ';border-left:4px solid ' + iTr.mau + ';border-radius:5px;background:' + iTr.nen + ';display:grid;gap:4px;');
+      descBox.append(el('div', 'font-weight:700;color:' + iTr.mau + ';', '📜 ' + inspKv.ten + ' — ' + iTr.ten), el('div', 'font-size:11px;color:#1e293b;', inspKv.moTa));
+      if (CFG.modderUnlocked) {
+        var mActs = el('div', 'display:grid;grid-template-columns:1fr 1fr;gap:4px;');
+        mActs.append(btn('🧪 Đặt Làm Tiên Thiên', function () { var seed = (run.seed || 'default') + ((run.kiep > 1) ? ('_k' + run.kiep) : ''); CFG.kvBySeed[seed] = inspKv.id; saveCfg(); TT.game.modAction(MOD_ID, 'dh_doi_kv', { kvId: inspKv.id }); redraw(); }, true),
+          btn('🧪 Thêm Hậu Thiên', function () { TT.game.modAction(MOD_ID, 'dh_them_kv_ht', { kvId: inspKv.id }); redraw(); }, false, inspKv.tier === 'tien' || owned.has(inspKv.id) || list.length >= 10));
+        descBox.append(mActs);
+      }
+      f3.append(filterRow, grid.children.length ? grid : el('div', 'font-size:11px;color:#64748b;text-align:center;padding:8px;', 'Không tìm thấy khí vận phù hợp.'), descBox);
+      var f4 = el('div', 'padding:8px;border:1px dashed #0f766e;border-radius:6px;background:#f0fdfa;display:grid;gap:3px;font-size:10.5px;color:#134e4a;');
+      f4.append(el('div', 'font-weight:700;color:#0f766e;', '📖 CHÚ GIẢI PHẨM CẤP, TỶ LỆ & CÁCH NHẬN'),
+        el('div', '', '• Phẩm cấp theo màu: Hoàng kim chữ đỏ (Tiên Phẩm) · Tím (Thần Phẩm) · Xanh lam (Thánh Phẩm) · Xanh lục (Địa Phẩm).'),
+        el('div', '', '• Roll Tiên Thiên (đầu kiếp / Cải mệnh): Tiên 5% · Thần 15% · Thánh 35% · Địa 45% (Bảo hiểm Tiên Phẩm: ' + pity + '/20).'),
+        el('div', '', '• Roll Hậu Thiên (đột phá đại cảnh giới / kỳ ngộ du phương): Thần 20% · Thánh 40% · Địa 40% (không ra Tiên Phẩm, tối đa 10 khí vận/kiếp).'));
       var modBox = el('div', 'display:flex;gap:4px;align-items:center;padding-top:4px;border-top:1px dashed #cbd5e1;');
       if (!CFG.modderUnlocked) {
         var inpC = el('input', 'flex:1;min-width:0;padding:4px 6px;border:1px solid #0f766e;border-radius:4px;font-size:11px;'); inpC.type = 'password'; inpC.placeholder = '🔑 Mã bảo mật Modder...';
         modBox.append(inpC, btn('Mở', function () { if (String(inpC.value || '').trim() === MODDER_SECRET) { CFG.modderUnlocked = true; saveCfg(); redraw(); } else toast('❌ Sai mã!'); }, false));
       } else modBox.append(el('span', 'flex:1;font-size:11px;font-weight:700;color:#15803d;', '🔓 Chế độ Test Modder: BẬT'), btn('🔒 Khóa', function () { CFG.modderUnlocked = false; saveCfg(); redraw(); }, false));
-      card.append(grid, modBox); body.append(card);
+      f4.append(modBox); body.append(f3, f4);
     } else if (CFG.bnSub === 'tt') {
       if (!selPhamCache) selPhamCache = (nv.linhCan && nv.linhCan.pham) || 'thien';
       if (!selHeCache) selHeCache = new Set((nv.linhCan && nv.linhCan.he) || ['kim']);
@@ -847,10 +898,10 @@
                 rowKv = rowTc.cloneNode(true); rowKv.id = 'td-dh-kv-row';
                 rowTc.parentElement.insertBefore(rowKv, rowTc);
               }
-                            if (rowKv.children[0]) rowKv.children[0].textContent = 'Khí vận (' + kvs.length + '/10)';
-              if (rowKv.children[1]) { rowKv.children[1].textContent = '✦ ' + kv.ten + (kvs.length > 1 ? (' (+' + (kvs.length - 1) + ')') : ''); rowKv.children[1].style.color = tr.mau; rowKv.children[1].style.fontWeight = '700'; }
+               if (rowKv.children[0]) rowKv.children[0].textContent = 'Tiên thiên khí vận';
+              if (rowKv.children[1]) { rowKv.children[1].textContent = '✦ ' + kv.ten; rowKv.children[1].style.color = tr.mau; rowKv.children[1].style.fontWeight = '700'; }
               rowKv.style.cursor = 'pointer';
-              rowKv.onclick = function () { toast('✦ ' + kvs.map(function (x) { return x.ten + ' (' + (KV_TIER[x.tier] || KV_TIER.thanh).ten + ')'; }).join(' · ')); };
+              rowKv.onclick = function () { toast('✦ ' + kv.ten + ' (' + tr.ten + '): ' + kv.moTa); };
             }
           }
         };
