@@ -213,7 +213,56 @@
     return d.kvList.map(function (id) { return KHI_VAN.find(function (x) { return x.id === id; }); }).filter(Boolean);
   }
   function getKv(run) { return getKvList(run)[0] || KHI_VAN[0]; }
-    // --- [KHỐI 3/11] ---
+  // --- [KHỐI 3/11] ---
+  var PHAM_PALETTE = new Array(
+    null,
+    { main: '#94a3b8', bg: 'linear-gradient(135deg,#1e293b,#334155)', glow: 'rgba(148,163,184,.55)' },
+    { main: '#eab308', bg: 'linear-gradient(135deg,#422006,#854d0e)', glow: 'rgba(234,179,8,.65)' },
+    { main: '#38bdf8', bg: 'linear-gradient(135deg,#0c4a6e,#0369a1)', glow: 'rgba(56,189,248,.7)' },
+    { main: '#c084fc', bg: 'linear-gradient(135deg,#3b0764,#6b21a8)', glow: 'rgba(192,132,252,.75)' },
+    { main: '#fbbf24', bg: 'linear-gradient(135deg,#78350f,#b45309,#d97706)', glow: 'rgba(251,191,36,.85)' },
+    { main: '#ef4444', bg: 'repeating-linear-gradient(45deg,rgba(255,255,255,.05) 0 4px,transparent 4px 10px),linear-gradient(135deg,#7f1d1d 0%,#b91c1c 48%,#d97706 100%)', glow: 'rgba(239,68,68,.88)' },
+    { main: '#f43f5e', bg: 'repeating-linear-gradient(45deg,rgba(255,255,255,.06) 0 4px,transparent 4px 10px),linear-gradient(135deg,#2e0652 0%,#881337 50%,#d97706 100%)', glow: 'rgba(244,63,94,.95)' },
+    { main: '#fde047', bg: 'repeating-linear-gradient(45deg,rgba(254,240,138,.08) 0 4px,transparent 4px 10px),linear-gradient(135deg,#090d16 0%,#581c87 38%,#991b1b 74%,#f59e0b 100%)', glow: 'rgba(253,224,71,1)' }
+  );
+  function getPhamColor(pham) {
+    var idx = Math.max(1, Math.min(8, Number(pham) || 1)), pal = PHAM_PALETTE[idx] || PHAM_PALETTE[1];
+    var cssVar = safe(function () { return getComputedStyle(document.documentElement).getPropertyValue('--pham-' + idx).trim(); }, '');
+    return cssVar ? Object.assign({}, pal, { main: cssVar }) : pal;
+  }
+  function fxThangPhamMaBao(key, pham) {
+    ensureKvFxCss();
+    if (!document.body) return;
+    var p = Math.max(2, Math.min(8, Number(pham) || 2)), pal = getPhamColor(p), tenTb = TB_TEN[key] || 'Ma Bảo', pTen = PHAM_NAMES[p] || '';
+    var old = document.getElementById('td-dh-di-tuong'); if (old) old.remove();
+    if (p < 6) {
+      var ban = el('div', 'position:fixed;inset:0;z-index:2147483647;pointer-events:none;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,rgba(0,0,0,.35),transparent 70%);');
+      ban.id = 'td-dh-di-tuong';
+      var card = el('div', 'padding:12px 18px;border-radius:10px;border:2px solid ' + pal.main + ';background:' + pal.bg + ';box-shadow:0 0 26px ' + pal.glow + ';color:#fff;font-family:"Noto Serif",Georgia,serif;text-align:center;animation:tdDhShake .4s ease;');
+      card.append(el('div', 'font-size:10.5px;letter-spacing:1.2px;font-weight:700;color:' + pal.main + ';', '✦ MA BẢO THĂNG PHẨM · LINH QUANG BỘC PHÁT ✦'),
+        el('div', 'font-size:16px;font-weight:700;margin-top:3px;text-shadow:0 1px 3px #000;', tenTb + ' → 【' + pTen + '】'));
+      ban.append(card); document.body.appendChild(ban);
+      setTimeout(function () { ban.remove(); }, 1650);
+      return;
+    }
+    var loiMap = {
+      kiem: new Array('Huyết hà đảo lưu chín tầng mây, vạn kiếm trong thiên hạ đồng loạt rung lên thần phục!', 'Huyết Ngục Ma Kiếm nuốt trọn thiên lôi, sát khí ngưng tụ thành thực chất — Nhận chủ chí tôn!'),
+      giap: new Array('Cửu u hắc long gầm vang chấn động bát hoang, vảy rồng hắc kim phủ kín thiên khung!', 'Huyền U Ma Long Giáp luyện thành bất diệt ma khu, vạn pháp nan xâm — Hộ chủ vĩnh hằng!'),
+      cp: new Array('Tử viêm thiêu rụi tinh hà, vạn cổ ma văn khắc thẳng vào hư không đại đạo!', 'Tử Viêm Ma Điển khai mở cấm kỵ pháp tắc, thôn thiên phệ địa — Độc tôn ma đạo!')
+    };
+    var capTitle = p === 8 ? '👑 NGHỊCH THIÊN DỊ TƯỢNG · VẠN CỔ ĐỘC TÔN 👑' : (p === 7 ? '🔥 THẦN MA DỊ TƯỢNG · CHƯ THIÊN QUY PHỤC 🔥' : '✦ TIÊN MA DỊ TƯỢNG · HUYẾT ẤN NHẬN CHỦ ✦');
+    var loi = loiMap[key] || new Array('Hắc kim ma quang xé toạc cửu tiêu, thiên địa chấn động!', tenTb + ' đột phá ' + pTen + ', tự động nhận chủ!');
+    var ov = el('div', 'position:fixed;inset:0;z-index:2147483647;background:rgba(9,13,22,' + (p === 8 ? '.9' : '.82') + ');display:flex;align-items:center;justify-content:center;padding:16px;'); ov.id = 'td-dh-di-tuong';
+    var box = el('div', 'width:min(92vw,420px);background:' + pal.bg + ';border:' + (p === 8 ? '3px double ' : '2.5px solid ') + pal.main + ';border-radius:12px;padding:16px;box-shadow:0 0 ' + (p === 8 ? '48px ' : '32px ') + pal.glow + ';color:#fff;font-family:"Noto Serif",Georgia,serif;display:grid;gap:9px;text-align:center;');
+    box.className = p >= 7 ? 'td-dh-plaque td-dh-tier-tien td-dh-shake' : 'td-dh-plaque td-dh-tier-tien';
+    box.append(el('div', 'font-size:11.5px;font-weight:700;letter-spacing:1.1px;color:' + pal.main + ';', capTitle),
+      el('div', 'font-size:18px;font-weight:700;color:#fef08a;text-shadow:0 2px 4px #000,0 0 10px ' + pal.glow + ';', '【 ' + tenTb + ' · ' + pTen + ' 】'),
+      el('div', 'font-size:12.5px;font-style:italic;line-height:1.5;color:#fde68a;', '“' + loi[0] + '”'),
+      el('div', 'font-size:12px;font-weight:600;line-height:1.45;color:#f8fafc;', loi[1]),
+      el('div', 'padding:6px;background:rgba(0,0,0,.45);border:1px solid ' + pal.main + ';border-radius:6px;font-size:11px;color:#fef08a;', '☯ Đã tự động khắc ấn ký [' + pTen + '] vào Luân Hồi Ấn!'));
+    var bOk = btn('✦ Ngự Khí Nhận Chủ', function () { ov.remove(); }, true); bOk.style.background = '#991b1b'; bOk.style.borderColor = pal.main; bOk.style.color = '#fef08a';
+    box.append(bOk); ov.append(box); document.body.appendChild(ov);
+  }
   var DI_TUONG_TIEN_PHAM = {
     thien_menh: ['Tử khí đông lai ba vạn dặm, kim liên nở rộ giữa hư không!', 'Chư thiên tinh đẩu đồng loạt cúi đầu — Thiên Đạo hạ chiếu, ban mệnh [Thiên Mệnh Chi Tử]!'],
     hon_nguyen: ['Thái sơ hỗn độn khai thiên tích địa, cửu khiếu linh quang quán thông nhật nguyệt!', 'Vạn đạo quy tông, ngũ hành tương sinh — [Hỗn Nguyên Đạo Thai] giáng lâm nhân gian!'],
@@ -427,8 +476,10 @@
       else if (act === 'full_exp') {
         new Array('kiem', 'giap', 'cp').forEach(function (k) { if (d.tb[k] && !d.tb[k].lost) d.tb[k].exp = 100; });
         toast('🧪 Đã nạp đầy 100% linh tính cho Tam Ma Bảo!');
-      } else if (act === 'up_pham' && p.key && d.tb[p.key]) {
+            } else if (act === 'up_pham' && p.key && d.tb[p.key]) {
         var o = d.tb[p.key]; o.lost = false; o.pham = Math.min(8, (o.pham || 1) + 1); o.exp = 0;
+        if (o.pham >= 6) ghiLuanHoiSlot(r, p.key, o.pham);
+        fxThangPhamMaBao(p.key, o.pham);
         toast('🧪 ' + TB_TEN[p.key] + ' thăng thẳng lên ' + PHAM_NAMES[o.pham] + '!');
          } else if (act === 'do_kiep_kit') {
         var mp = ctx.content && ctx.content.items, bm = TT.core && TT.core['character/tui_do'];
@@ -534,7 +585,7 @@
               ghiVanPhongLuanHoi(r, 'Độ kiếp ' + dk.ten + ' thất bại, khí huyết hao tổn nhẹ.', 2); toast('💥 Độ kiếp thất bại! Khí huyết hao tổn (-25% tu vi)!');
             }
           }
-          else if (dk.dao >= 3) { d.tb[dk.key].pham = dk.phamMoi; d.tb[dk.key].exp = 0; d.doKiep = null; if (nv.chiSo) nv.chiSo.tam_ma = (Number(nv.chiSo.tam_ma) || 0) + 5; var datTien = dk.phamMoi >= 6; if (datTien) ghiLuanHoiSlot(r, dk.key, dk.phamMoi); ghiVanPhongLuanHoi(r, 'Vượt qua tam đạo lôi kiếp, luyện thành ' + dk.ten + ' (' + PHAM_NAMES[dk.phamMoi] + ').', 4); toast('🎉 Độ kiếp thành công! ' + dk.ten + ' thăng lên ' + PHAM_NAMES[dk.phamMoi] + ' (+5 Tâm Ma)' + (datTien ? ' & tự động khắc Luân Hồi Ấn!' : '!')); }
+          else if (dk.dao >= 3) { d.tb[dk.key].pham = dk.phamMoi; d.tb[dk.key].exp = 0; d.doKiep = null; if (nv.chiSo) nv.chiSo.tam_ma = (Number(nv.chiSo.tam_ma) || 0) + 5; var datTien = dk.phamMoi >= 6; if (datTien) ghiLuanHoiSlot(r, dk.key, dk.phamMoi); fxThangPhamMaBao(dk.key, dk.phamMoi); ghiVanPhongLuanHoi(r, 'Vượt qua tam đạo lôi kiếp, luyện thành ' + dk.ten + ' (' + PHAM_NAMES[dk.phamMoi] + ').', 4); toast('🎉 Độ kiếp thành công! ' + dk.ten + ' thăng lên ' + PHAM_NAMES[dk.phamMoi] + ' (+5 Tâm Ma)' + (datTien ? ' & tự động khắc Luân Hồi Ấn!' : '!')); }
           else dk.dao++;
         }
       }
