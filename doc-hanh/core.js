@@ -820,9 +820,10 @@
             if (dk) {
       var bagMap = (nv && nv.tuiDo) || {}, itemMap = TT.content && TT.content.items;
       var bagItems = Object.keys(bagMap).filter(function (id) { return bagMap[id] > 0 && itemMap && itemMap.get(id); }).map(function (id) { return itemMap.get(id); });
-            var bagIt = {
+                        var bagIt = {
         tb: bagItems.filter(function (it) { return it && it.loai === 'tran_ban'; }).sort(function (a, b) { return ((a.tran_phap && a.tran_phap.kieu === 'phong_ho') ? -1 : 0) - ((b.tran_phap && b.tran_phap.kieu === 'phong_ho') ? -1 : 0) || (b.pham_cap || 1) - (a.pham_cap || 1); }).shift() || null,
         dan: bagItems.filter(function (it) { return it && it.loai === 'dan_duoc' && ((it.hoi_phuc && it.hoi_phuc.khi_huyet) || it.khi_huyet || /huyet|sinh|linh|phuc|hoan|tu|thanh/i.test(it.id)); }).sort(function (a, b) { return (b.pham_cap || 1) - (a.pham_cap || 1); }).shift() || null
+      };
       };
       var box = el('div', 'padding:8px;border:2px solid #b45309;border-radius:6px;background:#fef3c7;display:grid;gap:6px;');
       box.append(el('div', 'font-weight:700;color:#92400e;', '⚡ ĐỘ KIẾP: ' + dk.ten + ' (Đạo ' + dk.dao + '/3)'), el('div', 'font-size:11.5px;', 'Khí huyết thật: ' + num(dk.hp) + '/' + num(dk.maxHp) + ' · Sát thương đạo này: ' + num(dk.dmg[dk.dao - 1] || 0)));
