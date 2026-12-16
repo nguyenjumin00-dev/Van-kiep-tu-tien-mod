@@ -85,7 +85,8 @@
   // --- [KHỐI 2/11] ---
     var KHI_VAN = [
     { id: 'thien_menh', tier: 'tien', ten: 'Thiên Mệnh Chi Tử', stats: { khi_van: 5 }, dp: 0.15, thienUy: true, kyNgo: true, moTa: 'Khí vận +5, đột phá +15%, Thiên Uy đầu trận bào mòn 15% HP & -1 linh lực địch, đi đường nhặt bảo vật chuẩn cảnh giới.' },
-        { id: 'hon_nguyen', tier: 'tien', ten: 'Hỗn Nguyên Đạo Thai', extraSlot: 2, linhLucMul: 1.25, dp: 0.10, moTa: 'Khai thông +2 ô kinh mạch, linh lực kinh mạch +25%, tỷ lệ đột phá +10%.' },
+    { id: 'hon_nguyen', tier: 'tien', ten: 'Hỗn Nguyên Đạo Thai', extraSlot: 2, linhLucMul: 1.25, dp: 0.10, moTa: 'Khai thông +2 ô kinh mạch, linh lực kinh mạch +25%, tỷ lệ đột phá +10%.' },
+    { id: 'dao_tu_nhien', tier: 'tien', ten: 'Đạo Pháp Tự Nhiên', noBottleneck: true, noObstacle: true, dp: 0.15, stats: { dao_tam: 5, ngo_tinh: 4 }, moTa: 'Nước chảy thành sông, đạo pháp tự nhiên: tu luyện không gặp bình cảnh tiểu cảnh giới, đột phá không vướng đạo chướng, tỷ lệ đột phá +15%, đạo tâm +5, ngộ tính +4.' },
     { id: 'dan_thanh', tier: 'than', ten: 'Đan Đạo Chí Tôn', danCucMul: 1.25, moTa: 'Luyện đan +25% (tăng tỷ lệ thành đan Thượng & Cực hạng), luyện đan có cơ duyên cảm ngộ tăng chỉ số bản nguyên.' },
     { id: 'ngo_tinh', tier: 'than', ten: 'Ngộ Tính Nghịch Thiên', stats: { ngo_tinh: 6 }, dp: 0.10, linhLucMul: 1.15, moTa: 'Ngộ tính +6, đột phá +10%, linh lực kinh mạch +15%, giảm 12% thời gian lĩnh ngộ công pháp.' },
     { id: 'thien_luan', tier: 'than', ten: 'Thiên Luân Chi Nhãn', stats: { than_thuc: 5, ngo_tinh: 2 }, dp: 0.05, dmgMul: 1.15, copySkill: true, moTa: 'Thần thức +5, ngộ tính +2, sát thương +15%, nhìn thấu ý định & sao chép chiêu/bảo vật địch trong trận.' },
@@ -93,7 +94,7 @@
     { id: 'luyen_khi', tier: 'thanh', ten: 'Thiên Công Thần Tượng', craftMul: 1.25, dmgMul: 1.12, hpMul: 1.15, moTa: 'Luyện bảo & chế phù +25%, sát thương toàn hệ +12%, khí huyết tối đa +15%.' },
     { id: 'van_phap', tier: 'thanh', ten: 'Vạn Pháp Bất Xâm', stats: { dao_tam: 5 }, hpMul: 1.25, defMul: 0.85, moTa: 'Đạo tâm +5, khí huyết tối đa +25%, giảm 15% sát thương phải chịu trong trận.' },
         { id: 'truong_sinh', tier: 'dia', ten: 'Trường Sinh Bất Lão', stats: { can_cot: 5 }, hpMul: 1.30, thoAdd: 100, moTa: 'Căn cốt +5, khí huyết tối đa +30%, thọ nguyên +100 năm.' },
-    { id: 'tai_than', tier: 'dia', ten: 'Tài Thần Giáng Thế', stats: { khi_van: 6 }, sellMul: 1.30, ltAdd: 5000, moTa: 'Khí vận +6, giá bán +30%, nhận ngay +5.000 LT & tự thu 1k–80k LT/năm theo cảnh giới.' },
+        { id: 'tai_than', tier: 'dia', ten: 'Tài Thần Giáng Thế', stats: { khi_van: 6 }, sellMul: 1.30, ltAdd: 5000, moTa: 'Khí vận +6, giá bán +30%, nhận ngay +5.000 LT & tự thu 300–15k LT/năm theo cảnh giới.' },
         { id: 'ma_than', tier: 'tien', ten: 'Ma Thần Giáng Thế', dmgMul: 1.25, maScale: true, dp: 0.15, postHeal: 0.20, stats: { than_thuc: 6, can_cot: 4, dao_tam: -5 }, tamMaAdd: 25, moTa: 'Tâm ma +25, thần thức +6, căn cốt +4, đột phá +15%, sát thương +25% (cộng thêm +5% mỗi 10 Tâm ma, tối đa +35%), thắng trận hồi 20% HP & hấp thụ +2 Tâm ma; đổi lại đạo tâm -5.' },
         { id: 'dao_tam_ban_thach', tier: 'than', ten: 'Đạo Tâm Như Bàn Thạch', stats: { dao_tam: 8 }, dp: 0.12, antiTamMa: 0.35, moTa: 'Đạo tâm +8, tỷ lệ đột phá +12%, giảm 35% tâm ma nhận vào từ sự kiện & chiến đấu.' },
     { id: 'van_phap_quy_nguyen', tier: 'than', ten: 'Vạn Pháp Quy Nguyên', stats: { than_thuc: 2, ngo_tinh: 2, khi_van: 2, than_phap: 2, can_cot: 2, dao_tam: 2 }, moTa: 'Toàn bộ 6 chỉ số bản nguyên +2.' },
@@ -179,7 +180,8 @@
   var DI_TUONG_TIEN_PHAM = {
     thien_menh: ['Tử khí đông lai ba vạn dặm, kim liên nở rộ giữa hư không!', 'Chư thiên tinh đẩu đồng loạt cúi đầu — Thiên Đạo hạ chiếu, ban mệnh [Thiên Mệnh Chi Tử]!'],
     hon_nguyen: ['Thái sơ hỗn độn khai thiên tích địa, cửu khiếu linh quang quán thông nhật nguyệt!', 'Vạn đạo quy tông, ngũ hành tương sinh — [Hỗn Nguyên Đạo Thai] giáng lâm nhân gian!'],
-    ma_than: ['Huyết nguyệt hoành không, vạn ma triều bái, cửu u hoàng tuyền chấn động!', 'Ma uy cái thế, thôn thiên phệ địa — Thái Cổ [Ma Thần Giáng Thế]!']
+        ma_than: ['Huyết nguyệt hoành không, vạn ma triều bái, cửu u hoàng tuyền chấn động!', 'Ma uy cái thế, thôn thiên phệ địa — Thái Cổ [Ma Thần Giáng Thế]!'],
+    dao_tu_nhien: ['Tử khí tràn đầy cửu tiêu, thanh liên mọc lên từ hư không, vạn vật thuận theo tự nhiên!', 'Đại đạo vô hình, nước chảy thành sông — Thiên Đạo hạ chiếu ban mệnh [Đạo Pháp Tự Nhiên]!']
   };
   function moDiTuongTienPham(kv, d) {
     if (!kv || kv.tier !== 'tien' || !document.body) return;
@@ -206,7 +208,7 @@
     var box = el('div', 'width:min(92vw,420px);background:' + (laHd ? 'linear-gradient(160deg,#fef9c3,#fde047 55%,#f59e0b)' : 'linear-gradient(160deg,#f0fdfa,#99f6e4 55%,#14b8a6)') + ';border:2.5px solid ' + (laHd ? '#b45309' : '#0f766e') + ';border-radius:12px;padding:16px;box-shadow:0 0 36px ' + (laHd ? 'rgba(250,204,21,.75)' : 'rgba(45,212,191,.7)') + ';color:' + (laHd ? '#991b1b' : '#134e4a') + ';font-family:"Noto Serif",Georgia,serif;display:grid;gap:9px;text-align:center;');
     var td = loai === 'hon_don' ? '【 HỖN ĐỘN CHÍ TÔN · VẠN ĐẠO TRIỀU BÁI 】' : '【 VÔ CẤU PHẢN PHÁC · ĐẠI ĐẠO CHÍ GIẢN 】';
     var l1 = loai === 'hon_don' ? '“Thái sơ hỗn mang phá giới nhi xuất, cửu sắc thần quang quán triệt thiên khung!”' : '“Tuyệt linh chi mạch hóa thành lưu ly tịnh thổ, thân bất nhiễm trần, vạn pháp tự quy!”';
-    var l2 = loai === 'hon_don' ? 'Tiên thiên Hỗn Độn Linh Căn giao cảm cùng Hỗn Độn Thần Thể — Vạn cổ dị tượng giáng lâm, chư thiên vạn đạo đồng loạt quy tông!' : 'Vô Linh Căn hợp nhất Vô Cấu Linh Thể — Phản phác quy chân, tu hành một ngày bằng người thường mười năm (1000% tốc độ)!';
+        var l2 = loai === 'hon_don' ? 'Tiên thiên Hỗn Độn Linh Căn giao cảm cùng Hỗn Độn Thần Thể — Vạn cổ dị tượng giáng lâm, chư thiên vạn đạo đồng loạt quy tông!' : 'Vô Linh Căn hợp nhất Vô Cấu Linh Thể — Phản phác quy chân, tu hành một ngày bằng người thường năm năm (500% tốc độ)!';
     box.append(el('div', 'font-size:11.5px;font-weight:700;letter-spacing:1.1px;', kvTien ? '✦ SONG TRÙNG DỊ TƯỢNG · TIÊN MỆNH & CĂN THỂ ✦' : '✦ THIÊN ĐỊA DỊ TƯỢNG · CĂN THỂ CỘNG HƯỞNG ✦'),
       el('div', 'font-size:16.5px;font-weight:700;', td),
       el('div', 'font-size:12.5px;font-style:italic;line-height:1.5;', l1),
@@ -906,7 +908,7 @@
       var kVoCau = '. . 5 4 f 4 5 . .\n. 4 3 2 1 2 3 4 .\n5 3 2 1 0 1 2 3 5\n4 2 1 0 0 0 1 2 4\ne 1 0 0 D 0 0 1 c\n4 2 1 0 0 0 1 2 4\n5 3 2 1 b 1 2 3 5\n. 4 3 2 1 2 3 4 .\n. . 5 4 d 4 5 . .';
       var kHonDon = '. . 5 5 4 f 4 5 5 . .\n. 4 3 3 2 1 2 3 3 4 .\n5 3 2 2 1 0 1 2 2 3 5\n5 3 2 1 0 0 0 1 2 3 5\n4 2 1 0 0 0 0 0 1 2 4\ne 1 0 0 0 D 0 0 0 1 c\n4 2 1 0 0 0 0 0 1 2 4\n5 3 2 1 0 0 0 1 2 3 5\n5 3 2 2 1 b 1 2 2 3 5\n. 4 3 3 2 1 2 3 3 4 .\n. . 5 5 4 d 4 5 5 . .';
                     mod.addContent({ 'the_chat/doc_hanh.yaml': [
-        Object.assign({}, mauGoc, { id: TC_VO_CAU, ten: 'Vô Cấu Linh Thể', ti_le: 3, gia_chon: 80, khuon: kVoCau, vung: undefined, dac_tinh: { toc_do: 0, khang_tam_ma: 0.2, khang_hieu_ung: 0.15, duoc_khang: 0.2 }, mo_ta: 'Cơ thể thanh tịnh vô cấu: tốc độ tu luyện đạt 200% với linh căn thường và 1000% khi mang Vô Linh Căn, linh lực +20%, đột phá +10%, kháng tâm ma +20%.' }),
+               Object.assign({}, mauGoc, { id: TC_VO_CAU, ten: 'Vô Cấu Linh Thể', ti_le: 3, gia_chon: 80, khuon: kVoCau, vung: undefined, dac_tinh: { toc_do: 0, khang_tam_ma: 0.2, khang_hieu_ung: 0.15, duoc_khang: 0.2 }, mo_ta: 'Cơ thể thanh tịnh vô cấu: không gặp bình cảnh & không sinh đạo chướng, tốc độ tu luyện đạt 150% với linh căn thường và 500% khi mang Vô Linh Căn, linh lực +20%, đột phá +10%, kháng tâm ma +20%.' }),
                 Object.assign({}, mauGoc, { id: TC_HON_DON, ten: 'Hỗn Độn Thần Thể', ti_le: 3, gia_chon: 200, khuon: kHonDon, vung: undefined, dac_tinh: { toc_do: 0.4, khi_huyet: 2.0, ho_the: 0.1, khang_tam_ma: 0.3, uy_luc_he: { kim: 0.15, moc: 0.15, thuy: 0.15, hoa: 0.15, tho: 0.15, bang: 0.15, loi: 0.15, phong: 0.15, am: 0.15 } }, mo_ta: 'Bản nguyên Hỗn Độn, kinh mạch 11×11, khí huyết +200%, linh lực +35%, đột phá +15%.' })
       ] });
     }
@@ -959,22 +961,23 @@
           var tHe = (c.target && c.target.he) || [], isTa = ['am', 'ma', 'quy', 'thi'].indexOf(c.target && c.target.chung) !== -1 || tHe.indexOf('am') !== -1;
           var isSolo = r && r.nhanVat && !r.tongMon && !(r.nhanVat.familiarSlots && r.nhanVat.familiarSlots.length);
           var faster = (Number(c.attacker.toc) || 0) > (Number(c.target && c.target.toc) || 0);
+                    var atkM = 1;
           kvs.forEach(function (kv) {
-            if (kv.dmgMul) v *= kv.dmgMul; if (kv.maScale && r && r.nhanVat && r.nhanVat.chiSo) v *= 1 + Math.min(0.35, Math.floor((Number(r.nhanVat.chiSo.tam_ma) || 0) / 10) * 0.05); if (kv.kiemMul && isKiemSk(c.skill, c.item)) v *= kv.kiemMul;
-            if (kv.firstTurnMul && h1) v *= kv.firstTurnMul; if (kv.soloDmgMul && isSolo) v *= kv.soloDmgMul; if (kv.speedCrit && faster) v *= kv.speedCrit;
-            if (kv.petBond && petN > 0) v *= 1 + petN * 0.06; if (kv.taDaoMul && isTa) v *= kv.taDaoMul;
-            if (kv.heMul) hes.forEach(function (h) { if (kv.heMul[h]) v *= kv.heMul[h]; });
-            if (kv.tagMul) tgs.forEach(function (t) { if (kv.tagMul[t]) v *= kv.tagMul[t]; });
+            if (kv.dmgMul) atkM *= kv.dmgMul; if (kv.maScale && r && r.nhanVat && r.nhanVat.chiSo) atkM *= 1 + Math.min(0.35, Math.floor((Number(r.nhanVat.chiSo.tam_ma) || 0) / 10) * 0.05); if (kv.kiemMul && isKiemSk(c.skill, c.item)) atkM *= kv.kiemMul;
+            if (kv.firstTurnMul && h1) atkM *= kv.firstTurnMul; if (kv.soloDmgMul && isSolo) atkM *= kv.soloDmgMul; if (kv.speedCrit && faster) atkM *= kv.speedCrit;
+            if (kv.petBond && petN > 0) atkM *= 1 + petN * 0.06; if (kv.taDaoMul && isTa) atkM *= kv.taDaoMul;
+            if (kv.heMul) hes.forEach(function (h) { if (kv.heMul[h]) atkM *= kv.heMul[h]; });
+            if (kv.tagMul) tgs.forEach(function (t) { if (kv.tagMul[t]) atkM *= kv.tagMul[t]; });
           });
-          v = Math.round(v);
+          v = Math.round(v * Math.min(2.8, atkM));
         }
         if (c.target && c.target.ma === 'ta') {
-          var aHe = (c.attacker && c.attacker.he) || [], isATa = ['am', 'ma', 'quy', 'thi'].indexOf(c.attacker && c.attacker.chung) !== -1 || aHe.indexOf('am') !== -1, thorns = 0;
+          var aHe = (c.attacker && c.attacker.he) || [], isATa = ['am', 'ma', 'quy', 'thi'].indexOf(c.attacker && c.attacker.chung) !== -1 || aHe.indexOf('am') !== -1, thorns = 0, defM = 1;
           kvs.forEach(function (kv) {
-            if (kv.defMul) v *= kv.defMul; if (kv.enemyDmgMul) v *= kv.enemyDmgMul; if (kv.antiTaDefMul && isATa) v *= kv.antiTaDefMul;
-            if (kv.petBond && petN > 0) v *= Math.max(0.75, 1 - petN * 0.05); if (kv.iceThorns) thorns += kv.iceThorns;
+            if (kv.defMul) defM *= kv.defMul; if (kv.enemyDmgMul) defM *= kv.enemyDmgMul; if (kv.antiTaDefMul && isATa) defM *= kv.antiTaDefMul;
+            if (kv.petBond && petN > 0) defM *= Math.max(0.75, 1 - petN * 0.05); if (kv.iceThorns) thorns += kv.iceThorns;
           });
-           v = Math.max(1, Math.round(v));
+          v = Math.max(1, Math.round(v * Math.max(0.45, defM)));
           if (thorns > 0 && !c.isPreview && c.attacker && c.attacker.khiHuyet > 1) { c.attacker.khiHuyet = Math.max(1, c.attacker.khiHuyet - Math.max(1, Math.round(v * thorns))); c.attacker.linhLuc = Math.max(0, (c.attacker.linhLuc || 0) - 1); }
         }
         return v;
@@ -987,7 +990,7 @@
             mod.modify('playerSheet', function (i) {
         var r = safe(function () { return TT.state().run; }, null); if (!i || !i.value || !r) return i && i.value;
         var hd = (r.nhanVat && r.nhanVat.theChat) === TC_HON_DON, hpM = mulKv(r, function (a, x) { return a * (x.hpMul || 1); });
-        return Object.assign({}, i.value, { maxHp: Math.round((i.value.maxHp || 100) * hpM) + (hd ? 1500 : 0), spiritMax: (i.value.spiritMax || 10) + (hd ? 80 : 0), spellPower: Math.round((i.value.spellPower || 10) * (hd ? 1.5 : 1)) });
+                return Object.assign({}, i.value, { maxHp: Math.round((i.value.maxHp || 100) * hpM) + (hd ? 350 : 0), spiritMax: (i.value.spiritMax || 10) + (hd ? 20 : 0), spellPower: Math.round((i.value.spellPower || 10) * (hd ? 1.2 : 1)) });
       });
       mod.modify('enemySheet', function (i) {
         if (!i || !i.value || !i.ally) return i && i.value;
@@ -1042,16 +1045,33 @@
         if (oldAdd) { nv.tucTue = Math.max(0, Math.round(((Number(nv.tucTue) || 0) - oldAdd) * 1e4) / 1e4); d.voCauBonus = 0; }
         if (nv.theChat !== TC_VO_CAU || !TT.core || !TT.core['character/character'] || !TT.content) return;
         var cur = Number(TT.core['character/character'].tocDoTuLuyen(nv, TT.content)) || 0;
-        var target = (nv.linhCan && nv.linhCan.pham === 'vo') ? 10.0 : 2.0;
+        var target = (nv.linhCan && nv.linhCan.pham === 'vo') ? 5.0 : 1.5;
         if (cur > 0 && Math.abs(cur - target) > 0.005) {
           var newAdd = Math.max(0, Math.round(((target / cur) * (1 + (Number(nv.tucTue) || 0)) - 1 - (Number(nv.tucTue) || 0)) * 1e4) / 1e4);
           if (newAdd > 0) { nv.tucTue = Math.round(((Number(nv.tucTue) || 0) + newAdd) * 1e4) / 1e4; d.voCauBonus = newAdd; }
+        }
+      };
+            var syncVoCauBinhCanhChuong = function (r, nv, kvs) {
+        if (!nv) return;
+        var list = kvs || getKvList(r);
+        var noBc = nv.theChat === TC_VO_CAU || list.some(function (x) { return x.noBottleneck; });
+        var noCh = nv.theChat === TC_VO_CAU || list.some(function (x) { return x.noObstacle; });
+        if (noBc && TT.core && TT.core['character/character'] && typeof TT.core['character/character'].binhCanhThreshold === 'function') {
+          var need = Number(TT.core['character/character'].binhCanhThreshold(nv)) || 0;
+          if (need > 0 && (Number(nv.binhCanh) || 0) < need) nv.binhCanh = need;
+          if (nv.canhGioi === 1 && (Number(nv.tieuCanhGioi) || 0) >= 3) nv.peakCleared = true;
+        }
+        if (noCh) {
+          if (!Array.isArray(nv.obstacleRealms) || nv.obstacleRealms.length < 10) nv.obstacleRealms = new Array(0, 1, 2, 3, 4, 5, 6, 7, 8, 9);
+          if (nv.obstacle && !nv.pendingEnlightenment) nv.obstacle = undefined;
         }
       };
       var prevSeed = '', prevLt = null, prevTm = null;
       tt.subscribe(function (st) {
         var r = st && st.run, nv = r && r.nhanVat; if (!nv || r.ketThuc) { prevLt = null; prevTm = null; return; }
         syncVoCauSpeed(r, nv);
+        var kvs = getKvList(r);
+        syncVoCauBinhCanhChuong(r, nv, kvs);
         var sd = String(r.seed || '') + '_k' + (r.kiep || 1), curLt = Number(nv.linhThach) || 0, curTm = Number(nv.chiSo && nv.chiSo.tam_ma) || 0;
         if (sd !== prevSeed || prevLt === null) { prevSeed = sd; prevLt = curLt; prevTm = curTm; return; }
         var kvs = getKvList(r), ltM = kvs.reduce(function (a, x) { return a * (x.ltMul || 1); }, 1);
@@ -1079,7 +1099,7 @@
           }
         }
         var yr = Math.floor(r.nam || 1000);
-        if (kvs.some(function (x) { return x.id === 'tai_than'; }) && d.lastTaiThanYear !== yr) { var soN = Math.max(1, yr - (typeof d.lastTaiThanYear === 'number' ? d.lastTaiThanYear : yr - 1)); d.lastTaiThanYear = yr; var ltM = kvs.reduce(function (a, x) { return a * (x.ltMul || 1); }, 1), lt = Math.round(([1000, 2500, 6000, 15000, 35000, 80000][Math.min(5, Number(nv.canhGioi) || 0)] || 1000) * soN * ltM); nv.linhThach = (Number(nv.linhThach) || 0) + lt; toast('💰 Tài Thần Giáng Thế: +' + num(lt) + ' LT!'); }
+         if (kvs.some(function (x) { return x.id === 'tai_than'; }) && d.lastTaiThanYear !== yr) { var soN = Math.max(1, yr - (typeof d.lastTaiThanYear === 'number' ? d.lastTaiThanYear : yr - 1)); d.lastTaiThanYear = yr; var ltM = kvs.reduce(function (a, x) { return a * (x.ltMul || 1); }, 1), lt = Math.round((new Array(300, 800, 2000, 4500, 9000, 15000)[Math.min(5, Number(nv.canhGioi) || 0)] || 300) * soN * ltM); nv.linhThach = (Number(nv.linhThach) || 0) + lt; toast('💰 Tài Thần Giáng Thế: +' + num(lt) + ' LT!'); }
         var pos = String(r.viTri || '') + '_' + Math.floor((r.nam || 0) * 12), rate = kvs.reduce(function (m, x) { return Math.max(m, x.kyNgoRate || (x.kyNgo ? 0.35 : 0)); }, 0);
         if (!r.tran && pos !== d.lastPos) {
           d.lastPos = pos;
