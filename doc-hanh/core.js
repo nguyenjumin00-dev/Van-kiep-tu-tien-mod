@@ -507,25 +507,7 @@
             if (!((nv.tuiDo && nv.tuiDo[x[1]] > 0) || daDat.has(x[1]))) { if (bm && bm.nhanVaoTui) bm.nhanVaoTui(ctx, x[1], 1, 'mod'); else nv.tuiDo[x[1]] = (nv.tuiDo[x[1]] || 0) + 1; }
           }
         });
-        if (kt.length) { ghiVanPhongLuanHoi(ctx.run, 'Huyết quang xuyên phá u minh, ' + kt.join(', ') + ' từ tiền kiếp cảm ứng khí tức chủ nhân mà tái hiện nhân gian.', 3); toast('🌀 Luân Hồi Ấn hiển linh: Ma bảo tiền kiếp ' + kt.join(', ') + ' tái nhận chủ!'); }
-      }
-      return 'khong_tick';
-    });
-      } else if (p.act === 'ke_thua') {
-        var raw = safe(function () { return JSON.parse(localStorage.getItem(LS_LUAN_HOI) || 'null'); }, null);
-        var coKt = raw && raw.seed && raw.seed !== curSeed;
-        if (coKt) { try { localStorage.removeItem(LS_LUAN_HOI); } catch (_) {} }
-        var bm = TT.core && TT.core['character/tui_do'], kt = [];
-        var manh = (nv.kinhMach && nv.kinhMach.manh) || [], daDat = new Set(manh.map(function (m) { return m.item; }));
-        [['kiem', KIEM_ID], ['giap', GIAP_ID], ['cp', CP_ID]].forEach(function (x) {
-          var pCu = coKt ? (Number(raw[x[0]] && raw[x[0]].pham) || 0) : 0;
-          if (pCu > 0) {
-            var pM = Math.max(1, pCu - 1); d.tb[x[0]] = { pham: pM, exp: 0, lost: false }; kt.push(TB_TEN[x[0]] + ' [' + PHAM_NAMES[pM] + ']');
-            var coTrongTui = (nv.tuiDo && nv.tuiDo[x[1]] > 0) || daDat.has(x[1]);
-            if (!coTrongTui) { if (bm && bm.nhanVaoTui) bm.nhanVaoTui(ctx, x[1], 1, 'mod'); else nv.tuiDo[x[1]] = (nv.tuiDo[x[1]] || 0) + 1; }
-          }
-        });
-        if (kt.length) { saveLuanHoiAuto(ctx.run); ghiVanPhongLuanHoi(ctx.run, 'Huyết quang xuyên phá u minh, ' + kt.join(', ') + ' từ tiền kiếp cảm ứng khí tức chủ nhân mà tái hiện nhân gian.', 3); toast('🌀 Luân Hồi Ấn hiển linh: Ma bảo tiền kiếp ' + kt.join(', ') + ' tái nhận chủ!'); }
+                if (kt.length) { ghiVanPhongLuanHoi(ctx.run, 'Huyết quang xuyên phá u minh, ' + kt.join(', ') + ' từ tiền kiếp cảm ứng khí tức chủ nhân mà tái hiện nhân gian.', 3); toast('🌀 Luân Hồi Ấn hiển linh: Ma bảo tiền kiếp ' + kt.join(', ') + ' tái nhận chủ!'); }
       }
       return 'khong_tick';
     });
@@ -835,8 +817,13 @@
     var stBar = el('div', 'padding:6px 8px;border-radius:5px;background:' + (kgNam >= 4 ? '#fef2f2' : '#f8fafc') + ';border:1px solid ' + (kgNam >= 4 ? '#dc2626' : '#cbd5e1') + ';font-size:11px;display:flex;justify-content:space-between;font-weight:700;color:' + (kgNam >= 4 ? '#b91c1c' : '#334155') + ';');
     stBar.append(el('span', '', '🩸 Tâm Ma: ' + tm + ' · Khát Hồn: ' + kgNam + '/6 năm'), el('span', '', '📜 Truy Nã: ' + truyNaN + ' thế lực'));
     body.append(stBar);
-        if (dk) {
-      var bagIt = findBagTribulationItems({ run: run, content: TT.content });
+            if (dk) {
+      var bagMap = (nv && nv.tuiDo) || {}, itemMap = TT.content && TT.content.items;
+      var bagItems = Object.keys(bagMap).filter(function (id) { return bagMap[id] > 0 && itemMap && itemMap.get(id); }).map(function (id) { return itemMap.get(id); });
+            var bagIt = {
+        tb: bagItems.filter(function (it) { return it && it.loai === 'tran_ban'; }).sort(function (a, b) { return ((a.tran_phap && a.tran_phap.kieu === 'phong_ho') ? -1 : 0) - ((b.tran_phap && b.tran_phap.kieu === 'phong_ho') ? -1 : 0) || (b.pham_cap || 1) - (a.pham_cap || 1); }).shift() || null,
+        dan: bagItems.filter(function (it) { return it && it.loai === 'dan_duoc' && ((it.hoi_phuc && it.hoi_phuc.khi_huyet) || it.khi_huyet || /huyet|sinh|linh|phuc|hoan|tu|thanh/i.test(it.id)); }).sort(function (a, b) { return (b.pham_cap || 1) - (a.pham_cap || 1); }).shift() || null
+      };
       var box = el('div', 'padding:8px;border:2px solid #b45309;border-radius:6px;background:#fef3c7;display:grid;gap:6px;');
       box.append(el('div', 'font-weight:700;color:#92400e;', '⚡ ĐỘ KIẾP: ' + dk.ten + ' (Đạo ' + dk.dao + '/3)'), el('div', 'font-size:11.5px;', 'Khí huyết thật: ' + num(dk.hp) + '/' + num(dk.maxHp) + ' · Sát thương đạo này: ' + num(dk.dmg[dk.dao - 1] || 0)));
       var rA = el('div', 'display:grid;grid-template-columns:1fr 1fr;gap:4px;');
