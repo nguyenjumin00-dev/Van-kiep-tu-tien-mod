@@ -1662,7 +1662,7 @@
     var isConn = function () {
       var pts = new Array(); grid.forEach(function (r, ri) { r.forEach(function (v, ci) { if (v !== '.') pts.push(new Array(ri, ci)); }); });
       if (pts.length <= 1) return pts.length === 1;
-      var vis = new Set(new Array('0')), q = new Array(0);
+      var vis = new Set(['0']), q = [0];
       while (q.length) { var cur = q.shift(), p1 = pts[cur]; pts.forEach(function (p2, ix) { if (!vis.has(String(ix)) && Math.abs(p1[0] - p2[0]) + Math.abs(p1[1] - p2[1]) === 1) { vis.add(String(ix)); q.push(ix); } }); }
       return vis.size === pts.length;
     };
