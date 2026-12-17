@@ -796,23 +796,34 @@
       var outcome = rRoll < upRate ? 1 : (rRoll < (upRate + downRate) ? -1 : 0);
       var isMutant = outcome === 1;
       var pmMoi = Math.max(1, Math.min(7, pmMax + outcome));
-                  var heSet = new Set([].concat(it1.he || [], it2.he || []).filter(function (x) { return x && x !== 'vo_sac'; }));
-      var heRaw = heSet.size ? Array.from(heSet) : ['vo_sac'];
-      var hinhStr = Array.isArray(it1.hinh) ? it1.hinh.join('') : '';
+                        var hinhArr = Array.isArray(it1.hinh) ? it1.hinh : [];
+      var hinhStr = hinhArr.join('');
       var isKhuonSongHe = hinhStr.indexOf('A') !== -1 && hinhStr.indexOf('B') !== -1;
-      var heMoi = (isKhuonSongHe && pmMoi >= 3) ? heRaw.slice(0, 2) : heRaw.slice(0, 1);
-      if (isKhuonSongHe && heMoi.length < 2) heMoi = (Array.isArray(it1.he) && it1.he.length >= 2) ? it1.he.slice(0, 2) : ['kim', 'moc'];
+
+      var heSet = new Set([].concat(it1.he || [], it2.he || []).filter(function (x) { return x && x !== 'vo_sac'; }));
+      var heRaw = heSet.size ? Array.from(heSet) : ['vo_sac'];
+      var heMoi = heRaw.slice(0, 1);
+      var hinhMoi = undefined;
+
+      if (isKhuonSongHe) {
+        if (pmMoi >= 3) {
+          heMoi = (Array.isArray(it1.he) && it1.he.length >= 2) ? it1.he.slice(0, 2) : (heRaw.length >= 2 ? heRaw.slice(0, 2) : ['kim', 'moc']);
+        } else {
+          heMoi = (Array.isArray(it1.he) && it1.he[0]) ? [it1.he[0]] : [heRaw[0] || 'kim'];
+          hinhMoi = hinhArr.map(function (row) { return String(row).replace(/[AB]/g, 'X'); });
+        }
+      }
 
       var banTags = new Set(['di_bao', 'nghich_thien', 'chi_khai_bao', 'tu_sang', 'tu_sang_1', 'tu_sang_2']);
       var tagMoi = Array.from(new Set([].concat(it1.tag || [], it2.tag || []).filter(function (t) { return t && !banTags.has(t); }).concat(['tu_sang', 'tu_sang_' + genNext])));
 
       var phamObj = (TT.core && TT.core['character/pham'] && TT.core['character/pham'].PHAM) || [];
-      var heSoPm = (phamObj[pmMoi - 1] && phamObj[pmMoi - 1].heSo) || (PHAM_MULT[pmMoi] || 1);
-      var chuanLl = it1.chieu ? (0.4 * heSoPm) : (1.0 * heSoPm);
-      var llMin = Math.round(chuanLl * 0.92 * 100) / 100;
-      var llMax = Math.round(chuanLl * 1.14 * 100) / 100;
+      var heSoBang = new Array(0, 0.5, 1, 1.75, 2.75, 4, 5.5, 7.5, 5);
+      var chuanLl = (phamObj[pmMoi - 1] && Number(phamObj[pmMoi - 1].heSo)) || heSoBang[pmMoi] || 1;
+      var llMin = Math.ceil(chuanLl * 0.92 * 100) / 100;
+      var llMax = Math.floor(chuanLl * 1.13 * 100) / 100;
       var ll1 = Number(it1.linh_luc) || chuanLl, ll2 = Number(it2.linh_luc) || chuanLl;
-      var llRaw = Math.max(ll1, ll2) + Math.min(ll1, ll2) * 0.15 + (isMutant ? 0.1 * heSoPm : 0);
+      var llRaw = Math.max(ll1, ll2) + Math.min(ll1, ll2) * 0.15 + (isMutant ? 0.08 * chuanLl : 0);
       var llMoi = Math.round(Math.max(llMin, Math.min(llMax, llRaw)) * 100) / 100;
 
       var td1 = Number(it1.toc_do) || 0, td2 = Number(it2.toc_do) || 0;
@@ -848,7 +859,7 @@
       var giaRaw = Math.round(((Number(it1.gia) || 20) + (Number(it2.gia) || 20)) * (isMutant ? 1.35 : 1.1));
       var giaMoi = Array.isArray(giaFrame) ? Math.max(giaFrame[0], Math.min(giaFrame[1], giaRaw)) : giaRaw;
 
-      var newId = h.addItemVariant(baseId, {
+      var patchObj = {
         ten: tenMoi,
         pham_cap: pmMoi,
         he: heMoi,
@@ -858,7 +869,9 @@
         bi_dong: bdMoi,
         gia: giaMoi,
         mo_ta: 'Bí tịch tự sáng (Đời ' + genNext + '/2) do [' + (nv.ten || 'Đạo Hữu') + '] dung hợp từ [' + it1.ten + '] và [' + it2.ten + '].'
-      });
+      };
+      if (hinhMoi) patchObj.hinh = hinhMoi;
+      var newId = h.addItemVariant(baseId, patchObj);
       if (phi > 0) nv.linhThach -= phi;
       bag[id1]--; if (bag[id1] <= 0) delete bag[id1];
       bag[id2]--; if (bag[id2] <= 0) delete bag[id2];
