@@ -796,22 +796,13 @@
       var outcome = rRoll < upRate ? 1 : (rRoll < (upRate + downRate) ? -1 : 0);
       var isMutant = outcome === 1;
       var pmMoi = Math.max(1, Math.min(7, pmMax + outcome));
-            var heSet = new Set([].concat(it1.he || [], it2.he || []).filter(function (x) { return x && x !== 'vo_sac'; }));
+                  var heSet = new Set([].concat(it1.he || [], it2.he || []).filter(function (x) { return x && x !== 'vo_sac'; }));
       var heRaw = heSet.size ? Array.from(heSet) : ['vo_sac'];
-      var heMoi = pmMoi >= 3 ? heRaw.slice(0, 2) : heRaw.slice(0, 1);
+      var hinhStr = Array.isArray(it1.hinh) ? it1.hinh.join('') : '';
+      var isKhuonSongHe = hinhStr.indexOf('A') !== -1 && hinhStr.indexOf('B') !== -1;
+      var heMoi = (isKhuonSongHe && pmMoi >= 3) ? heRaw.slice(0, 2) : heRaw.slice(0, 1);
+      if (isKhuonSongHe && heMoi.length < 2) heMoi = (Array.isArray(it1.he) && it1.he.length >= 2) ? it1.he.slice(0, 2) : ['kim', 'moc'];
 
-            var hinhGoc = Array.isArray(it1.hinh) && it1.hinh.length ? it1.hinh.slice() : ['XX', 'XX'];
-      var hinhMoi = heMoi.length >= 2
-        ? hinhGoc.map(function (row, rIdx) {
-            return String(row).replace(/[XAB]/g, function (_, cIdx) { return (rIdx + cIdx) % 2 === 0 ? 'A' : 'B'; });
-          })
-        : hinhGoc.map(function (row) { return String(row).replace(/[AB]/g, 'X'); });
-      var soO = hinhMoi.join('').replace(/[^XAB]/g, '').length;
-      if (heMoi.length >= 2 && soO < 2) {
-        heMoi = heMoi.slice(0, 1);
-        hinhMoi = hinhMoi.map(function (row) { return String(row).replace(/[AB]/g, 'X'); });
-      }
-      
       var banTags = new Set(['di_bao', 'nghich_thien', 'chi_khai_bao', 'tu_sang', 'tu_sang_1', 'tu_sang_2']);
       var tagMoi = Array.from(new Set([].concat(it1.tag || [], it2.tag || []).filter(function (t) { return t && !banTags.has(t); }).concat(['tu_sang', 'tu_sang_' + genNext])));
 
@@ -861,7 +852,6 @@
         ten: tenMoi,
         pham_cap: pmMoi,
         he: heMoi,
-        hinh: hinhMoi,
         tag: tagMoi,
         linh_luc: llMoi,
         toc_do: tdMoi,
@@ -869,7 +859,6 @@
         gia: giaMoi,
         mo_ta: 'Bí tịch tự sáng (Đời ' + genNext + '/2) do [' + (nv.ten || 'Đạo Hữu') + '] dung hợp từ [' + it1.ten + '] và [' + it2.ten + '].'
       });
-
       if (phi > 0) nv.linhThach -= phi;
       bag[id1]--; if (bag[id1] <= 0) delete bag[id1];
       bag[id2]--; if (bag[id2] <= 0) delete bag[id2];
