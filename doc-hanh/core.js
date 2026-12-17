@@ -1917,13 +1917,11 @@
             bUy.onclick = function () { tt.game.modAction(MOD_ID, 'dh_thien_uy', {}); };
             boxBc.insertBefore(bUy, boxBc.firstChild);
           }
-                    var rootSheet = document.querySelector('[role="dialog"], .modal, .sheet, .drawer') || document.body;
-          if (r.nhanVat.ten && (rootSheet.textContent || '').indexOf('Thể chất') !== -1) {
-            var walker = document.createTreeWalker(rootSheet, NodeFilter.SHOW_TEXT, null, false), node = null, rowTc = null;
-                                  var rootSheet = document.body;
+                              var rootSheet = document.body;
           if (r.nhanVat.ten && (rootSheet.textContent || '').indexOf(r.nhanVat.ten) !== -1 && (rootSheet.textContent || '').indexOf('Thể chất') !== -1) {
             var walker = document.createTreeWalker(rootSheet, NodeFilter.SHOW_TEXT, null, false), node = null, rowTc = null;
             var laVoCau = r.nhanVat.theChat === TC_VO_CAU, laVoCauVoLc = laVoCau && r.nhanVat.linhCan && r.nhanVat.linhCan.pham === 'vo';
+
             while ((node = walker.nextNode())) {
               var txtN = (node.nodeValue || '').trim();
               if (laVoCauVoLc && txtN.indexOf('×0,5') !== -1 && node.parentElement && node.parentElement.parentElement && (node.parentElement.parentElement.textContent || '').indexOf('Vô linh căn') !== -1) {
