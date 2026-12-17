@@ -1727,7 +1727,7 @@
     var head = el('div', 'display:flex;align-items:center;gap:7px;padding:8px 10px;border-bottom:1.5px solid #d4af37;background:linear-gradient(90deg,#06181b 0%,#0f363c 55%,#134e4a 100%);flex-shrink:0;box-shadow:0 2px 8px rgba(0,0,0,.35);');
     var logoBox = el('div', 'display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 0 4px rgba(45,212,191,.65));');
     logoBox.innerHTML = taoLogoNhiCanSvg(22);
-    head.append(logoBox, el('span', 'flex:1;font-weight:700;font-size:13.5px;color:#fef08a;text-shadow:0 1px 2px #000;letter-spacing:.3px;', 'Thiên Đạo : Độc Hành Tu Tiên v' + MOD_VER), btn('🛠', moDevInspector, false), btn('🔄', function () { checkUpdate(true); }, false), btn('✕', function () { if (WIN) WIN.remove(); WIN = null; }, false));
+        head.append(logoBox, el('span', 'flex:1;font-weight:700;font-size:13.5px;color:#fef08a;text-shadow:0 1px 2px #000;letter-spacing:.3px;', 'Thiên Đạo : Độc Hành Tu Tiên v' + MOD_VER), btn('🛠', moDevInspector, false), btn('🔄', function () { checkUpdate(true); }, false), btn('✕', function () { if (WIN) WIN.remove(); WIN = null; if (window.__TD_DH_REFRESH_UI) window.__TD_DH_REFRESH_UI(); }, false));
     var tabBar = el('div', 'display:flex;gap:4px;padding:6px;border-bottom:1px solid #5eead4;background:rgba(204,251,241,.82);backdrop-filter:blur(4px);flex-shrink:0;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;position:relative;z-index:2;');
     var body = el('div', 'flex:1;min-height:0;overflow-y:auto;padding:10px 10px calc(68px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;font-size:12px;-webkit-overflow-scrolling:touch;background:transparent;');
     body.id = 'td-dh-win-body';
@@ -2293,7 +2293,8 @@
             }
           }
         };
-                new MutationObserver(function (muts) {
+                        window.__TD_DH_REFRESH_UI = capNhatUiGoc;
+        new MutationObserver(function (muts) {
           if (WIN && document.body.contains(WIN)) return;
           for (var i = 0; i < muts.length; i++) { if (muts[i].addedNodes && muts[i].addedNodes.length) { if (!dhObsTimer) dhObsTimer = setTimeout(capNhatUiGoc, 320); break; } }
         }).observe(document.body, { childList: true, subtree: true });
