@@ -796,17 +796,33 @@
       var outcome = rRoll < upRate ? 1 : (rRoll < (upRate + downRate) ? -1 : 0);
       var isMutant = outcome === 1;
       var pmMoi = Math.max(1, Math.min(7, pmMax + outcome));
-      var heSet = new Set([].concat(it1.he || [], it2.he || []).filter(function (x) { return x && x !== 'vo_sac'; }));
-      var heMoi = (heSet.size ? Array.from(heSet) : ['vo_sac']).slice(0, 4);
+            var heSet = new Set([].concat(it1.he || [], it2.he || []).filter(function (x) { return x && x !== 'vo_sac'; }));
+      var heRaw = heSet.size ? Array.from(heSet) : ['vo_sac'];
+      var heMoi = pmMoi >= 3 ? heRaw.slice(0, 2) : heRaw.slice(0, 1);
+
+            var hinhGoc = Array.isArray(it1.hinh) && it1.hinh.length ? it1.hinh.slice() : ['XX', 'XX'];
+      var hinhMoi = heMoi.length >= 2
+        ? hinhGoc.map(function (row, rIdx) {
+            return String(row).replace(/[XAB]/g, function (_, cIdx) { return (rIdx + cIdx) % 2 === 0 ? 'A' : 'B'; });
+          })
+        : hinhGoc.map(function (row) { return String(row).replace(/[AB]/g, 'X'); });
+      var soO = hinhMoi.join('').replace(/[^XAB]/g, '').length;
+      if (heMoi.length >= 2 && soO < 2) {
+        heMoi = heMoi.slice(0, 1);
+        hinhMoi = hinhMoi.map(function (row) { return String(row).replace(/[AB]/g, 'X'); });
+      }
+      
       var banTags = new Set(['di_bao', 'nghich_thien', 'chi_khai_bao', 'tu_sang', 'tu_sang_1', 'tu_sang_2']);
       var tagMoi = Array.from(new Set([].concat(it1.tag || [], it2.tag || []).filter(function (t) { return t && !banTags.has(t); }).concat(['tu_sang', 'tu_sang_' + genNext])));
 
       var phamObj = (TT.core && TT.core['character/pham'] && TT.core['character/pham'].PHAM) || [];
       var heSoPm = (phamObj[pmMoi - 1] && phamObj[pmMoi - 1].heSo) || (PHAM_MULT[pmMoi] || 1);
-      var ll1 = Number(it1.linh_luc) || 0, ll2 = Number(it2.linh_luc) || 0;
-      var llRaw = Math.max(ll1, ll2) + Math.min(ll1, ll2) * 0.25 + (isMutant ? 0.15 : 0);
-      var llCap = it1.chieu ? (0.25 * heSoPm) : (0.65 * heSoPm);
-      var llMoi = Math.round(Math.min(llRaw, llCap) * 100) / 100;
+      var chuanLl = it1.chieu ? (0.4 * heSoPm) : (1.0 * heSoPm);
+      var llMin = Math.round(chuanLl * 0.92 * 100) / 100;
+      var llMax = Math.round(chuanLl * 1.14 * 100) / 100;
+      var ll1 = Number(it1.linh_luc) || chuanLl, ll2 = Number(it2.linh_luc) || chuanLl;
+      var llRaw = Math.max(ll1, ll2) + Math.min(ll1, ll2) * 0.15 + (isMutant ? 0.1 * heSoPm : 0);
+      var llMoi = Math.round(Math.max(llMin, Math.min(llMax, llRaw)) * 100) / 100;
 
       var td1 = Number(it1.toc_do) || 0, td2 = Number(it2.toc_do) || 0;
       var tdCap = Math.round((0.12 + pmMoi * 0.045) * 1000) / 1000;
@@ -845,6 +861,7 @@
         ten: tenMoi,
         pham_cap: pmMoi,
         he: heMoi,
+        hinh: hinhMoi,
         tag: tagMoi,
         linh_luc: llMoi,
         toc_do: tdMoi,
@@ -864,7 +881,7 @@
             var kqTxt = outcome === 1 ? '🌟 ĐẠI NGỘ THĂNG PHẨM (+1 Phẩm)! ' : (outcome === -1 ? '💥 LINH KHÍ XUNG ĐỘT (-1 Phẩm)! ' : '📜 Khai sáng thành công: ');
       toast(kqTxt + '【' + tenMoi + ' · ' + PHAM_NAMES[pmMoi] + '】 (Đời ' + genNext + '/2)!');
       return 'khong_tick';
-    });
+    });      
   }
   var DAO_CHUONG_INFO = {
     'chuong.sat': { ten: 'Sát Chướng', goiY: 'Hành hiệp cứu người tại Thành/Trấn, bái kiến Ẩn sĩ hoặc tĩnh tâm bế quan.' },
