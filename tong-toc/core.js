@@ -1790,8 +1790,11 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
     ve(); ov.onclick = function (e) { if (e.target === ov) ov.remove(); };
     box.append(nav, body, btn('✦ Đã Lĩnh Hội (Đóng)', function () { ov.remove(); }, true)); ov.append(box); document.body.appendChild(ov);
   }
-      function toggleWindow() {
-    if (WIN) { var daMo = document.body && document.body.contains(WIN); WIN.remove(); WIN = null; if (daMo) return; }
+            function toggleWindow() {
+    if (WIN) {
+      if (Date.now() - (WIN._openedAt || 0) < 600) return;
+      var daMo = document.body && document.body.contains(WIN); WIN.remove(); WIN = null; if (daMo) return;
+    }
     if (!document.body) return;
     var isMob = window.innerWidth <= 768;
         var THEME = {
@@ -1802,7 +1805,8 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
     };
     WIN = el('div', isMob
       ? 'position:fixed;inset:0;width:100vw;height:100dvh;z-index:2147482300;background:#fdf6e7;color:#2b241d;display:flex;flex-direction:column;font-family:"Noto Serif",Georgia,serif;overflow:hidden;padding-top:env(safe-area-inset-top);'
-      : 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(94vw,740px);height:min(88vh,720px);z-index:2147482300;background:#fdf6e7;color:#2b241d;border:2px solid #b45309;border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.55);display:flex;flex-direction:column;font-family:"Noto Serif",Georgia,serif;overflow:hidden;');
+            : 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(94vw,740px);height:min(88vh,720px);z-index:2147482300;background:#fdf6e7;color:#2b241d;border:2px solid #b45309;border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.55);display:flex;flex-direction:column;font-family:"Noto Serif",Georgia,serif;overflow:hidden;');
+    WIN.id = 'td-tt-win'; WIN._openedAt = Date.now();
         var head = el('div', 'display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1.5px solid #d4af37;background:linear-gradient(90deg,#451a03,#8a2b1d);flex-shrink:0;');
        head.append(el('span', 'font-size:17px;', '☯'), el('span', 'flex:1;font-weight:700;font-size:13.5px;color:#fef3c7;text-shadow:0 1px 2px rgba(0,0,0,.5);', 'Thiên Đạo : Tông Môn & Gia Tộc v' + MOD_VER), btn('🛠', function () {
   if (document.getElementById('td-dev-box')) return;
@@ -2377,12 +2381,10 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
     var clamp = function (x, y) { return { x: Math.min(Math.max(4, x), window.innerWidth - 50), y: Math.min(Math.max(4, y), window.innerHeight - 50) }; };
     var pos = clamp(CFG.fabPos ? CFG.fabPos.x : window.innerWidth - 58, CFG.fabPos ? CFG.fabPos.y : Math.round(window.innerHeight * 0.22)), drag = null;
     var apply = function () { b.style.left = pos.x + 'px'; b.style.top = pos.y + 'px'; }; apply();
-    b.addEventListener('pointerdown', function (e) { drag = { x: e.clientX, y: e.clientY, px: pos.x, py: pos.y, moved: false }; safe(function () { b.setPointerCapture(e.pointerId); }); });
-    b.addEventListener('pointermove', function (e) { if (!drag) return; var dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (!drag.moved && Math.hypot(dx, dy) > 6) drag.moved = true; if (drag.moved) { pos = clamp(drag.px + dx, drag.py + dy); apply(); } });
-            var lastOpen = 0, openMenu = function () { var t = Date.now(); if (t - lastOpen < 550) return; lastOpen = t; toggleWindow(); };
-    b.addEventListener('pointerup', function (e) { if (!drag) return; var m = drag.moved; drag = null; if (m) { CFG.fabPos = pos; saveCfg(); } else { e.preventDefault(); openMenu(); } });
+        b.addEventListener('pointerdown', function (e) { if (e.isPrimary === false) return; e.stopPropagation(); drag = { id: e.pointerId, x: e.clientX, y: e.clientY, px: pos.x, py: pos.y, moved: false }; safe(function () { b.setPointerCapture(e.pointerId); }); });
+    b.addEventListener('pointermove', function (e) { if (!drag || e.pointerId !== drag.id) return; var dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (!drag.moved && Math.hypot(dx, dy) > 8) drag.moved = true; if (drag.moved) { pos = clamp(drag.px + dx, drag.py + dy); apply(); } });
+    b.addEventListener('pointerup', function (e) { if (!drag || e.pointerId !== drag.id) return; e.preventDefault(); e.stopPropagation(); var m = drag.moved; drag = null; if (m) { CFG.fabPos = pos; saveCfg(); } else toggleWindow(); });
     b.addEventListener('pointercancel', function () { drag = null; });
-    b.onclick = function (e) { e.preventDefault(); e.stopPropagation(); openMenu(); };
     window.addEventListener('resize', function () { pos = clamp(pos.x, pos.y); apply(); });
     document.body.appendChild(b); FAB = b;
   }
@@ -2861,8 +2863,12 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
             if (btnLh && btnLh.parentElement && dsCon.length) { var bDt = el('button', btnLh.style.cssText + ';margin-left:8px;background:#8b1e1e;color:#fff;border-color:#ffd27d;', '👑 Đầu Thai Làm Con'); bDt.id = 'td-tt-btn-dauthai'; bDt.onclick = function () { safe(function () { localStorage.removeItem('mod:' + MOD_ID + ':backup_run'); }); moBangChonKeThuaV2(snap, dsCon, true); }; btnLh.parentElement.appendChild(bDt); }
           }
         };
-        new MutationObserver(function (muts) {
-          for (var i = 0; i < muts.length; i++) { if (muts[i].addedNodes && muts[i].addedNodes.length) { if (!obsTimer) obsTimer = setTimeout(chayQuetDom, 250); break; } }
+                new MutationObserver(function (muts) {
+          if ((WIN && document.body.contains(WIN)) || document.getElementById('td-dh-win')) return;
+          for (var i = 0; i < muts.length; i++) {
+            var nd = muts[i].addedNodes && muts[i].addedNodes[0];
+            if (nd && (!nd.id || (nd.id.indexOf('td-tt-') !== 0 && nd.id.indexOf('td-dh-') !== 0))) { if (!obsTimer) obsTimer = setTimeout(chayQuetDom, 300); break; }
+          }
         }).observe(document.body, { childList: true, subtree: true });
       }
 
