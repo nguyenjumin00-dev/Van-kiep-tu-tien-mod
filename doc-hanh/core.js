@@ -633,7 +633,28 @@
             if (!((nv.tuiDo && nv.tuiDo[x[1]] > 0) || daDat.has(x[1]))) { if (bm && bm.nhanVaoTui) bm.nhanVaoTui(ctx, x[1], 1, 'mod'); else nv.tuiDo[x[1]] = (nv.tuiDo[x[1]] || 0) + 1; }
           }
         });
-                if (kt.length) { ghiVanPhongLuanHoi(ctx.run, 'Huyết quang xuyên phá u minh, ' + kt.join(', ') + ' từ tiền kiếp cảm ứng khí tức chủ nhân mà tái hiện nhân gian.', 3); toast('🌀 Luân Hồi Ấn hiển linh: Ma bảo tiền kiếp ' + kt.join(', ') + ' tái nhận chủ!'); }
+             if (kt.length) { ghiVanPhongLuanHoi(ctx.run, 'Huyết quang xuyên phá u minh, ' + kt.join(', ') + ' từ tiền kiếp cảm ứng khí tức chủ nhân mà tái hiện nhân gian.', 3); toast('🌀 Luân Hồi Ấn hiển linh: Ma bảo tiền kiếp ' + kt.join(', ') + ' tái nhận chủ!'); }
+      }
+      return 'khong_tick';
+    });
+    mod.addAction('dh_caro_reward', function (ctx, p) {
+      var r = ctx.run, nv = r && r.nhanVat, d = getData(r), stg = Number(p && p.stage) || 0, key = p && p.key;
+      if (!nv || stg < 1) return 'khong_tick';
+      var mapId = { kiem: KIEM_ID, giap: GIAP_ID, cp: CP_ID }, bm = TT.core && TT.core['character/tui_do'];
+      if (stg === 1) {
+        nv.linhThach = (Number(nv.linhThach) || 0) + 150;
+        if (nv.chiSo) nv.chiSo.ngo_tinh = (Number(nv.chiSo.ngo_tinh) || 0) + 1;
+        toast('♟ Phá Ải 1 (Dễ): +150 Linh Thạch & +1 Ngộ Tính!');
+      } else if (stg === 2) {
+        nv.linhThach = (Number(nv.linhThach) || 0) + 350; nv.tuVi = Math.round((Number(nv.tuVi) || 0) * 1.2) + 30;
+        if (nv.chiSo) nv.chiSo.than_thuc = (Number(nv.chiSo.than_thuc) || 0) + 1;
+        toast('♟ Phá Ải 2 (Vừa): +350 Linh Thạch, +1 Thần Thức & +20% Tu Vi!');
+      } else if (stg >= 3 && key && mapId[key]) {
+        if (!d.tbSeen) d.tbSeen = {}; d.tbSeen[key] = true;
+        if (d.tb && d.tb[key]) d.tb[key].lost = false;
+        if (!hasMaBao(nv, mapId[key])) { if (bm && bm.nhanVaoTui) bm.nhanVaoTui(ctx, mapId[key], 1, 'mod'); else nv.tuiDo[mapId[key]] = (nv.tuiDo[mapId[key]] || 0) + 1; }
+        ghiVanPhongLuanHoi(r, 'Phá giải tam trọng cổ kỳ trận, thu phục [' + TB_TEN[key] + '].', 4);
+        toast('👑 Phá trọn Tam Trận (Khó): Thu phục [' + TB_TEN[key] + ']!');
       }
       return 'khong_tick';
     });
@@ -1064,8 +1085,9 @@
       testBox.append(
         btn('🧪 +20 Tâm Ma', function () { TT.game.modAction(MOD_ID, 'dh_test_tool', { act: 'tam_ma' }); redraw(); }, false),
         btn('🧪 Full 100% Linh Tính', function () { TT.game.modAction(MOD_ID, 'dh_test_tool', { act: 'full_exp' }); redraw(); }, false),
-        btn('🧪 +Trận Bàn & 3 Đan', function () { TT.game.modAction(MOD_ID, 'dh_test_tool', { act: 'do_kiep_kit' }); redraw(); }, false),
-        btn('🧪 Reset Cờ Kiếp', function () { TT.game.modAction(MOD_ID, 'dh_test_tool', { act: 'reset_seen' }); redraw(); }, false)
+                btn('🧪 +Trận Bàn & 3 Đan', function () { TT.game.modAction(MOD_ID, 'dh_test_tool', { act: 'do_kiep_kit' }); redraw(); }, false),
+        btn('🧪 Reset Cờ Kiếp', function () { TT.game.modAction(MOD_ID, 'dh_test_tool', { act: 'reset_seen' }); redraw(); }, false),
+        btn('♟ Test Cờ Trận 7×7', function () { moMiniGameCaro('kiem'); }, true)
       );
       body.append(testBox);
     }
@@ -1526,8 +1548,82 @@
       });
     }
   }
-  // --- [KHỐI 11/12] ---
-
+    // --- [KHỐI 11/12] ---
+  function caroCheckWin7(bd, p) {
+    var dirs = [[1, 0], [0, 1], [1, 1], [1, -1]];
+    for (var y = 0; y < 7; y++) for (var x = 0; x < 7; x++) {
+      if (bd[y * 7 + x] !== p) continue;
+      for (var d = 0; d < 4; d++) {
+        var cnt = 1;
+        for (var s = 1; s < 4; s++) {
+          var nx = x + dirs[d][0] * s, ny = y + dirs[d][1] * s;
+          if (nx < 0 || nx > 6 || ny < 0 || ny > 6 || bd[ny * 7 + nx] !== p) break;
+          cnt++;
+        }
+        if (cnt >= 4) return true;
+      }
+    }
+    return false;
+  }
+  function caroAiMove7(bd, lv) {
+    var empty = [], smart = lv === 1 ? 0.10 : (lv === 2 ? 0.30 : 0.70);
+    for (var i = 0; i < 49; i++) if (!bd[i]) empty.push(i);
+    if (!empty.length) return -1;
+    if (Math.random() > smart) return empty[Math.floor(Math.random() * empty.length)];
+    var best = -1, bestSc = -1, dirs = [[1, 0], [0, 1], [1, 1], [1, -1]];
+    empty.forEach(function (idx) {
+      bd[idx] = 2; if (caroCheckWin7(bd, 2)) { best = idx; bestSc = 99999; bd[idx] = 0; return; } bd[idx] = 0;
+      bd[idx] = 1; if (caroCheckWin7(bd, 1) && bestSc < 50000) { best = idx; bestSc = 50000; bd[idx] = 0; return; } bd[idx] = 0;
+      var x = idx % 7, y = Math.floor(idx / 7), sc = 6 - (Math.abs(x - 3) + Math.abs(y - 3));
+      dirs.forEach(function (dr) {
+        [2, 1].forEach(function (who) {
+          var line = 0;
+          [-1, 1].forEach(function (sg) { for (var s = 1; s <= 3; s++) { var nx = x + dr[0] * s * sg, ny = y + dr[1] * s * sg; if (nx >= 0 && nx < 7 && ny >= 0 && ny < 7 && bd[ny * 7 + nx] === who) line++; else break; } });
+          sc += line * line * (who === 2 ? 12 : (lv >= 2 ? 10 : 4));
+        });
+      });
+      if (sc > bestSc) { bestSc = sc; best = idx; }
+    });
+        return best !== -1 ? best : empty[0];
+  }
+  function moMiniGameCaro(baoKey) {
+    if (!document.body || document.getElementById('td-dh-caro')) return;
+    var lv = 1, bd = new Array(49).fill(0), over = false, tenBao = TB_TEN[baoKey] || 'Ma Bảo';
+    var lvInfo = ['', 'Ải 1/3 · Dễ (AI 10%) — Thưởng: +150 LT, +1 Ngộ tính', 'Ải 2/3 · Vừa (AI 30%) — Thưởng: +350 LT, +1 Thần thức, +20% Tu vi', 'Ải 3/3 · Khó (AI 70%) — Thưởng: Thu phục [' + tenBao + ']'];
+    var ov = el('div', 'position:fixed;inset:0;z-index:2147483647;background:rgba(6,18,22,.86);display:flex;align-items:center;justify-content:center;padding:12px;'); ov.id = 'td-dh-caro';
+    var box = el('div', 'width:min(94vw,380px);border:2px solid #d4af37;border-radius:12px;padding:12px;box-shadow:0 12px 34px rgba(0,0,0,.75);color:#134e4a;font-family:"Noto Serif",Georgia,serif;display:grid;gap:8px;');
+    box.className = 'td-dh-nc-bg';
+    var hdr = el('div', 'text-align:center;font-weight:700;font-size:13.5px;color:#0f766e;border-bottom:1px solid #5eead4;padding-bottom:5px;', '♟ CỔ KỲ TRẬN · TRẤN BẢO 7×7 (4 QUÂN THẮNG)');
+    var sub = el('div', 'text-align:center;font-size:11px;font-weight:700;color:#b45309;', lvInfo[lv]);
+    var grid = el('div', 'display:grid;grid-template-columns:repeat(7,1fr);gap:3px;background:#0f363c;padding:5px;border-radius:8px;border:1.5px solid #d4af37;');
+    var foot = el('div', 'display:grid;grid-template-columns:1fr;gap:5px;');
+    function veBan() {
+      grid.innerHTML = ''; foot.innerHTML = ''; sub.textContent = lvInfo[lv];
+      for (var i = 0; i < 49; i++) (function (idx) {
+        var v = bd[idx], cell = el('button', 'aspect-ratio:1/1;border-radius:4px;border:1px solid #2dd4bf;background:' + (v === 1 ? '#0f766e' : (v === 2 ? '#991b1b' : '#f0fdfa')) + ';color:' + (v === 1 ? '#fef08a' : '#fecaca') + ';font-weight:700;font-size:15px;display:grid;place-items:center;padding:0;cursor:pointer;', v === 1 ? '✦' : (v === 2 ? '❖' : ''));
+        cell.type = 'button'; cell.disabled = over || v !== 0;
+        cell.onclick = function () {
+          if (over || bd[idx]) return;
+          bd[idx] = 1;
+          if (caroCheckWin7(bd, 1)) {
+            over = true; TT.game.modAction(MOD_ID, 'dh_caro_reward', { stage: lv, key: baoKey });
+            veBan(); return;
+          }
+          var ai = caroAiMove7(bd, lv);
+          if (ai === -1) { over = true; sub.textContent = '⚖ Hòa cờ! Trận pháp bất phân thắng bại.'; veBan(); return; }
+          bd[ai] = 2;
+          if (caroCheckWin7(bd, 2)) { over = true; sub.textContent = '💀 Thất bại tại Ải ' + lv + '! Bạn giữ nguyên phần thưởng các ải đã qua.'; }
+          veBan();
+        };
+        grid.append(cell);
+      })(i);
+      if (over && caroCheckWin7(bd, 1) && lv < 3) {
+        foot.style.gridTemplateColumns = '1fr 1fr';
+        foot.append(btn('🎁 Nhận & Dừng', function () { ov.remove(); }, false), btn('⚔ Đánh Tiếp Ải ' + (lv + 1), function () { lv++; bd = new Array(49).fill(0); over = false; veBan(); }, true));
+      } else foot.append(btn(over ? '✦ Rời Kỳ Trận' : '🏳 Rút Lui (Giữ Thưởng Đã Đạt)', function () { ov.remove(); }, over));
+    }
+    veBan(); box.append(hdr, sub, grid, foot); ov.append(box); document.body.appendChild(ov);
+  }
   function moDevInspector() {
     if (document.getElementById('td-dh-dev')) return;
     var ov = el('div', 'position:fixed;inset:0;z-index:2147483647;background:rgba(15,23,42,.95);padding:12px;display:flex;flex-direction:column;gap:8px;'); ov.id = 'td-dh-dev';
@@ -1704,7 +1800,8 @@
           { text: 'Chịu ma khí ăn mòn, rút kiếm nhận chủ', check: { chi_so: 'dao_tam', do_kho: '+4' },
             success: [{ flag: 'dh_ev_ma_kiem_done' }, { add_item: KIEM_ID }, { nghiep: 1 }, { log: 'Đạo tâm vững vàng trấn áp sát khí, Huyết Ngục Ma Kiếm phát tiếng rít trầm đục rồi nhận chủ!' }],
             failure: [{ flag: 'dh_ev_ma_kiem_done' }, { add_item: KIEM_ID }, { injury: 1 }, { nghiep: 1 }, { log: 'Ma khí xộc ngược làm kinh mạch tổn thương, nhưng thanh huyết kiếm đã nằm gọn trong tay ngươi!' }] },
-          { text: 'Đánh tan tàn hồn, cướp lấy ma bảo', effects: [{ flag: 'dh_ev_ma_kiem_done' }, { combat: '{thu_hon}' }, { add_item: KIEM_ID, if: 'won' }, { tu_vi: 0.4, if: 'won' }, { nghiep: 1, if: 'won' }, { log: 'Tàn hồn tan biến, ngươi thu lấy Huyết Ngục Ma Kiếm.', if: 'won' }] },
+                   { text: 'Đánh tan tàn hồn, cướp lấy ma bảo', effects: [{ flag: 'dh_ev_ma_kiem_done' }, { combat: '{thu_hon}' }, { add_item: KIEM_ID, if: 'won' }, { tu_vi: 0.4, if: 'won' }, { nghiep: 1, if: 'won' }, { log: 'Tàn hồn tan biến, ngươi thu lấy Huyết Ngục Ma Kiếm.', if: 'won' }] },
+          { text: '♟ Phá Cờ Trận Trấn Kiếm (Caro 7×7 · 3 Ải)', effects: [{ flag: 'dh_ev_ma_kiem_done' }, { flag: 'dh_caro_kiem' }, { log: 'Kiếm trận chuyển hóa thành bàn cờ cổ, ngươi bước vào phá giải tam trọng kỳ trận!' }] },
           { text: 'Lui khỏi hang động', effects: [{ log: 'Ngươi lặng lẽ rút lui khỏi luồng sát khí lạnh lẽo.' }] }
         ]
       },
@@ -1719,6 +1816,7 @@
             success: [{ flag: 'dh_ev_ma_giap_done' }, { add_item: GIAP_ID }, { nghiep: 1 }, { log: 'Hắc giáp nuốt giọt tinh huyết, hóa thành lưu quang đen tuyền nhập vào túi trữ vật!' }],
             failure: [{ flag: 'dh_ev_ma_giap_done' }, { injury: 1 }, { log: 'Long uy phản chấn hất văng ngươi ra xa, bộ giáp chìm sâu vào bùn đen.' }] },
           { text: 'Trảm yêu thú thủ mộ, đoạt lấy giáp', effects: [{ flag: 'dh_ev_ma_giap_done' }, { combat: '{yeu_thu}' }, { add_item: GIAP_ID, if: 'won' }, { nghiep: 1, if: 'won' }, { log: 'Yêu thú ngã xuống, ngươi gỡ được Huyền U Ma Long Giáp khỏi hài cốt rồng.', if: 'won' }] },
+          { text: '♟ Phá Cờ Trận Trấn Giáp (Caro 7×7 · 3 Ải)', effects: [{ flag: 'dh_ev_ma_giap_done' }, { flag: 'dh_caro_giap' }, { log: 'Long văn trên giáp hóa thành bàn cờ cổ, ngươi bắt đầu phá giải tam trọng kỳ trận!' }] },
           { text: 'Không trêu vào ma vật', effects: [{ log: 'Ngươi quay đầu rời khỏi đáy vực âm u.' }] }
         ]
       },
@@ -1731,8 +1829,9 @@
           { text: 'Cưỡng ép đọc tâm pháp trên ngọc giản', check: { chi_so: 'ngo_tinh', do_kho: '+4' },
             success: [{ flag: 'dh_ev_ma_dien_done' }, { add_item: CP_ID }, { tu_vi: 0.3 }, { nghiep: 1 }, { log: 'Ngộ tính siêu phàm giúp ngươi khắc trọn ma quyết vào tâm, kẻ áo đen cười lớn rồi biến mất, để lại Tử Viêm Ma Điển.' }],
             failure: [{ flag: 'dh_ev_ma_dien_done' }, { injury: 1 }, { log: 'Tâm pháp ma đạo rối loạn khiến khí huyết nghịch hành, kẻ áo đen đã biến mất tự lúc nào.' }] },
-                    { text: 'Bỏ 200 linh thạch mua đứt ma điển', requires: { linh_thach: 200 },
+                              { text: 'Bỏ 200 linh thạch mua đứt ma điển', requires: { linh_thach: 200 },
             effects: new Array({ flag: 'dh_ev_ma_dien_done' }, { linh_thach: -200 }, { add_item: CP_ID }, { nghiep: 1 }, { log: 'Kẻ áo đen nhận linh thạch, ném Tử Viêm Ma Điển vào tay ngươi rồi hòa vào bóng tối.' }) },
+          { text: '♟ Đấu Cờ Trận Đoạt Ma Điển (Caro 7×7 · 3 Ải)', effects: [{ flag: 'dh_ev_ma_dien_done' }, { flag: 'dh_caro_cp' }, { log: 'Ngọc giản tỏa tử quang bày ra bàn cờ cổ, kẻ áo đen cười khẩy mời ngươi phá trận!' }] },
           { text: 'Phủi áo bỏ đi', effects: [{ log: 'Ngươi không ngoái đầu, bước nhanh khỏi góc tối.' }] }
         ]
       },
@@ -1962,11 +2061,15 @@
                 var fl = r.flags || {};
         if (fl.dh_kn_bia_da && !d.knBiaDaDone) { d.knBiaDaDone = true; tt.game.modAction(MOD_ID, 'dh_them_kv_ht', {}); }
         if (fl.dh_kn_thien_co && !d.knThienCoDone) { d.knThienCoDone = true; tt.game.modAction(MOD_ID, 'dh_them_kv_ht', {}); }
-        if (fl.dh_kn_nghich_thien && !d.knNghichThienDone) {
+                if (fl.dh_kn_nghich_thien && !d.knNghichThienDone) {
           d.knNghichThienDone = true;
           if (nv.chiSo) { nv.chiSo.dao_tam = (Number(nv.chiSo.dao_tam) || 0) + 2; nv.chiSo.khi_van = (Number(nv.chiSo.khi_van) || 0) + 2; }
           toast('✨ Lão Giả Thiên Cơ tán thưởng: Đạo tâm +2, Khí vận +2 vĩnh viễn!');
         }
+        ['kiem', 'giap', 'cp'].forEach(function (ck) {
+          var fk = 'dh_caro_' + ck, dk = 'caroDone_' + ck;
+          if (fl[fk] && !d[dk]) { d[dk] = true; setTimeout(function () { moMiniGameCaro(ck); }, 180); }
+        });
         prevLt = curLt; prevTm = curTm;
       });
       tt.on('timePass', function () {
