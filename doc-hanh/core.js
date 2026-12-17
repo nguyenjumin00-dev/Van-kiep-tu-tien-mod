@@ -1565,31 +1565,41 @@
     }
     return false;
   }
-  function caroAiMove7(bd, lv) {
-    var empty = [], smart = lv === 1 ? 0.10 : (lv === 2 ? 0.30 : 0.70);
+    function caroAiMove7(bd, lv) {
+    var empty = [], smart = lv === 1 ? 0.35 : (lv === 2 ? 0.65 : 0.95);
     for (var i = 0; i < 49; i++) if (!bd[i]) empty.push(i);
     if (!empty.length) return -1;
     if (Math.random() > smart) return empty[Math.floor(Math.random() * empty.length)];
     var best = -1, bestSc = -1, dirs = [[1, 0], [0, 1], [1, 1], [1, -1]];
     empty.forEach(function (idx) {
-      bd[idx] = 2; if (caroCheckWin7(bd, 2)) { best = idx; bestSc = 99999; bd[idx] = 0; return; } bd[idx] = 0;
-      bd[idx] = 1; if (caroCheckWin7(bd, 1) && bestSc < 50000) { best = idx; bestSc = 50000; bd[idx] = 0; return; } bd[idx] = 0;
-      var x = idx % 7, y = Math.floor(idx / 7), sc = 6 - (Math.abs(x - 3) + Math.abs(y - 3));
+      bd[idx] = 2; if (caroCheckWin7(bd, 2)) { best = idx; bestSc = 999999; bd[idx] = 0; return; } bd[idx] = 0;
+      bd[idx] = 1; if (caroCheckWin7(bd, 1) && bestSc < 500000) { best = idx; bestSc = 500000; bd[idx] = 0; return; } bd[idx] = 0;
+      var x = idx % 7, y = Math.floor(idx / 7), sc = (6 - (Math.abs(x - 3) + Math.abs(y - 3))) * 3;
       dirs.forEach(function (dr) {
         [2, 1].forEach(function (who) {
-          var line = 0;
-          [-1, 1].forEach(function (sg) { for (var s = 1; s <= 3; s++) { var nx = x + dr[0] * s * sg, ny = y + dr[1] * s * sg; if (nx >= 0 && nx < 7 && ny >= 0 && ny < 7 && bd[ny * 7 + nx] === who) line++; else break; } });
-          sc += line * line * (who === 2 ? 12 : (lv >= 2 ? 10 : 4));
+          var line = 1, open = 0;
+          [-1, 1].forEach(function (sg) {
+            for (var s = 1; s <= 3; s++) {
+              var nx = x + dr[0] * s * sg, ny = y + dr[1] * s * sg;
+              if (nx < 0 || nx > 6 || ny < 0 || ny > 6) break;
+              if (bd[ny * 7 + nx] === who) line++;
+              else { if (bd[ny * 7 + nx] === 0) open++; break; }
+            }
+          });
+          if (line >= 3 && open >= 2) sc += who === 2 ? 40000 : (lv >= 2 ? 35000 : 1200);
+          else if (line >= 3 && open === 1) sc += who === 2 ? 2500 : (lv >= 2 ? 1800 : 400);
+          else if (line === 2 && open >= 2) sc += who === 2 ? 450 : 320;
+          else sc += line * line * (who === 2 ? 25 : 18);
         });
       });
       if (sc > bestSc) { bestSc = sc; best = idx; }
     });
-        return best !== -1 ? best : empty[0];
+    return best !== -1 ? best : empty[0];
   }
   function moMiniGameCaro(baoKey) {
     if (!document.body || document.getElementById('td-dh-caro')) return;
     var lv = 1, bd = new Array(49).fill(0), over = false, tenBao = TB_TEN[baoKey] || 'Ma Bảo';
-    var lvInfo = ['', 'Ải 1/3 · Dễ (AI 10%) — Thưởng: +150 LT, +1 Ngộ tính', 'Ải 2/3 · Vừa (AI 30%) — Thưởng: +350 LT, +1 Thần thức, +20% Tu vi', 'Ải 3/3 · Khó (AI 70%) — Thưởng: Thu phục [' + tenBao + ']'];
+    var lvInfo = ['', 'Ải 1/3 · Dễ (AI 35%) — Thưởng: +150 LT, +1 Ngộ tính', 'Ải 2/3 · Vừa (AI 65%) — Thưởng: +350 LT, +1 Thần thức, +20% Tu vi', 'Ải 3/3 · Khó (AI 95%) — Thưởng: Thu phục [' + tenBao + ']'];
     var ov = el('div', 'position:fixed;inset:0;z-index:2147483647;background:rgba(6,18,22,.86);display:flex;align-items:center;justify-content:center;padding:12px;'); ov.id = 'td-dh-caro';
     var box = el('div', 'width:min(94vw,380px);border:2px solid #d4af37;border-radius:12px;padding:12px;box-shadow:0 12px 34px rgba(0,0,0,.75);color:#134e4a;font-family:"Noto Serif",Georgia,serif;display:grid;gap:8px;');
     box.className = 'td-dh-nc-bg';
