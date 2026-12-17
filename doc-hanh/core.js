@@ -625,7 +625,6 @@
     });
   }
   // --- [KHỐI 6/11] ---
-    function registerLinhThuCamNangActions(mod) {
       var HUYET_MACH_TEN = new Array('Phàm huyết', 'Linh huyết', 'Dị huyết', 'Chân huyết', 'Thần huyết', 'Thánh huyết');
   function ghiNhatKyLt(run, txt) {
     var d = getData(run); if (!Array.isArray(d.ltLogs)) d.ltLogs = new Array();
@@ -653,26 +652,16 @@
     if (fam.kind === 'linh_thu') fam.bond = Math.min(100, (Number(fam.bond) || 0) + 2);
     var evs = new Array('săn linh thực tăng +' + expAdd + ' tu vi');
     var needExp = Math.round((100 + curCg * 180) * (1 + curTcg * 0.3)), maxCg = Number(nv && nv.canhGioi) || 0, maxTcg = Number(nv && nv.tieuCanhGioi) || 0;
-        if (fam.exp >= needExp && (curCg < maxCg || (curCg === maxCg && curTcg < maxTcg))) {
+    if (fam.exp >= needExp && (curCg < maxCg || (curCg === maxCg && curTcg < maxTcg))) {
       var rateDp = Math.min(0.95, 0.60 + (Number(fam.bond) || 0) * 0.0025 + (Number(fam.aptitude) || 1) * 0.03);
-      if (Math.random() < rateDp) {
-        fam.exp -= needExp; if (curTcg < 3) fam.stage = curTcg + 1; else { fam.realm = curCg + 1; fam.stage = 0; }
-        evs.push('đột phá thành công lên Giai ' + ((fam.realm || 0) + 1) + ' Kỳ ' + ((fam.stage || 0) + 1));
-      } else {
-        fam.exp = Math.round(fam.exp * 0.7);
-        var famM = dhGet(TT.core, 'familiar/familiar'), curInj = (fam.injury && Number(fam.injury.level)) || 0;
-        if (famM && typeof famM.setFamiliarInjury === 'function') safe(function () { famM.setFamiliarInjury(fam, Math.min(4, curInj + 1)); });
-        else fam.injury = { level: Math.min(4, curInj + 1), healed: 0 };
-        evs.push('đột phá thất bại (-30% tu vi, chịu chấn thương cấp ' + Math.min(4, curInj + 1) + ')');
-      }
+      if (Math.random() < rateDp) { fam.exp -= needExp; if (curTcg < 3) fam.stage = curTcg + 1; else { fam.realm = curCg + 1; fam.stage = 0; } evs.push('đột phá thành công lên Giai ' + ((fam.realm || 0) + 1) + ' Kỳ ' + ((fam.stage || 0) + 1)); }
+      else { fam.exp = Math.round(fam.exp * 0.7); var famM = dhGet(TT.core, 'familiar/familiar'), curInj = (fam.injury && Number(fam.injury.level)) || 0; if (famM && typeof famM.setFamiliarInjury === 'function') safe(function () { famM.setFamiliarInjury(fam, Math.min(4, curInj + 1)); }); else fam.injury = { level: Math.min(4, curInj + 1), healed: 0 }; evs.push('đột phá thất bại (-30% tu vi, chịu chấn thương cấp ' + Math.min(4, curInj + 1) + ')'); }
     }
-    if ((Number(fam.aptitude) || 1) < 6 && Math.random() < (isAuto ? 0.08 : 0.22)) {
-      fam.aptitude = (Number(fam.aptitude) || 1) + 1; evs.push('kỳ ngộ thức tỉnh 【' + (dhGet(HUYET_MACH_TEN, fam.aptitude - 1) || 'Huyết mạch mới') + '】');
-    }
+    if ((Number(fam.aptitude) || 1) < 6 && Math.random() < (isAuto ? 0.08 : 0.22)) { fam.aptitude = (Number(fam.aptitude) || 1) + 1; evs.push('kỳ ngộ thức tỉnh 【' + (dhGet(HUYET_MACH_TEN, fam.aptitude - 1) || 'Huyết mạch mới') + '】'); }
     if (Math.random() < (isAuto ? 0.12 : 0.35)) { var skTen = tuHocSkillManhNhat(run, fam); if (skTen) evs.push('lĩnh ngộ tuyệt kỹ [' + skTen + ']'); }
-    var msg = '🐉 ' + ten + ' lịch luyện: ' + evs.join(', ') + '.'; ghiNhatKyLt(run, msg);
-    if (!isAuto) toast(msg);
+    var msg = '🐉 ' + ten + ' lịch luyện: ' + evs.join(', ') + '.'; ghiNhatKyLt(run, msg); if (!isAuto) toast(msg);
   }
+  function registerLinhThuCamNangActions(mod) {
     mod.addAction('dh_linh_thu', function (ctx, p) {
       var run = ctx.run, d = getData(run), nv = run && run.nhanVat; if (!nv) return 'khong_tick';
       var list = Array.isArray(nv.familiars) ? nv.familiars : new Array();
@@ -1860,11 +1849,23 @@
                 if (d.autoNguLinh && d.lastAutoPetYear !== yr) {
           d.lastAutoPetYear = yr;
           var ctxP = safe(function () { return TT.game.readCtx(); }, { run: r, content: TT.content });
-          var ritM = dhGet(TT.core, 'familiar/ritual') || dhGet(TT.core, 'familiar/index'), famM = dhGet(TT.core, 'familiar/familiar');
+                    var ritM = dhGet(TT.core, 'familiar/ritual') || dhGet(TT.core, 'familiar/index'), famM = dhGet(TT.core, 'familiar/familiar');
+          var bagP = nv.tuiDo || {}, itMp = TT.content && TT.content.items;
           if (ritM && typeof ritM.completeDueRituals === 'function' && Array.isArray(nv.rituals) && nv.rituals.some(function (x) { return x && x.doneAt <= (r.nam || 1000); })) {
             safe(function () { ritM.completeDueRituals(ctxP); }); ghiNhatKyLt(r, '🥚 Auto thu hoạch hoàn tất nghi thức Ấp · Luyện trong lò!');
           }
-          var fams = Array.isArray(nv.familiars) ? nv.familiars : new Array(), bagP = nv.tuiDo || {}, itMp = TT.content && TT.content.items;
+          if (ritM && typeof ritM.startRitual === 'function' && itMp) {
+            var maxRit = typeof ritM.ritualMax === 'function' ? ritM.ritualMax(nv) : 3;
+            var eggs = Object.keys(bagP).filter(function (k) { var df = itMp.get && itMp.get(k); return dhGet(bagP, k) > 0 && df && df.loai === 'trung_thu'; }).sort(function (a, b) { return ((itMp.get(b) && itMp.get(b).pham_cap) || 1) - ((itMp.get(a) && itMp.get(a).pham_cap) || 1); });
+            while (eggs.length && (Array.isArray(nv.rituals) ? nv.rituals.length : 0) < maxRit) {
+              var eid = eggs.shift(), eDef = itMp.get(eid), qE = Number(dhGet(bagP, eid)) || 0;
+              if (qE <= 0) continue;
+              var err1 = ritM.startRitual(ctxP, 'nghi_thuc.ap_linh_thu', { main: eid, aux: new Array() });
+              var err2 = err1 ? ritM.startRitual(ctxP, 'nghi_thuc.ap_thu', { main: eid, aux: new Array() }) : '';
+              if (!err1 || !err2) { ghiNhatKyLt(r, '🥚 Auto bỏ [' + ((eDef && eDef.ten) || eid) + '] vào lò ' + (!err1 ? 'Ấp linh thú.' : 'Ấp thú.')); if (qE > 1) eggs.unshift(eid); }
+            }
+          }
+          var fams = Array.isArray(nv.familiars) ? nv.familiars : new Array();
           fams.forEach(function (f) {
             if (!f) return;
             var inj = famM && typeof famM.injuryLevel === 'function' ? famM.injuryLevel(f) : ((f.injury && f.injury.level) || 0);
@@ -1919,11 +1920,18 @@
                     var rootSheet = document.querySelector('[role="dialog"], .modal, .sheet, .drawer') || document.body;
           if (r.nhanVat.ten && (rootSheet.textContent || '').indexOf('Thể chất') !== -1) {
             var walker = document.createTreeWalker(rootSheet, NodeFilter.SHOW_TEXT, null, false), node = null, rowTc = null;
-                        var laVoCauVoLc = r.nhanVat.theChat === TC_VO_CAU && r.nhanVat.linhCan && r.nhanVat.linhCan.pham === 'vo';
+                                  var rootSheet = document.body;
+          if (r.nhanVat.ten && (rootSheet.textContent || '').indexOf(r.nhanVat.ten) !== -1 && (rootSheet.textContent || '').indexOf('Thể chất') !== -1) {
+            var walker = document.createTreeWalker(rootSheet, NodeFilter.SHOW_TEXT, null, false), node = null, rowTc = null;
+            var laVoCau = r.nhanVat.theChat === TC_VO_CAU, laVoCauVoLc = laVoCau && r.nhanVat.linhCan && r.nhanVat.linhCan.pham === 'vo';
             while ((node = walker.nextNode())) {
               var txtN = (node.nodeValue || '').trim();
               if (laVoCauVoLc && txtN.indexOf('×0,5') !== -1 && node.parentElement && node.parentElement.parentElement && (node.parentElement.parentElement.textContent || '').indexOf('Vô linh căn') !== -1) {
                 node.nodeValue = node.nodeValue.replace('×0,5', '×5 (Vô Cấu)');
+              }
+              if (laVoCau && txtN.indexOf('Kháng hiệu ứng 15%') === 0 && node.parentElement && node.parentElement.parentElement && !node.parentElement.parentElement.querySelector('.td-dh-vocau-tip')) {
+                var tipVc = el('div', 'margin-top:6px;padding-top:6px;border-top:1px dashed #2dd4bf;color:#5eead4;font-size:11.5px;line-height:1.45;', '✦ Đặc tính Vô Cấu: Tốc độ tu luyện đạt 150% (500% khi Vô Linh Căn), tự xung kích Luyện Khí không cần công pháp, miễn nhiễm bình cảnh & đạo chướng, linh lực +20%, đột phá +10%, kháng tâm ma +20%.');
+                tipVc.className = 'td-dh-vocau-tip'; node.parentElement.parentElement.appendChild(tipVc);
               }
               if (txtN === 'Thể chất') {
                 var p = node.parentElement;
