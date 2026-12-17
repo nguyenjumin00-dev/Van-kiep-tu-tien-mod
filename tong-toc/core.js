@@ -1396,31 +1396,39 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
       ce[b.key].forEach(function (nid) { trangBiTuyenThuDaiHoi(r, d, r.npc && r.npc[nid], b, namNay); });
     });
   }
-    function tuDongNoiDoiDaDoi(r, namNay, d) {
-    var npcs = r.npc || {}, ids = Object.keys(npcs), HE = ['kim', 'moc', 'thuy', 'hoa', 'tho'];
-    var TEN_N = ['Hoành', 'Tư', 'Vân', 'Phong', 'Hạo', 'Minh', 'Thiên', 'Huyền', 'Lăng', 'Kỳ'], TEN_G = ['Nhu', 'Tuyết', 'Nguyệt', 'Thanh', 'Dao', 'Linh', 'Hân', 'Yên', 'Ngọc', 'Lan'];
+      function tuDongNoiDoiDaDoi(r, namNay, d) {
+    var npcs = r.npc || {}, ids = Object.keys(npcs), THO_CG = new Array(88, 145, 260, 520, 1000, 2000, 4000, 8000);
     Object.keys(d.guards || {}).forEach(function (k) {
       var gd = d.guards[k], n = npcs[k];
       if (!gd || !n || gd.namHetHan <= namNay) { delete d.guards[k]; return; }
       if (n.song === false || n.daChet) { n.song = true; delete n.daChet; delete n.chet; n.thuongThe = 25; delete d.guards[k]; toast('🛡 Hộ Đạo Giả hy sinh thân mình đỡ kiếp tử nạn cho ' + n.ten + '!'); return; }
       n.tuVi = (Number(n.tuVi) || 0) + (25 + (gd.canhGioi || 1) * 20);
     });
-    if (!d.tuDongSinh) return;
+    var soSong = 0, ctxC = safe(function () { return TT.game.readCtx(); }, { run: r, content: TT.content });
     ids.forEach(function (id) {
-      var n = npcs[id]; if (!n || n.song === false || n.daChet || ['con', 'con_cai', 'chau', 'hau_due'].indexOf(n.danhPhan) === -1) return;
+      var n = npcs[id]; if (!n || n.song === false || n.daChet || n.chet) return;
+      if (['con', 'con_cai', 'chau', 'hau_due'].indexOf(n.danhPhan) !== -1) soSong++;
+      if (String(id).indexOf('npc_hau_due_') === 0 || ['con', 'con_cai', 'chau', 'hau_due'].indexOf(n.danhPhan) !== -1) {
+        var tuoi = typeof n.namSinh === 'number' ? (namNay - n.namSinh) : Number(n.tuoi || 0), cg = Math.max(0, Number(n.canhGioi) || 0);
+        var maxTho = Number(n.thoNguyen) || (THO_CG[Math.min(7, cg)] || 88);
+        if (tuoi >= maxTho) {
+          n.song = false; n.daChet = true; n.chet = true; n.namMat = namNay; if (['con', 'con_cai', 'chau', 'hau_due'].indexOf(n.danhPhan) !== -1) soSong--;
+          ghiGiaTocKySu(r, namNay, 'toa_hoa', '🕯 Hậu duệ ' + n.ten + ' (' + tenCanhGioi(cg, n.tieuCanhGioi) + ') thọ nguyên đã tận ở tuổi ' + Math.floor(tuoi) + ', an nhiên tọa hóa.');
+        }
+      }
+    });
+    if (!d.tuDongSinh || soSong >= 35) return;
+    ids.forEach(function (id) {
+      var n = npcs[id]; if (soSong >= 35 || !n || n.song === false || n.daChet || ['con', 'con_cai', 'chau', 'hau_due'].indexOf(n.danhPhan) === -1) return;
       var tuoi = typeof n.namSinh === 'number' ? (namNay - n.namSinh) : Number(n.tuoi || 0);
       if (tuoi >= 20 && !n._banDoiId && Math.random() < 0.45) {
         var spId = ids.find(function (oid) { var o = npcs[oid]; return oid !== id && o && o.song !== false && !o.daChet && !o._banDoiId && o.gioiTinh !== n.gioiTinh && !o.danhPhan && Math.abs((o.canhGioi || 0) - (n.canhGioi || 0)) <= 1; });
         if (spId) { n._banDoiId = spId; npcs[spId]._banDoiId = id; npcs[spId].danhPhan = 'ket_nghia'; toast('💍 Hậu duệ ' + n.ten + ' đã kết duyên cùng ' + npcs[spId].ten + '!'); }
       }
-      if (n._banDoiId && tuoi >= 22 && tuoi <= 160 && Math.random() < 0.22) {
-        var gt = Math.random() < 0.5 ? 'nam' : 'nu', ho = String(n.ten || 'Lâm').split(' ')[0];
-        var tenBe = ho + ' ' + (gt === 'nam' ? TEN_N : TEN_G)[Math.floor(Math.random() * 10)];
-        var cid = 'npc_hau_due_' + namNay + '_' + Math.floor(Math.random() * 9999), doiMoi = (Number(n.generation) || 1) + 1;
-        var pham = Math.random() < 0.15 ? 'thien' : (Math.random() < 0.45 ? 'song' : 'tap');
-        npcs[cid] = { id: cid, ten: tenBe, gioiTinh: gt, danhPhan: 'chau', generation: doiMoi, parents: [id, n._banDoiId], namSinh: namNay, canhGioi: 0, tieuCanhGioi: 0, tuVi: 0, haoCam: 75, song: true, home: n.home || r.viTri, noiGap: n.home || r.viTri, oHienTai: n.home || r.viTri, spiritRoot: { pham: pham, he: [HE[Math.floor(Math.random() * 5)]] }, phamChat: pham === 'thien' ? 'thien_tai' : 'kha' };
-        if (r.family && Array.isArray(r.family.members)) r.family.members.push(cid);
-        toast('👶 Gia tộc đón thêm huyết mạch đời ' + doiMoi + ': ' + tenBe + '!');
+      if (n._banDoiId && npcs[n._banDoiId] && npcs[n._banDoiId].song !== false && tuoi >= 22 && tuoi <= 120 && Math.random() < 0.18) {
+        var laNuN = laNu(n.gioiTinh), boId = laNuN ? n._banDoiId : id, meId = laNuN ? id : n._banDoiId, doiMoi = (Number(n.generation) || 1) + 1;
+        var cid = taoConChuanLoi(ctxC, r, boId, meId, namNay, doiMoi);
+        if (cid && npcs[cid]) { npcs[cid].danhPhan = 'chau'; npcs[cid].generation = doiMoi; soSong++; toast('👶 Gia tộc đón thêm huyết mạch đời ' + doiMoi + ': ' + npcs[cid].ten + '!'); }
       }
     });
   }
@@ -2444,13 +2452,19 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
         if (!Number.isFinite(Number(nvFix.thuongThe))) nvFix.thuongThe = 0;
         if (!Number.isFinite(Number(nvFix.tucTue))) nvFix.tucTue = 0;
         dongBoTenTongMonBanDo(r); var namNay = Math.floor(Number(r.nam || 1000)), d = getData(r), fac = getMyFaction(r);
-                if (layDanhSachNPC(r, 'con_chau').length > 0 && (!lastValidRunSnapshot || Math.abs(namNay - lastSnapshotNam) >= 5)) {
+                        dongBoGhiDanhVanTong(r, namNay);
+        if (d._lastGtYear === namNay) return; d._lastGtYear = namNay;
+        if (namNay % 25 === 0 && r.npc) {
+          var famMem = (r.family && Array.isArray(r.family.members)) ? r.family.members : new Array();
+          Object.keys(r.npc).forEach(function (nid) {
+            var n = r.npc[nid];
+            if (n && (n.song === false || n.daChet || n.chet) && typeof n.namMat === 'number' && namNay - n.namMat >= 80 && famMem.indexOf(nid) === -1 && String(nid).indexOf('npc_hau_due_') === 0) delete r.npc[nid];
+          });
+        }
+        if (layDanhSachNPC(r, 'con_chau').length > 0 && (!lastValidRunSnapshot || Math.abs(namNay - lastSnapshotNam) >= 20)) {
           lastValidRunSnapshot = JSON.parse(JSON.stringify(r));
           lastSnapshotNam = namNay;
-          safe(function () { localStorage.setItem('mod:' + MOD_ID + ':backup_run', JSON.stringify(lastValidRunSnapshot)); });
         }
-        dongBoGhiDanhVanTong(r, namNay);
-        if (d._lastGtYear === namNay) return; d._lastGtYear = namNay;
                 var bk = initBaoKho(d), sn = initSanNghiep(d);
         xuLyLinhDienVaTuuQuan(r, namNay, d, bk, sn, fac);
         xuLyLuyenCheCoSo(r, namNay, bk, sn, 'dan_phong');
