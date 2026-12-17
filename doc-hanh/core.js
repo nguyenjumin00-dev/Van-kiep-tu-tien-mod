@@ -1197,9 +1197,14 @@
     var cs = u.chiSo || {}, sumCs = (Number(cs.than_thuc) || 0) + (Number(cs.ngo_tinh) || 0) + (Number(cs.can_cot) || 0) + (Number(cs.than_phap) || 0) + (Number(cs.dao_tam) || 0);
     return cg * 1000000 + tcg * 100000 + Math.min(99999, Math.round(tv)) + sumCs * 120 + (isPlayer ? 50 : 0);
   }
-    function xacDinhHuongTuSi(u) {
+      function layKhuonGocNpc(u) {
+    var gid = u && u.goc, ct = TT && TT.content;
+    if (!gid || !ct) return null;
+    return (ct.npcs && ct.npcs.get && ct.npcs.get(gid)) || (ct.enemies && ct.enemies.get && ct.enemies.get(gid)) || null;
+  }
+  function xacDinhHuongTuSi(u) {
     if (!u) return 'kiem';
-    var ip = u.intentPoints;
+    var ip = u.intentPoints, tpl = layKhuonGocNpc(u);
     if (ip && typeof ip === 'object') {
       var bestId = '', bestVal = 0;
       Object.keys(ip).forEach(function (k) {
@@ -1208,44 +1213,41 @@
       });
       if (bestId) return bestId;
     }
-    var raw = String(u.huongTu || u.huong_tu || u.daoLo || '').replace(/^huong\./, '');
+    var raw = String(u.huongTu || u.huong_tu || u.daoLo || (tpl && (tpl.huong || tpl.dao)) || '').replace(/^huong\./, '');
     if (HUONG_TU_27.some(function (h) { return h.id === raw; })) return raw;
-    var lc = u.linhCan || {}, hes = Array.isArray(lc.he) ? lc.he : new Array();
+    var tgs = Array.isArray(u.tag) ? u.tag : (tpl && Array.isArray(tpl.tag) ? tpl.tag : new Array());
+    var byTag = HUONG_TU_27.find(function (h) { return h.tags.some(function (t) { return tgs.indexOf(t) !== -1; }); });
+    if (byTag) return byTag.id;
+    var lc = u.linhCan || {}, hes = Array.isArray(lc.he) && lc.he.length ? lc.he : (tpl && Array.isArray(tpl.he) ? tpl.he : new Array());
     if (isHonDonLc(lc) || hes.length >= 5) return 'hon_don';
-    var h0 = hes.slice().shift() || 'kim';
-    var mapH = { kim: 'kiem', moc: 'moc_phap', thuy: 'thuy_phap', hoa: 'hoa_phap', tho: 'the', bang: 'bang_phap', loi: 'loi_phap', phong: 'phong_phap', am: 'ma' };
-    return mapH[h0] || 'kiem';
+    var h0 = hes.slice().shift() || '', mapH = { kim: 'kiem', moc: 'moc_phap', thuy: 'thuy_phap', hoa: 'hoa_phap', tho: 'the', bang: 'bang_phap', loi: 'loi_phap', phong: 'phong_phap', am: 'ma' };
+    if (mapH[h0]) return mapH[h0];
+    var seedStr = String(u.goc || u.id || u.ten || ''), acc = 0;
+    for (var i = 0; i < seedStr.length; i++) acc = (acc * 31 + seedStr.charCodeAt(i)) % 28;
+    return HUONG_TU_27[acc] ? HUONG_TU_27[acc].id : 'kiem';
   }
   function xacDinhQuocGia(u, run) {
-    var q = String(u && (u.quocGia || u.quoc || u.nuoc) || '').toLowerCase();
+    var tpl = layKhuonGocNpc(u), q = String((u && (u.quocGia || u.quoc || u.nuoc)) || (tpl && (tpl.quoc || tpl.nuoc)) || '').toLowerCase();
     if (TEN_NUOC[q]) return q;
-    var sl = String((u && (u.viTri || u.noiO)) || (run && run.viTri) || '');
-    var n = parseInt(sl.replace(/\D/g, ''), 10) || 0;
-    var keys = new Array('ung', 'thinh', 'luong', 'viem', 'minh');
-    return keys[n % 5];
+    var tmId = u && (u.tongMon || u.faction), fl = run && run.factionLive;
+    var fObj = tmId && fl && Reflect.get(fl, tmId);
+    if (fObj && TEN_NUOC[String(fObj.nuoc || fObj.quoc || '').toLowerCase()]) return String(fObj.nuoc || fObj.quoc).toLowerCase();
+    var sl = String((u && (u.viTri || u.noiO)) || (fObj && fObj.slot) || (run && run.viTri) || '');
+    var nc = sl && TT && TT.content && TT.content.noiChon && TT.content.noiChon.get && TT.content.noiChon.get(sl);
+    var nq = nc && String(nc.nuoc || nc.quoc || '').toLowerCase();
+    return TEN_NUOC[nq] ? nq : '';
   }
   function thongKeCaoThuTheGioi(run) {
-    var nv = run && run.nhanVat, pool = new Array();
-    if (nv) pool.push({ id: 'player', ten: (nv.ten || 'Đạo Hữu') + ' (Bạn)', cg: Number(nv.canhGioi) || 0, tcg: Number(nv.tieuCanhGioi) || 0, huong: xacDinhHuongTuSi(nv), quoc: xacDinhQuocGia(nv, run), diem: tinhThucLucTuSi(nv, true), isMe: true });
-    var npcs = run && (run.npc || run.npcs);
-    var arrNpc = !npcs ? new Array() : (typeof npcs.values === 'function' ? Array.from(npcs.values()) : Object.values(npcs));
+    var nv = run && run.nhanVat, pool = new Array(), meSrc = nv ? Object.assign({}, nv, { tongMon: run.tongMon, viTri: run.viTri }) : null;
+    if (meSrc) pool.push({ id: 'player', ten: (nv.ten || 'Đạo Hữu') + ' (Bạn)', cg: Number(nv.canhGioi) || 0, tcg: Number(nv.tieuCanhGioi) || 0, huong: xacDinhHuongTuSi(meSrc), quoc: xacDinhQuocGia(meSrc, run), diem: tinhThucLucTuSi(nv, true), isMe: true });
+    var npcs = run && (run.npc || run.npcs), arrNpc = !npcs ? new Array() : (typeof npcs.values === 'function' ? Array.from(npcs.values()) : Object.values(npcs));
     arrNpc.forEach(function (n, idx) {
       if (!n || n.chet || n.daChet || n.ketThuc) return;
       pool.push({ id: String(n.id || ('npc_' + idx)), ten: n.ten || ('Tu Sĩ #' + idx), cg: Number(n.canhGioi) || 0, tcg: Number(n.tieuCanhGioi) || 0, huong: xacDinhHuongTuSi(n), quoc: xacDinhQuocGia(n, run), diem: tinhThucLucTuSi(n, false), isMe: false });
     });
-    var mapWinner = {}, regWin = function (u, title, loai) {
-      if (!u) return;
-      if (!mapWinner[u.id]) mapWinner[u.id] = Object.assign({}, u, { titles: new Array() });
-      mapWinner[u.id].titles.push({ label: title, loai: loai });
-    };
-    HUONG_TU_27.forEach(function (h) {
-      var top = pool.filter(function (u) { return u.huong === h.id; }).sort(function (a, b) { return b.diem - a.diem; }).shift();
-      if (top) regWin(top, 'Đệ Nhất ' + h.ten.replace(/^[✦★]\s*/, ''), 'huong');
-    });
-    new Array('ung', 'thinh', 'luong', 'viem', 'minh').forEach(function (qk) {
-      var topQ = pool.filter(function (u) { return u.quoc === qk; }).sort(function (a, b) { return b.diem - a.diem; }).shift();
-      if (topQ) regWin(topQ, 'Đệ Nhất ' + TEN_NUOC[qk], 'quoc');
-    });
+    var mapWinner = {}, regWin = function (u, title, loai) { if (!u) return; if (!mapWinner[u.id]) mapWinner[u.id] = Object.assign({}, u, { titles: new Array() }); mapWinner[u.id].titles.push({ label: title, loai: loai }); };
+    HUONG_TU_27.forEach(function (h) { var top = pool.filter(function (u) { return u.huong === h.id; }).sort(function (a, b) { return b.diem - a.diem; }).shift(); if (top) regWin(top, 'Đệ Nhất ' + h.ten.replace(/^[✦★]\s*/, ''), 'huong'); });
+    new Array('ung', 'thinh', 'luong', 'viem', 'minh').forEach(function (qk) { var topQ = pool.filter(function (u) { return u.quoc === qk; }).sort(function (a, b) { return b.diem - a.diem; }).shift(); if (topQ) regWin(topQ, 'Đệ Nhất ' + TEN_NUOC[qk], 'quoc'); });
     return Object.values(mapWinner).sort(function (a, b) { return b.titles.length - a.titles.length || b.diem - a.diem; });
   }
         var THANH_TUU_LIST = new Array(
