@@ -1316,9 +1316,12 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
       return 'khong_tick';
     });
   }
-  function chayDaiHoiTongToc(run, d, isAuto) {
+    function chayDaiHoiTongToc(run, d, isAuto) {
     var namNow = Math.floor(Number((run && run.nam) || 1000)), npcs = (run && run.npc) || {};
-    if (d.lastDhToc && namNow - d.lastDhToc < 10) { if (!isAuto) toast('⏳ Đại Hội Tông Tộc 10 năm mở 1 lần (còn ' + (10 - (namNow - d.lastDhToc)) + ' năm)!'); return; }
+    if (typeof d.lastDhToc === 'number' && namNow - d.lastDhToc < 10) {
+      if (!isAuto) toast('⏳ Đại Hội Tông Tộc 10 năm mở 1 lần (còn ' + (10 - (namNow - d.lastDhToc)) + ' năm)!');
+      return;
+    }
     var byGen = {};
     Object.keys(npcs).forEach(function (nid) {
       var n = npcs[nid]; if (!n || n.song === false || n.daChet || tinhTuoiNpc(run, n) < 12) return;
@@ -1390,7 +1393,7 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
       d.suKien = Array.isArray(d.suKien) ? d.suKien : []; d.suKien.unshift({ nam: namNay, loai: 'van_tong', text: msg });
     }
   }
-  function dongBoGhiDanhVanTong(r, namNay) {
+    function dongBoGhiDanhVanTong(r, namNay) {
     var d = getData(r), ce = r.contestEntries || (r.contestEntries = {});
     if (!d) return;
     quetVanTongDaiHoi(r).forEach(function (b) {
@@ -2466,8 +2469,12 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
         if (!Number.isFinite(Number(nvFix.thuongThe))) nvFix.thuongThe = 0;
         if (!Number.isFinite(Number(nvFix.tucTue))) nvFix.tucTue = 0;
         dongBoTenTongMonBanDo(r); var namNay = Math.floor(Number(r.nam || 1000)), d = getData(r), fac = getMyFaction(r);
-                        dongBoGhiDanhVanTong(r, namNay);
-        if (d._lastGtYear === namNay) return; d._lastGtYear = namNay;
+        var bk = initBaoKho(d), sn = initSanNghiep(d);
+        dongBoGhiDanhVanTong(r, namNay);
+        if (d._lastGtYear === namNay) return;
+        d._lastGtYear = namNay;
+        if (typeof d.lastDhToc !== 'number') d.lastDhToc = namNay - 10;
+        if (typeof bk.lastVbcYear !== 'number') bk.lastVbcYear = namNay;
         if (namNay % 25 === 0 && r.npc) {
           var famMem = (r.family && Array.isArray(r.family.members)) ? r.family.members : new Array();
           Object.keys(r.npc).forEach(function (nid) {
@@ -2475,25 +2482,25 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
             if (n && (n.song === false || n.daChet || n.chet) && typeof n.namMat === 'number' && namNay - n.namMat >= 80 && famMem.indexOf(nid) === -1 && String(nid).indexOf('npc_hau_due_') === 0) delete r.npc[nid];
           });
         }
-                if (layDanhSachNPC(r, 'con_chau').length > 0 && (!lastValidRunSnapshot || Math.abs(namNay - lastSnapshotNam) >= 20)) {
+        if (layDanhSachNPC(r, 'con_chau').length > 0 && (!lastValidRunSnapshot || Math.abs(namNay - lastSnapshotNam) >= 20)) {
           lastValidRunSnapshot = JSON.parse(JSON.stringify(r));
           lastSnapshotNam = namNay;
           safe(function () { localStorage.setItem('mod:' + MOD_ID + ':backup_run', JSON.stringify(lastValidRunSnapshot)); });
         }
-        var bk = initBaoKho(d), sn = initSanNghiep(d);
-        xuLyLinhDienVaTuuQuan(r, namNay, d, bk, sn, fac);
+                xuLyLinhDienVaTuuQuan(r, namNay, d, bk, sn, fac);
         xuLyLuyenCheCoSo(r, namNay, bk, sn, 'dan_phong');
         xuLyLuyenCheCoSo(r, namNay, bk, sn, 'khi_cac');
+
         if (sn.logs.length > 35) sn.logs.length = 35;
         safe(function () {
           TT.game.modAction(MOD_ID, 'bk_thu_hoach', { auto: true });
           TT.game.modAction(MOD_ID, 'bk_npc_doi_do', {});
-          if (namNay - (bk.lastVbcYear || 1000) >= 10) TT.game.modAction(MOD_ID, 'bk_van_bao_cac', { auto: true });
+                    if (namNay - bk.lastVbcYear >= 10) TT.game.modAction(MOD_ID, 'bk_van_bao_cac', { auto: true });
         });
         chuyenHoaPhanGiaGoc(r, d, fac);
         xuLyPhanTocChuKy(r, namNay, d, bk, fac);
         xuLyPhanDaChuKy(r, namNay, d, bk, fac);
-        if (namNay - (d.lastDhToc || 1000) >= 10) chayDaiHoiTongToc(r, d, true);
+        if (namNay - d.lastDhToc >= 10) chayDaiHoiTongToc(r, d, true);
         tuDongNoiDoiDaDoi(r, namNay, d);
         xuLyLinhHonAnKy(r, namNay, d, fac);
 
@@ -2562,8 +2569,10 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
               if (d.daiHoi) TT.game.modAction(MOD_ID, 'tm_su_kien', { act: 'be_mac_dh' });
             }
           });
-        }
+        }          
+        if (TT.game && typeof TT.game.saveNow === 'function') safe(function () { TT.game.saveNow(r); });
       });
+
             mod.addAction('tm_van_tong_dk', function (ctx, p) {
         var r = ctx.run, d = getData(r), npc = p.npcKey && r && r.npc && r.npc[p.npcKey];
         if (!r || !npc || npc.song === false || npc.daChet) { toast('Thành viên không hợp lệ!'); return 'khong_tick'; }
