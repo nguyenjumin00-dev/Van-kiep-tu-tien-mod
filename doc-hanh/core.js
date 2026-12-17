@@ -918,13 +918,14 @@
       c.append(el('div', 'font-weight:700;color:#0f766e;', (seen.indexOf(String(dcItem.id).replace(/^chuong\./, '')) !== -1 ? '✔ ' : '• ') + dcItem.ten), el('div', 'color:#334155;', dcItem.goi_y)); body.append(c);
     });
   }
-          var bvSub = 'ma_bao', skFilter = 'all', skKw = '', skCache = null;
+            var bvSub = 'ma_bao', skFilter = 'all', skKw = '', skCache = null;
+  function dhGet(o, k) { return (o && k != null) ? Reflect.get(o, k) : undefined; }
   function dhTenDiaDanh(run, slotId) {
     var sid = typeof slotId === 'object' ? (slotId.id || slotId.slot || '') : String(slotId || '');
     if (!sid || sid === 'root') return 'Vô định';
     var fl = run && run.factionLive;
-    if (fl) { var fk = Object.keys(fl).find(function (k) { return fl[k] && fl[k].slot === sid && (fl[k].ten || fl[k].name); }); if (fk) return fl[fk].ten || fl[fk].name; }
-    var nc = run && run.noiChon && run.noiChon[sid];
+    if (fl) { var fk = Object.keys(fl).find(function (k) { var v = dhGet(fl, k); return v && v.slot === sid && (v.ten || v.name); }); if (fk) { var fv = dhGet(fl, fk); return fv.ten || fv.name; } }
+    var nc = dhGet(run && run.noiChon, sid);
     if (nc && (nc.tenMoi || nc.ten) && nc.ten !== sid) return nc.tenMoi || nc.ten;
     var inf = safe(function () { return TT.game.readCtx().world.info(sid); }, null);
     var wTen = (inf && (inf.ten || (inf.diaDanh && inf.diaDanh.ten))) || '';
@@ -934,7 +935,7 @@
   }
   function quetSuKienTheGioi(run) {
     var ctx = safe(function () { return TT.game.readCtx(); }, { run: run, content: TT.content }), now = Number((run && run.nam) || 1000);
-    var trFn = TT.core && TT.core['world/travel'] && TT.core['world/travel'].travelYears, encMp = TT.content && TT.content.encounters;
+    var trM = dhGet(TT.core, 'world/travel'), trFn = trM && trM.travelYears, encMp = TT.content && TT.content.encounters;
     var out = new Array(), cgP = Number(run && run.nhanVat && run.nhanVat.canhGioi) || 0;
     var add = function (id, ten, loai, slot, endY, moTa, goiY) {
       if (!slot || (endY && endY <= now)) return;
@@ -942,10 +943,10 @@
       out.push({ id: id, ten: ten, loai: loai, slot: slot, diaDanh: dhTenDiaDanh(run, slot), yr: yr, conNam: endY ? +(endY - now).toFixed(2) : null, moTa: moTa || '', goiY: Boolean(goiY) });
     };
     Object.keys((run && run.nodes) || {}).forEach(function (sl) {
-      var nd = run.nodes[sl]; if (!nd || !nd.encounter || (nd.hetHanNam && nd.hetHanNam <= now)) return;
+      var nd = dhGet(run.nodes, sl); if (!nd || !nd.encounter || (nd.hetHanNam && nd.hetHanNam <= now)) return;
       var def = encMp && encMp.get(nd.encounter), cgs = (def && def.tags && Array.isArray(def.tags.canh_gioi)) ? def.tags.canh_gioi : null;
-      var hopCg = !cgs || (cgP >= (cgs[0] || 0) && cgP <= (cgs[1] || 9));
-      add(sl + '_' + nd.encounter, (def && def.ten) || nd.encounter, 'ky_ngo', sl, nd.hetHanNam, (def && def.text) ? String(def.text).replace(/\{[^}]+\}/g, '').slice(0, 95) : '', hopCg);
+      var c0 = cgs ? (Number(cgs.slice().shift()) || 0) : 0, c1 = cgs ? (Number(cgs.slice().pop()) || 9) : 9;
+      add(sl + '_' + nd.encounter, (def && def.ten) || nd.encounter, 'ky_ngo', sl, nd.hetHanNam, (def && def.text) ? String(def.text).replace(/\{[^}]+\}/g, '').slice(0, 95) : '', !cgs || (cgP >= c0 && cgP <= c1));
     });
     ((run && run.theGioi && run.theGioi.dangDien) || new Array()).forEach(function (tc) {
       var def = tc && TT.content && TT.content.theCuc && TT.content.theCuc.get(tc.id);
