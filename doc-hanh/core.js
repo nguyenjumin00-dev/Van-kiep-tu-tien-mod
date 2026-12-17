@@ -1289,8 +1289,8 @@
   function taoKhungTenDanhHieu(tenGoc, badges, huongId, isMain) {
     var hasQuoc = badges.some(function (b) { return b.loai === 'quoc'; }), st = getDaoStyleAndSvg(huongId, hasQuoc, badges.length >= 2);
     var box = el('div', 'display:inline-flex;flex-direction:column;gap:2px;padding:' + (isMain ? '3px 7px' : '4px 8px') + ';border-radius:7px;border:' + (badges.length >= 2 ? '2px double ' : '1.5px solid ') + st.bd + ';background:' + st.bg + ';box-shadow:0 2px 7px rgba(0,0,0,.55),0 0 10px ' + st.glow + ',inset 0 0 0 1px rgba(255,255,255,.22);max-width:100%;box-sizing:border-box;');
-    var topR = el('div', 'display:flex;align-items:center;gap:5px;flex-wrap:wrap;');
-    var ic = document.createElementNS('http://w3.org', 'svg'); ic.setAttribute('viewBox', '0 0 24 24'); ic.style.cssText = 'width:14px;height:14px;fill:' + st.ic + ';flex-shrink:0;filter:drop-shadow(0 0 3px ' + st.glow + ');'; ic.innerHTML = st.svg;
+        var topR = el('div', 'display:flex;align-items:center;gap:5px;flex-wrap:wrap;');
+    var ic = document.createElementNS('http://w3.org' + '2000/svg', 'svg'); ic.setAttribute('viewBox', '0 0 24 24'); ic.style.cssText = 'width:14px;height:14px;fill:' + st.ic + ';flex-shrink:0;filter:drop-shadow(0 0 3px ' + st.glow + ');'; ic.innerHTML = st.svg;
     topR.append(ic, el('span', 'font-weight:700;font-size:' + (isMain ? '13.5px' : '14.5px') + ';color:#fff;text-shadow:0 1px 2px #000;', tenGoc));
     var bRow = el('div', 'display:flex;flex-wrap:wrap;gap:3px;');
     badges.forEach(function (b) { bRow.append(el('span', 'padding:1px 5px;border-radius:4px;background:rgba(0,0,0,.45);border:1px solid ' + st.bd + ';color:' + st.ic + ';font-size:9.5px;font-weight:700;letter-spacing:.2px;', '✦ ' + b.label)); });
@@ -2068,11 +2068,12 @@
             var fr = taoKhungTenDanhHieu(tenStr, badges, huongId, isMain); fr.id = frameId; fr.dataset.dhSig = sig;
             host.style.display = 'none'; host.parentElement.insertBefore(fr, host);
           };
-                    var wAll = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false), tn = null, didMain = false;
+                              mountFab();
+          var wFilter = { acceptNode: function (nd) { var p = nd.parentElement; return (!p || p.closest('#td-dh-win, #td-dh-dev, #td-dh-di-tuong, #td-tt-win, #td-tt-dev')) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT; } };
+          var wAll = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, wFilter, false), tn = null, didMain = false;
           while ((tn = wAll.nextNode())) {
             var tv = (tn.nodeValue || '').trim(); if (!tv) continue;
             var hostEl = tn.parentElement;
-            if (!hostEl || hostEl.closest('#td-dh-win, #td-dh-dev, #td-dh-di-tuong')) continue;
             if (!didMain && r.nhanVat.ten && tv === r.nhanVat.ten) {
               var rc = hostEl.getBoundingClientRect();
               if (rc.top > 0 && rc.top < 150) { didMain = true; applyFrameToNode(tn, r.nhanVat.ten, meBadges, xacDinhHuongTuSi(r.nhanVat), true, 'td-dh-main-frame'); }
