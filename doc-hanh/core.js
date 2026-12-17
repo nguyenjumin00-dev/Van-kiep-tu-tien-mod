@@ -783,34 +783,28 @@
       if (genNext > 2) {
         toast('⚠ Bí tịch đã đạt cực hạn 2 lần dung hợp, không thể dung hợp thêm!'); return 'khong_tick';
       }
-            var ngoTinh = Number(nv.chiSo && nv.chiSo.ngo_tinh) || 0, khiVan = Number(nv.chiSo && nv.chiSo.khi_van) || 0, daoTam = Number(nv.chiSo && nv.chiSo.dao_tam) || 0;
-      var pm1 = Number(it1.pham_cap) || 1, pm2 = Number(it2.pham_cap) || 1;
-      var pmMax = Math.min(7, Math.max(pm1, pm2)), pmGap = Math.abs(pm1 - pm2);
+                  var pm1 = Number(it1.pham_cap) || 1, pm2 = Number(it2.pham_cap) || 1;
+      var pmMax = Math.min(7, Math.max(pm1, pm2));
       var phiBang = new Array(0, 300, 600, 1200, 2500, 5000, 10000, 20000);
-      var isTest = Boolean(CFG.modderUnlocked), phi = isTest ? 0 : Math.round((phiBang[pmMax] || 500) * (genNext >= 2 ? 1.5 : 1));
+      var phi = CFG.modderUnlocked ? 0 : Math.round((phiBang[pmMax] || 500) * (genNext >= 2 ? 1.5 : 1));
       if ((nv.linhThach || 0) < phi) { toast('⚠ Cần ' + num(phi) + ' Linh Thạch để khai lò dung hợp!'); return 'khong_tick'; }
 
-      var upRate = pmMax < 7 ? Math.min(0.55, 0.10 + ngoTinh * 0.012 + khiVan * 0.008) : 0;
-      var downRate = pmMax > 1 ? Math.min(0.45, Math.max(0.05, 0.28 - daoTam * 0.008 - khiVan * 0.005 + (pmGap >= 2 ? 0.10 : 0))) : 0;
-      var rRoll = h.random();
-      var outcome = rRoll < upRate ? 1 : (rRoll < (upRate + downRate) ? -1 : 0);
-      var isMutant = outcome === 1;
-      var pmMoi = Math.max(1, Math.min(7, pmMax + outcome));
-                        var hinhArr = Array.isArray(it1.hinh) ? it1.hinh : [];
-      var hinhStr = hinhArr.join('');
-      var isKhuonSongHe = hinhStr.indexOf('A') !== -1 && hinhStr.indexOf('B') !== -1;
-
-      var heSet = new Set([].concat(it1.he || [], it2.he || []).filter(function (x) { return x && x !== 'vo_sac'; }));
-      var heRaw = heSet.size ? Array.from(heSet) : ['vo_sac'];
-      var heMoi = heRaw.slice(0, 1);
-      var hinhMoi = undefined;
-
-      if (isKhuonSongHe) {
-        if (pmMoi >= 3) {
-          heMoi = (Array.isArray(it1.he) && it1.he.length >= 2) ? it1.he.slice(0, 2) : (heRaw.length >= 2 ? heRaw.slice(0, 2) : ['kim', 'moc']);
-        } else {
-          heMoi = (Array.isArray(it1.he) && it1.he[0]) ? [it1.he[0]] : [heRaw[0] || 'kim'];
-          hinhMoi = hinhArr.map(function (row) { return String(row).replace(/[AB]/g, 'X'); });
+      var outcome = Number(p.outcome) || 0, isMutant = outcome === 1;
+      var pmMoi = Math.max(1, Math.min(7, Number(p.pmMoi) || (pmMax + outcome)));
+      var reqCells = new Array(0, 2, 3, 4, 5, 6, 7, 8)[pmMoi] || 2;
+      var validHe = new Array('kim', 'moc', 'thuy', 'hoa', 'tho', 'bang', 'loi', 'phong', 'am', 'vo_sac');
+      var heChon = Array.isArray(p.he) ? p.he.filter(function (x) { return validHe.indexOf(x) !== -1; }) : new Array();
+      var heMoi = heChon.length ? heChon.slice(0, 1) : new Array('kim');
+      var hinhMoi = new Array('XX', 'XXX', 'XXXX', 'XXXXX', 'XXXXXX', 'XXXXXXX', 'XXXXXXXX')[pmMoi - 1].split('');
+      hinhMoi = new Array(hinhMoi.join(''));
+      if (Array.isArray(p.hinh) && p.hinh.length) {
+        var flat = p.hinh.join(''), cntO = (flat.match(/[XAB]/g) || new Array()).length;
+        if (cntO === reqCells) {
+          if (pmMoi >= 3 && heChon.length >= 2 && heChon.indexOf('vo_sac') === -1 && flat.indexOf('A') !== -1 && flat.indexOf('B') !== -1) {
+            heMoi = heChon.slice(0, 2); hinhMoi = p.hinh.slice();
+          } else {
+            hinhMoi = p.hinh.map(function (r) { return String(r).replace(/[AB]/g, 'X'); });
+          }
         }
       }
 
@@ -1658,6 +1652,60 @@
     });
     return placed;
   }
+    function moChonHeTuSang(opts, onDone) {
+    if (!document.body || document.getElementById('td-dh-he-pick')) return;
+    var pm = opts.pmMoi, reqO = new Array(0, 2, 3, 4, 5, 6, 7, 8)[pm] || 2, cho2He = pm >= 3 && reqO >= 2, SIZE = 4;
+    var selHes = opts.defHe.slice(0, cho2He ? 2 : 1), grid = new Array(SIZE).fill(0).map(function () { return new Array(SIZE).fill('.'); });
+    var coords = new Array(new Array(1, 1), new Array(1, 2), new Array(2, 1), new Array(2, 2), new Array(1, 0), new Array(1, 3), new Array(2, 0), new Array(2, 3));
+    for (var i = 0; i < reqO; i++) { var pt = coords[i]; grid[pt[0]][pt[1]] = (selHes.length >= 2 && i >= Math.ceil(reqO / 2)) ? 'B' : 'A'; }
+    var cntAct = function () { var c = 0; grid.forEach(function (r) { r.forEach(function (v) { if (v !== '.') c++; }); }); return c; };
+    var isConn = function () {
+      var pts = new Array(); grid.forEach(function (r, ri) { r.forEach(function (v, ci) { if (v !== '.') pts.push(new Array(ri, ci)); }); });
+      if (pts.length <= 1) return pts.length === 1;
+      var vis = new Set(new Array('0')), q = new Array(0);
+      while (q.length) { var cur = q.shift(), p1 = pts[cur]; pts.forEach(function (p2, ix) { if (!vis.has(String(ix)) && Math.abs(p1[0] - p2[0]) + Math.abs(p1[1] - p2[1]) === 1) { vis.add(String(ix)); q.push(ix); } }); }
+      return vis.size === pts.length;
+    };
+    var trimHinh = function (la2) {
+      var r0 = SIZE, r1 = -1, c0 = SIZE, c1 = -1;
+      grid.forEach(function (r, ri) { r.forEach(function (v, ci) { if (v !== '.') { if (ri < r0) r0 = ri; if (ri > r1) r1 = ri; if (ci < c0) c0 = ci; if (ci > c1) c1 = ci; } }); });
+      var res = new Array(); for (var r = r0; r <= r1; r++) { var s = ''; for (var c = c0; c <= c1; c++) s += (grid[r][c] === '.' ? '.' : (la2 ? grid[r][c] : 'X')); res.push(s); }
+      return res;
+    };
+    var ov = el('div', 'position:fixed;inset:0;z-index:2147483647;background:rgba(6,18,22,.86);display:flex;align-items:center;justify-content:center;padding:12px;'); ov.id = 'td-dh-he-pick';
+    var box = el('div', 'width:min(94vw,400px);background:linear-gradient(180deg,#f0fdfa,#ccfbf1);border:2px solid #0f766e;border-radius:12px;padding:12px;box-shadow:0 12px 34px rgba(0,0,0,.75);color:#134e4a;font-family:"Noto Serif",Georgia,serif;display:grid;gap:8px;');
+    var heGrid = el('div', 'display:grid;grid-template-columns:repeat(5,1fr);gap:4px;'), cellWrap = el('div', 'display:grid;gap:5px;justify-items:center;padding:8px;background:#0f363c;border:1.5px solid #d4af37;border-radius:8px;'), foot = el('div', 'display:grid;grid-template-columns:1fr 1fr;gap:6px;');
+    var allHe = new Array(new Array('kim', 'Kim'), new Array('moc', 'Mộc'), new Array('thuy', 'Thủy'), new Array('hoa', 'Hỏa'), new Array('tho', 'Thổ'), new Array('bang', 'Băng'), new Array('loi', 'Lôi'), new Array('phong', 'Phong'), new Array('am', 'Ám'), new Array('vo_sac', 'Vô sắc'));
+    var mauO = { '.': { bg: 'rgba(255,255,255,.07)', bd: '#334155', txt: '#64748b' }, A: { bg: '#0f766e', bd: '#2dd4bf', txt: '#fef08a' }, B: { bg: '#991b1b', bd: '#f87171', txt: '#fde047' } };
+    function veLai() {
+      heGrid.innerHTML = ''; cellWrap.innerHTML = '';
+      var la2 = cho2He && selHes.length >= 2 && selHes.indexOf('vo_sac') === -1, cntNow = cntAct(), duO = cntNow === reqO;
+      allHe.forEach(function (h) {
+        var ix = selHes.indexOf(h[0]), on = ix !== -1, b = btn((on ? ((la2 ? (ix === 0 ? '① ' : '② ') : '✓ ')) : '') + h[1], function () {
+          var pos = selHes.indexOf(h[0]); if (pos !== -1) { if (selHes.length > 1) selHes.splice(pos, 1); } else if (!cho2He || h[0] === 'vo_sac') selHes = new Array(h[0]); else { selHes = selHes.filter(function (x) { return x !== 'vo_sac'; }); if (selHes.length >= 2) selHes.shift(); selHes.push(h[0]); }
+          if (selHes.length < 2) grid.forEach(function (r, ri) { r.forEach(function (c, ci) { if (c === 'B') grid[ri][ci] = 'A'; }); }); veLai();
+        }, on); b.style.padding = '5px 2px'; b.style.fontSize = '10.5px'; heGrid.append(b);
+      });
+      var t1 = (allHe.find(function (x) { return x[0] === selHes[0]; }) || new Array('', 'Kim'))[1], t2 = la2 ? (allHe.find(function (x) { return x[0] === selHes[1]; }) || new Array('', 'Mộc'))[1] : '';
+      cellWrap.append(el('div', 'font-size:10.5px;font-weight:700;color:' + (duO ? '#6ee7b7' : '#fef08a') + ';', (la2 ? ('① ' + t1 + ' · ② ' + t2) : ('Đơn Hệ: ' + t1)) + ' — Số ô: ' + cntNow + '/' + reqO + (duO ? ' ✔' : ' (Chưa đủ)')));
+      var bd = el('div', 'display:grid;gap:4px;');
+      grid.forEach(function (row, ri) {
+        var rEl = el('div', 'display:flex;gap:4px;justify-content:center;');
+        row.forEach(function (ch, ci) {
+          var tg = ch === '.' ? '.' : (la2 ? ch : 'A'), st = mauO[tg], cb = el('button', 'width:36px;height:36px;border-radius:6px;border:1.5px solid ' + st.bd + ';background:' + st.bg + ';color:' + st.txt + ';font-weight:700;font-size:13px;cursor:pointer;', tg === '.' ? '+' : (la2 ? (tg === 'A' ? '①' : '②') : '✦'));
+          cb.type = 'button'; cb.onclick = function () { if (ch === '.') { if (cntAct() >= reqO) return toast('⚠ Phẩm ' + pm + ' cố định tối đa ' + reqO + ' ô!'); grid[ri][ci] = 'A'; } else if (la2 && ch === 'A') grid[ri][ci] = 'B'; else grid[ri][ci] = '.'; veLai(); }; rEl.append(cb);
+        }); bd.append(rEl);
+      }); cellWrap.append(bd);
+    }
+    foot.append(btn('✕ Hủy Bỏ', function () { ov.remove(); }, false), btn('✨ Hoàn Tất Khai Sáng', function () {
+      if (cntAct() !== reqO) return toast('⚠ Phẩm ' + pm + ' bắt buộc vẽ đúng ' + reqO + ' ô!');
+      if (!isConn()) return toast('⚠ Các ô phải nằm liền cạnh nhau!');
+      var la2 = cho2He && selHes.length >= 2 && selHes.indexOf('vo_sac') === -1, hinhGui = trimHinh(la2);
+      if (la2 && (hinhGui.join('').indexOf('A') === -1 || hinhGui.join('').indexOf('B') === -1)) return toast('⚠ Song hệ cần có ít nhất 1 ô Hệ ① và 1 ô Hệ ②!');
+      ov.remove(); onDone(selHes.slice(0, la2 ? 2 : 1), hinhGui);
+    }, true));
+    veLai(); box.append(el('div', 'text-align:center;font-weight:700;font-size:13px;color:#0f766e;border-bottom:1px solid #5eead4;padding-bottom:5px;', '✨ TỰ TẠO HÌNH & ĐỊNH HỆ · ' + PHAM_NAMES[pm].toUpperCase() + ' (' + reqO + ' Ô)'), el('div', 'font-size:10.5px;color:#115e59;text-align:center;', 'Chạm ô trống để vẽ ' + reqO + ' ô liền mạch; chạm ô đã bật để đổi hệ ① / ② hoặc xóa:'), heGrid, cellWrap, foot); ov.append(box); document.body.appendChild(ov);
+  }
   function renderCamNangTab(body, run, redraw) {
     var nv = run && run.nhanVat, g = HUONG_TU_27.find(function (x) { return x.id === htDao; }) || HUONG_TU_27[0];
     var sub = el('div', 'display:grid;grid-template-columns:repeat(4,1fr);gap:3px;');
@@ -1757,9 +1805,22 @@ new Array(
         boxDh.append(
           el('div', 'font-weight:700;color:#0f766e;', '⚗️ KHAI LÒ DUNG HỢP BÍ TỊCH'),
           sel1, sel2, nameRow, rateBox,
-          btn('✨ Khai Sáng Công Pháp (' + (phiDh === 0 ? 'Miễn phí Test' : (num(phiDh) + ' LT')) + ')', function () {
-            TT.game.modAction(MOD_ID, 'dh_dung_hop_cp', { id1: sel1.value, id2: sel2.value, ten: inpName.value });
-            window.__TD_DH_CP_NAME = ''; redraw();
+                    btn('✨ Khai Sáng Công Pháp (' + (phiDh === 0 ? 'Miễn phí Test' : (num(phiDh) + ' LT')) + ')', function () {
+            var tenNhap = String(inpName.value || '').trim().slice(0, 32);
+            if (!tenNhap) { toast('⚠ Hãy nhập tên bí tịch trước khi khai lò!'); return; }
+            if ((nv.linhThach || 0) < phiDh) { toast('⚠ Cần ' + num(phiDh) + ' Linh Thạch để khai lò dung hợp!'); return; }
+            var rRoll = Math.random() * 100;
+            var outc = rRoll < upPct ? 1 : (rRoll < (upPct + dnPct) ? -1 : 0);
+            var pmRes = Math.max(1, Math.min(7, pmChon + outc));
+            var heMacDinh = Array.from(new Set([].concat((itA && itA.he) || [], (itB && itB.he) || []).filter(function (x) { return x && x !== 'vo_sac'; })));
+            if (!heMacDinh.length) heMacDinh = new Array('kim');
+            moChonHeTuSang({ pmMoi: pmRes, defHe: heMacDinh }, function (heChon, hinhChon) {
+              TT.game.modAction(MOD_ID, 'dh_dung_hop_cp', {
+                id1: sel1.value, id2: sel2.value, ten: tenNhap,
+                outcome: outc, pmMoi: pmRes, he: heChon, hinh: hinhChon
+              });
+              window.__TD_DH_CP_NAME = ''; redraw();
+            });
           }, true)
         );
         body.append(boxDh);
