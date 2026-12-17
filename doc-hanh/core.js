@@ -75,8 +75,21 @@
         else if (manual) toast('✔ Đang dùng bản mới nhất v' + MOD_VER);
       }).catch(function () { if (manual) toast('Lỗi kết nối GitHub.'); });
   }
-    var MODDER_SECRET = '051000';
-        function ensureKvFxCss() {
+      var MODDER_SECRET = '051000';
+  function taoLogoNhiCanSvg(sz) {
+    var s = sz || 24, uid = 'nc' + Math.floor(Math.random() * 9999);
+    return '<svg viewBox="0 0 64 64" width="' + s + '" height="' + s + '" style="display:block;flex-shrink:0;">' +
+      '<defs><linearGradient id="' + uid + 'g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="50%" stop-color="#2dd4bf"/><stop offset="100%" stop-color="#f43f5e"/></linearGradient></defs>' +
+      '<circle cx="32" cy="32" r="28" fill="none" stroke="url(#' + uid + 'g)" stroke-width="1.8" stroke-dasharray="14 4 3 4"/>' +
+      '<path d="M32 10 A22 22 0 1 1 13 43 A16 16 0 1 0 32 10 Z" fill="rgba(45,212,191,.22)" stroke="#5eead4" stroke-width="1.1"/>' +
+      '<polygon points="32,4 35.5,41 32,47 28.5,41" fill="#f8fafc" stroke="#0f766e" stroke-width="1.1"/>' +
+      '<polygon points="32,4 32,47 35.5,41" fill="#99f6e4"/>' +
+      '<path d="M21 41 L32 38 L43 41 L39 44 L32 42.5 L25 44 Z" fill="#fbbf24" stroke="#92400e" stroke-width="1"/>' +
+      '<rect x="30.3" y="43.5" width="3.4" height="10" rx="1" fill="#b91c1c" stroke="#fef08a" stroke-width=".9"/>' +
+      '<circle cx="32" cy="56" r="2.6" fill="#fef08a" stroke="#b45309" stroke-width="1"/>' +
+      '<circle cx="15" cy="18" r="1.4" fill="#fef08a"/><circle cx="50" cy="46" r="1.5" fill="#fda4af"/></svg>';
+  }
+  function ensureKvFxCss() {
     if (!document.head || document.getElementById('td-dh-kv-fx')) return;
     var st = document.createElement('style'); st.id = 'td-dh-kv-fx';
     st.textContent = '@keyframes tdDhSweep{0%{transform:translateX(-140%) skewX(-24deg)}45%,100%{transform:translateX(260%) skewX(-24deg)}}' +
@@ -96,7 +109,8 @@
       '@keyframes tdDhBoltFlash{0%{opacity:0}15%{opacity:.95}40%{opacity:.25}65%{opacity:.85}100%{opacity:0}}' +
       '@keyframes tdDhCloudPulse{0%,100%{box-shadow:0 0 14px rgba(168,85,247,.55),inset 0 0 18px rgba(220,38,38,.45)}50%{box-shadow:0 0 24px rgba(250,204,21,.85),inset 0 0 28px rgba(147,51,234,.75)}}' +
       '.td-dh-trib-arena{background:radial-gradient(circle at 50% 0%,#4c1d95 0%,#1e1b4b 45%,#090d16 100%);border:2px solid #f59e0b;border-radius:10px;padding:10px;color:#f8fafc;animation:tdDhCloudPulse 2.6s ease-in-out infinite}' +
-      '.td-dh-shake{animation:tdDhShake .42s cubic-bezier(.36,.07,.19,.97) both}' +
+        '.td-dh-shake{animation:tdDhShake .42s cubic-bezier(.36,.07,.19,.97) both}' +
+      '.td-dh-nc-bg{background-color:#eaf2f0!important;background-image:radial-gradient(circle at 50% 42%,rgba(20,184,166,.12),transparent 62%),linear-gradient(180deg,rgba(15,41,46,.06),rgba(9,30,34,.11)),url("data:image/svg+xml,%3Csvg xmlns=\'http://' + 'www.' + 'w3.org' + '/2000/svg\' viewBox=\'0 0 240 240\'%3E%3Cg fill=\'none\' stroke=\'%230f766e\' stroke-opacity=\'.085\'%3E%3Ccircle cx=\'120\' cy=\'120\' r=\'98\' stroke-width=\'1.5\' stroke-dasharray=\'18 6 4 6\'/%3E%3Ccircle cx=\'120\' cy=\'120\' r=\'74\' stroke-width=\'1\'/%3E%3Cpolygon points=\'120,26 196,158 44,158\' stroke-width=\'1\'/%3E%3Cpolygon points=\'120,214 196,82 44,82\' stroke-width=\'1\'/%3E%3Cpolygon points=\'120,14 127,168 120,186 113,168\' fill=\'%230f766e\' fill-opacity=\'.06\'/%3E%3Cpath d=\'M92 166 L120 158 L148 166\' stroke-width=\'2.5\'/%3E%3C/g%3E%3C/svg%3E")!important;background-size:auto,auto,250px 250px!important;background-position:center,center,center!important;background-repeat:no-repeat,no-repeat,no-repeat!important}' +
       '#td-dh-win-body>div{flex-shrink:0}';
     document.head.appendChild(st);
   }
@@ -791,19 +805,21 @@
     am_phap: 'Khắc: Phật, Mộc, Đan (Thôn phệ sinh lực trong bóng tối) · Bị khắc: Lôi, Nho (Lôi đặc khắc Ám ×1.3)',
     am_sat: 'Khắc: Nhạc, Phù, Đan, Hỏa (Bạo kích hiệp đầu kết liễu) · Bị khắc: Thể, Thổ, Băng (Giáp dày & đóng băng phản công)'
   };
-  var _ENC_CACHE = null;
+    var _ENC_ITEM_MAP = null;
   function giaiMaNguonGoc(it) {
     if (TT && TT.content && TT.content.encounters && it && it.id) {
-      if (!_ENC_CACHE) { var raw = TT.content.encounters; _ENC_CACHE = typeof raw.values === 'function' ? Array.from(raw.values()) : Object.values(raw); }
-      var hits = [];
-      for (var i = 0; i < _ENC_CACHE.length && hits.length < 2; i++) {
-        var ev = _ENC_CACHE[i]; if (!ev || !ev.ten) continue;
-        if (JSON.stringify(ev).indexOf('"' + it.id + '"') !== -1) {
+      if (!_ENC_ITEM_MAP) {
+        _ENC_ITEM_MAP = {};
+        var raw = TT.content.encounters, list = typeof raw.values === 'function' ? Array.from(raw.values()) : Object.values(raw);
+        list.forEach(function (ev) {
+          if (!ev || !ev.ten) return;
           var bcs = (ev.tags && Array.isArray(ev.tags.bi_canh)) ? ev.tags.bi_canh.map(function (b) { return BC_TEN[b] || b; }).join('/') : '';
-          hits.push('[' + ev.ten + ']' + (bcs ? ' (' + bcs + ')' : ''));
-        }
+          var lbl = '[' + ev.ten + ']' + (bcs ? ' (' + bcs + ')' : ''), m = JSON.stringify(ev).match(/"item\.[a-zA-Z0-9_]+"/g);
+          if (m) m.forEach(function (tok) { var id = tok.slice(1, -1); if (!_ENC_ITEM_MAP[id]) _ENC_ITEM_MAP[id] = []; if (_ENC_ITEM_MAP[id].length < 2 && _ENC_ITEM_MAP[id].indexOf(lbl) === -1) _ENC_ITEM_MAP[id].push(lbl); });
+        });
       }
-      if (hits.length) return 'Sự kiện rơi: ' + hits.join(', ');
+      var hits = _ENC_ITEM_MAP[it.id];
+      if (hits && hits.length) return 'Sự kiện rơi: ' + hits.join(', ');
     }
     var thuoc = String((it && it.thuoc) || '');
     if (thuoc.indexOf('tong_mon:') === 0) { var p = thuoc.split(':'); return 'Tông môn / Gia tộc tại ' + (TEN_NUOC[p[1]] || p[1]); }
@@ -1116,8 +1132,8 @@
       body.append(c);
     });
   }
-      // --- [KHỐI 10/11] ---
-    var selFam = ' ', htDao = 'kiem', htKw = ' ';
+            // --- [KHỐI 10/11] ---
+    var htDao = 'kiem';
     var KV_BY_GROUP = {
     the: ['hon_nguyen', 'bat_diet_kim_than', 'van_phap', 'tao_hoa_bat_diet', 'hau_tho_tran_nhac'],
     dan: ['thien_menh', 'dan_thanh', 'thai_at_luyen_dan', 'tue_can_khai_minh', 'sinh_sinh_tao_moc'],
@@ -1155,8 +1171,7 @@
     var ed = TT.content && TT.content.enemies && TT.content.enemies.get(f.template || f.id);
     return (ed && ed.ten) || f.template || f.id || 'Ngự Linh';
   }
-    function renderLinhThuTab(body, run, redraw) {
-    var HUYET_MACH_TEN = new Array('Phàm huyết', 'Linh huyết', 'Dị huyết', 'Chân huyết', 'Thần huyết', 'Thánh huyết');
+        function renderLinhThuTab(body, run, redraw) {
     var d = getData(run), nv = run && run.nhanVat, list = (nv && Array.isArray(nv.familiars)) ? nv.familiars : new Array();
     var rits = (nv && Array.isArray(nv.rituals)) ? nv.rituals : new Array(), cd = TT && TT.content && TT.content.chieuDich;
     var sub = el('div', 'display:grid;grid-template-columns:1fr 1fr;gap:4px;');
@@ -1290,7 +1305,7 @@
     var hasQuoc = badges.some(function (b) { return b.loai === 'quoc'; }), st = getDaoStyleAndSvg(huongId, hasQuoc, badges.length >= 2);
     var box = el('div', 'display:inline-flex;flex-direction:column;gap:2px;padding:' + (isMain ? '3px 7px' : '4px 8px') + ';border-radius:7px;border:' + (badges.length >= 2 ? '2px double ' : '1.5px solid ') + st.bd + ';background:' + st.bg + ';box-shadow:0 2px 7px rgba(0,0,0,.55),0 0 10px ' + st.glow + ',inset 0 0 0 1px rgba(255,255,255,.22);max-width:100%;box-sizing:border-box;');
         var topR = el('div', 'display:flex;align-items:center;gap:5px;flex-wrap:wrap;');
-    var ic = document.createElementNS('http://w3.org' + '2000/svg', 'svg'); ic.setAttribute('viewBox', '0 0 24 24'); ic.style.cssText = 'width:14px;height:14px;fill:' + st.ic + ';flex-shrink:0;filter:drop-shadow(0 0 3px ' + st.glow + ');'; ic.innerHTML = st.svg;
+        var ic = document.createElementNS('http://' + 'www.' + 'w3.org' + '/2000/svg', 'svg'); ic.setAttribute('viewBox', '0 0 24 24'); ic.style.cssText = 'width:14px;height:14px;fill:' + st.ic + ';flex-shrink:0;filter:drop-shadow(0 0 3px ' + st.glow + ');'; ic.innerHTML = st.svg;
     topR.append(ic, el('span', 'font-weight:700;font-size:' + (isMain ? '13.5px' : '14.5px') + ';color:#fff;text-shadow:0 1px 2px #000;', tenGoc));
     var bRow = el('div', 'display:flex;flex-wrap:wrap;gap:3px;');
     badges.forEach(function (b) { bRow.append(el('span', 'padding:1px 5px;border-radius:4px;background:rgba(0,0,0,.45);border:1px solid ' + st.bd + ';color:' + st.ic + ';font-size:9.5px;font-weight:700;letter-spacing:.2px;', '✦ ' + b.label)); });
@@ -1565,15 +1580,19 @@
     rBot.append(btn('⚡ Chạy Test', chayTest, true), btn('📋 Sao Chép', function () { ta.select(); try { navigator.clipboard.writeText(ta.value); } catch (_) {} toast('Đã sao chép!'); }, false), btn('✕ Đóng', function () { ov.remove(); }, false));
     soi(''); ov.append(rTop, ta, rBot); document.body.appendChild(ov);
   }
-        function toggleWindow() {
+          function toggleWindow() {
     if (WIN) { var daMo = document.body && document.body.contains(WIN); WIN.remove(); WIN = null; if (daMo) return; }
+    ensureKvFxCss();
     var isMob = window.innerWidth <= 768;
-    WIN = el('div', isMob ? 'position:fixed;inset:0;width:100vw;height:100dvh;box-sizing:border-box;z-index:2147482310;background:#f0fdfa;color:#134e4a;display:flex;flex-direction:column;font-family:"Noto Serif",Georgia,serif;overflow:hidden;padding-top:env(safe-area-inset-top);'
-      : 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(94vw,720px);height:min(86vh,700px);box-sizing:border-box;z-index:2147482310;background:#f0fdfa;color:#134e4a;border:2px solid #0f766e;border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.55);display:flex;flex-direction:column;font-family:"Noto Serif",Georgia,serif;overflow:hidden;');
-    var head = el('div', 'display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1.5px solid #2dd4bf;background:linear-gradient(90deg,#115e59,#0f766e);flex-shrink:0;');
-    head.append(el('span', 'font-size:17px;', '⚔'), el('span', 'flex:1;font-weight:700;font-size:13.5px;color:#f0fdfa;', 'Thiên Đạo : Độc Hành Tu Tiên v' + MOD_VER), btn('🛠', moDevInspector, false), btn('🔄', function () { checkUpdate(true); }, false), btn('✕', function () { if (WIN) WIN.remove(); WIN = null; }, false));
-                var tabBar = el('div', 'display:flex;gap:4px;padding:6px;border-bottom:1px solid #99f6e4;background:#ccfbf1;flex-shrink:0;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;position:relative;z-index:2;');
-    var body = el('div', 'flex:1;min-height:0;overflow-y:auto;padding:10px 10px calc(68px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;font-size:12px;-webkit-overflow-scrolling:touch;');
+    WIN = el('div', isMob ? 'position:fixed;inset:0;width:100vw;height:100dvh;box-sizing:border-box;z-index:2147482310;color:#134e4a;display:flex;flex-direction:column;font-family:"Noto Serif",Georgia,serif;overflow:hidden;padding-top:env(safe-area-inset-top);'
+      : 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(94vw,720px);height:min(86vh,700px);box-sizing:border-box;z-index:2147482310;color:#134e4a;border:2px solid #d4af37;outline:1px solid #0f766e;outline-offset:-4px;border-radius:12px;box-shadow:0 14px 36px rgba(0,0,0,.68),0 0 18px rgba(45,212,191,.28);display:flex;flex-direction:column;font-family:"Noto Serif",Georgia,serif;overflow:hidden;');
+    WIN.className = 'td-dh-nc-bg';
+    var head = el('div', 'display:flex;align-items:center;gap:7px;padding:8px 10px;border-bottom:1.5px solid #d4af37;background:linear-gradient(90deg,#06181b 0%,#0f363c 55%,#134e4a 100%);flex-shrink:0;box-shadow:0 2px 8px rgba(0,0,0,.35);');
+    var logoBox = el('div', 'display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 0 4px rgba(45,212,191,.65));');
+    logoBox.innerHTML = taoLogoNhiCanSvg(22);
+    head.append(logoBox, el('span', 'flex:1;font-weight:700;font-size:13.5px;color:#fef08a;text-shadow:0 1px 2px #000;letter-spacing:.3px;', 'Thiên Đạo : Độc Hành Tu Tiên v' + MOD_VER), btn('🛠', moDevInspector, false), btn('🔄', function () { checkUpdate(true); }, false), btn('✕', function () { if (WIN) WIN.remove(); WIN = null; }, false));
+    var tabBar = el('div', 'display:flex;gap:4px;padding:6px;border-bottom:1px solid #5eead4;background:rgba(204,251,241,.82);backdrop-filter:blur(4px);flex-shrink:0;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;position:relative;z-index:2;');
+    var body = el('div', 'flex:1;min-height:0;overflow-y:auto;padding:10px 10px calc(68px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;font-size:12px;-webkit-overflow-scrolling:touch;background:transparent;');
     body.id = 'td-dh-win-body';
     function redraw() {
       tabBar.innerHTML = ''; body.innerHTML = '';
@@ -1601,14 +1620,16 @@
     WIN.append(head, tabBar, body); document.body.appendChild(WIN); redraw();
   }
   // --- [KHỐI 12/13] ---
-  function mountFab() {
+    function mountFab() {
     if (!document.body) return;
     if (FAB && document.body.contains(FAB)) return;
     var old = document.getElementById('td-dh-fab'); if (old) old.remove();
-    var b = el('button', 'position:fixed;z-index:2147482180;width:48px;height:48px;padding:0;border-radius:14px;border:2px solid #2dd4bf;background:linear-gradient(145deg,#115e59,#042f2e);display:grid;place-items:center;box-shadow:0 4px 14px rgba(0,0,0,.6),inset 0 0 0 2px #99f6e4;touch-action:none;user-select:none;-webkit-tap-highlight-color:transparent;cursor:pointer;', '');
+    var b = el('button', 'position:fixed;z-index:2147482180;width:50px;height:50px;padding:0;border-radius:14px;border:2px solid #d4af37;background:linear-gradient(145deg,#07191d,#042f2e);display:grid;place-items:center;box-shadow:0 4px 14px rgba(0,0,0,.68),0 0 10px rgba(45,212,191,.38),inset 0 0 0 1.5px rgba(45,212,191,.55);touch-action:none;user-select:none;-webkit-tap-highlight-color:transparent;cursor:pointer;', '');
     b.id = 'td-dh-fab'; b.type = 'button';
-    var seal = el('div', 'width:34px;height:34px;border-radius:9px;border:1.5px solid #14b8a6;background:radial-gradient(circle,#0f766e,#042f2e);display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;line-height:1;', '');
-    seal.append(el('span', 'font-size:17px;', '⚔'), el('span', 'font-size:7.2px;font-weight:700;color:#ccfbf1;letter-spacing:.4px;margin-top:1px;', 'ĐỘC HÀNH'));
+    var seal = el('div', 'width:38px;height:38px;border-radius:10px;border:1px solid rgba(212,175,55,.65);background:radial-gradient(circle at 50% 35%,#134e4a,#031918);display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;line-height:1;', '');
+    var icWrap = el('div', 'display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 0 3px rgba(45,212,191,.65));');
+    icWrap.innerHTML = taoLogoNhiCanSvg(23);
+    seal.append(icWrap, el('span', 'font-size:6.8px;font-weight:700;color:#fef08a;text-shadow:0 1px 2px #000;letter-spacing:.35px;margin-top:1px;', 'ĐỘC HÀNH'));
     b.appendChild(seal);
     var clamp = function (x, y) { return { x: Math.min(Math.max(4, x), window.innerWidth - 52), y: Math.min(Math.max(4, y), window.innerHeight - 52) }; };
     var pos = clamp(CFG.fabPos ? CFG.fabPos.x : 10, CFG.fabPos ? CFG.fabPos.y : Math.round(window.innerHeight * 0.22)), drag = null;
@@ -2068,8 +2089,9 @@
             var fr = taoKhungTenDanhHieu(tenStr, badges, huongId, isMain); fr.id = frameId; fr.dataset.dhSig = sig;
             host.style.display = 'none'; host.parentElement.insertBefore(fr, host);
           };
-                              mountFab();
-          var wFilter = { acceptNode: function (nd) { var p = nd.parentElement; return (!p || p.closest('#td-dh-win, #td-dh-dev, #td-dh-di-tuong, #td-tt-win, #td-tt-dev')) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT; } };
+                mountFab();
+          if (WIN && document.body.contains(WIN)) return;
+          var wFilter = { acceptNode: function (nd) { var p = nd.parentElement, tg = p && p.tagName; return (!p || tg === 'SCRIPT' || tg === 'STYLE' || tg === 'SVG' || p.closest('#td-dh-win, #td-dh-dev, #td-dh-di-tuong, #td-tt-win, #td-tt-dev')) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT; } };
           var wAll = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, wFilter, false), tn = null, didMain = false;
           while ((tn = wAll.nextNode())) {
             var tv = (tn.nodeValue || '').trim(); if (!tv) continue;
@@ -2126,8 +2148,9 @@
             }
           }
         };
-        new MutationObserver(function (muts) {
-          for (var i = 0; i < muts.length; i++) { if (muts[i].addedNodes && muts[i].addedNodes.length) { if (!dhObsTimer) dhObsTimer = setTimeout(capNhatUiGoc, 250); break; } }
+                new MutationObserver(function (muts) {
+          if (WIN && document.body.contains(WIN)) return;
+          for (var i = 0; i < muts.length; i++) { if (muts[i].addedNodes && muts[i].addedNodes.length) { if (!dhObsTimer) dhObsTimer = setTimeout(capNhatUiGoc, 320); break; } }
         }).observe(document.body, { childList: true, subtree: true });
       }
             setTimeout(function () {
