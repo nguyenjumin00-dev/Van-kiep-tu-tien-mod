@@ -1309,12 +1309,18 @@
     var arr = !npcs ? [] : (typeof npcs.values === 'function' ? Array.from(npcs.values()) : Object.values(npcs));
     return arr.every(function (n) { return !n || n.chet || n.daChet || n.ketThuc || myPw >= tinhThucLucTuSi(n, false); });
   }
-  function getDanhHieuPool(run) {
-    var meWin = getCachedWinners(run).find(function (w) { return w && w.isMe; });
-    var dyn = (meWin && Array.isArray(meWin.titles) ? meWin.titles : []).map(function (t) {
-      return { id: 'dn_' + t.label, ten: t.label, moTa: 'Chứng đạo ngôi vị ' + t.label + ' đương đại.', rewardTxt: '+1.000 Linh Thạch & +8% Sát thương', lt: 1000, dmg: 1.08, check: function () { return true; } };
+    var dhCatFilter = 'all';
+  function getDanhHieuPool() {
+    var base = THANH_TUU_LIST.map(function (x) { return Object.assign({ cat: 'tt' }, x); });
+    var quocList = ['ung', 'thinh', 'luong', 'viem', 'minh'].map(function (qk) {
+      var lb = 'Đệ Nhất ' + TEN_NUOC[qk];
+      return { id: 'dn_q_' + qk, cat: 'quoc', ten: lb, moTa: 'Thực lực đứng đầu toàn bộ tu sĩ thuộc ' + TEN_NUOC[qk] + '.', rewardTxt: '+1.000 Linh Thạch & +8% Sát thương', lt: 1000, dmg: 1.08, check: function (r) { var mw = getCachedWinners(r).find(function (w) { return w && w.isMe; }); return Boolean(mw && mw.titles.some(function (t) { return t.label === lb; })); } };
     });
-    return THANH_TUU_LIST.concat(dyn);
+    var huongList = HUONG_TU_27.map(function (h) {
+      var lb = 'Đệ Nhất ' + h.ten.replace(/^[✦★]\s*/, '');
+      return { id: 'dn_h_' + h.id, cat: 'huong', ten: lb, moTa: 'Thực lực đứng đầu toàn bộ tu sĩ theo đạo lộ ' + h.ten.replace(/^[✦★]\s*/, '') + '.', rewardTxt: '+800 Linh Thạch & +6% Sát thương', lt: 800, dmg: 1.06, check: function (r) { var mw = getCachedWinners(r).find(function (w) { return w && w.isMe; }); return Boolean(mw && mw.titles.some(function (t) { return t.label === lb; })); } };
+    });
+    return base.concat(quocList, huongList);
   }
   function getActiveTitleBonus(run) {
     var t = getDanhHieuPool(run || safe(function () { return TT.state().run; }, null)).find(function (x) { return x.id === CFG.equipTitle; });
@@ -1362,10 +1368,16 @@
       b.style.fontSize = '10.5px'; sub.append(b);
     });
     body.append(sub);
-    if (CFG.ttSub === 'danh_hieu') {
-      var poolDh = getDanhHieuPool(run), eqObj = poolDh.find(function (x) { return x.id === CFG.equipTitle; });
+        if (CFG.ttSub === 'danh_hieu') {
+      var poolDh = getDanhHieuPool(), eqObj = poolDh.find(function (x) { return x.id === CFG.equipTitle; });
       body.append(tipBox('Danh hiệu đang đeo (chỉ chọn 1 lên tên): ' + (eqObj ? ('【' + eqObj.ten + '】 (' + eqObj.rewardTxt + ')') : 'Chưa trang bị.')));
-      poolDh.forEach(function (ttItem) {
+      var catBar = el('div', 'display:grid;grid-template-columns:repeat(4,1fr);gap:3px;');
+      [['all', 'Tất Cả (44)'], ['tt', 'Thành Tựu (11)'], ['quoc', '5 Quốc Gia'], ['huong', '28 Đạo Lộ']].forEach(function (c) {
+        var b = btn(c[1], function () { dhCatFilter = c[0]; redraw(); }, dhCatFilter === c[0]);
+        b.style.padding = '4px 2px'; b.style.fontSize = '10px'; catBar.append(b);
+      });
+      body.append(catBar);
+      poolDh.filter(function (x) { return dhCatFilter === 'all' || x.cat === dhCatFilter; }).forEach(function (ttItem) {
         var ok = safe(function () { return ttItem.check(run); }, false), claimed = Boolean(d.ttClaimed[ttItem.id]), isEq = CFG.equipTitle === ttItem.id;
         var card = el('div', 'padding:8px;background:' + (ok ? '#ecfdf5' : '#f8fafc') + ';border:1.5px solid ' + (isEq ? '#d97706' : (ok ? '#10b981' : '#cbd5e1')) + ';border-left:4px solid ' + (isEq ? '#d97706' : (ok ? '#059669' : '#64748b')) + ';border-radius:6px;display:grid;gap:4px;');
         card.append(el('div', 'font-weight:700;color:' + (ok ? '#047857' : '#475569') + ';', (ok ? '🏆 ' : '🔒 ') + ttItem.ten + (isEq ? ' [ĐANG ĐEO]' : '')),
