@@ -226,12 +226,13 @@
       if (!initId) { var first = rollKhiVan([], 0, true); initId = first ? first.id : KHI_VAN[0].id; if (!CFG.kvBySeed) CFG.kvBySeed = {}; CFG.kvBySeed[seed] = initId; saveCfg(); }
       d.kvList = [initId];
     }
-        d.kvList = d.kvList.slice(0, 10); d.kvId = d.kvList[0];
+            d.kvList = d.kvList.slice(0, 10); d.kvId = d.kvList[0];
+    delete d._kvCacheSig; delete d._kvCacheArr;
     var sig = d.kvList.join(',');
-    if (d._kvCacheSig === sig && Array.isArray(d._kvCacheArr)) return d._kvCacheArr;
-    d._kvCacheSig = sig;
-    d._kvCacheArr = d.kvList.map(function (id) { return KHI_VAN.find(function (x) { return x.id === id; }); }).filter(Boolean);
-    return d._kvCacheArr;
+    if (window.__TD_KV_CACHE && window.__TD_KV_CACHE.sig === sig) return window.__TD_KV_CACHE.arr;
+    var arr = d.kvList.map(function (id) { return KHI_VAN.find(function (x) { return x.id === id; }); }).filter(Boolean);
+    window.__TD_KV_CACHE = { sig: sig, arr: arr };
+    return arr;
   }
   function getKv(run) { return getKvList(run)[0] || KHI_VAN[0]; }
   // --- [KHỐI 3/11] ---
