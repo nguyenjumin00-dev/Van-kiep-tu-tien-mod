@@ -1771,18 +1771,20 @@
         if (laVoCau && r) {
           if (!r.flags) r.flags = {};
           if (!r.flags.co_cong_phap) r.flags.co_cong_phap = true;
-                    var dpM = dhGet(TT.core, 'progress/dot_pha');
-          if (dpM && typeof dpM.nguonTiLe === 'function' && !dpM._tdVoCauPatched) {
-            dpM._tdVoCauPatched = true; var origNt = dpM.nguonTiLe;
-            dpM.nguonTiLe = function (e, n, t) {
-              var arr = origNt.apply(this, arguments), curNv = e && e.run && e.run.nhanVat;
-              if (curNv && curNv.theChat === TC_VO_CAU && Array.isArray(arr)) {
-                arr = arr.filter(function (x) { return !x || String(x.ten || '').indexOf('Không linh căn') === -1; });
-                var sum = arr.reduce(function (a, x) { return a + (Number(x && x.gt) || 0); }, 0);
-                if (sum < 1) arr.push({ ma: 'vo_cau', ten: 'Vô Cấu Linh Thể (Phản phác quy chân)', gt: +(1 - sum).toFixed(4) });
-              }
-              return arr;
-            };
+                              var dpM = dhGet(TT.core, 'progress/dot_pha');
+          if (dpM && typeof dpM.nguonTiLe === 'function' && !window.__TD_VO_CAU_PATCHED) {
+            window.__TD_VO_CAU_PATCHED = true; var origNt = dpM.nguonTiLe;
+            safe(function () {
+              dpM.nguonTiLe = function (e, n, t) {
+                var arr = origNt.apply(this, arguments), curNv = e && e.run && e.run.nhanVat;
+                if (curNv && curNv.theChat === TC_VO_CAU && Array.isArray(arr)) {
+                  arr = arr.filter(function (x) { return !x || String(x.ten || '').indexOf('Không linh căn') === -1; });
+                  var sum = arr.reduce(function (a, x) { return a + (Number(x && x.gt) || 0); }, 0);
+                  if (sum < 1) arr.push({ ma: 'vo_cau', ten: 'Vô Cấu Linh Thể (Phản phác quy chân)', gt: +(1 - sum).toFixed(4) });
+                }
+                return arr;
+              };
+            });
           }
         }
         if (noBc && dhGet(TT.core, 'character/character') && typeof dhGet(TT.core, 'character/character').binhCanhThreshold === 'function') {
