@@ -1433,8 +1433,17 @@
     ta.value = out.length ? out.join('\n\n') : 'Không tìm thấy: ' + q;
     };
     rTop.append(inp, btn('🔍 Soi', function () { soi(inp.value); }, true), btn('📊 Run', function () { soi('run'); }, false));
-    var rBot = el('div', 'display:grid;grid-template-columns:1fr 1fr;gap:8px;');
-    rBot.append(btn('📋 Sao Chép', function () { ta.select(); try { navigator.clipboard.writeText(ta.value); } catch (_) {} toast('Đã sao chép!'); }, true), btn('✕ Đóng', function () { ov.remove(); }, false));
+        var chayTest = function () {
+      var code = String(ta.value || '').trim();
+      if (!code) { toast('Hãy dán code vào khung trước!'); return; }
+      try {
+        var fn = new Function('TT', 'MOD', 'CFG', 'getData', 'toast', code);
+        var res = fn(TT, MOD, CFG, getData, toast);
+        toast('⚡ Đã chạy test!' + (res !== undefined ? (' Kết quả: ' + String(res)) : ''));
+      } catch (e) { toast('❌ Lỗi chạy test: ' + e.message); }
+    };
+    var rBot = el('div', 'display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;');
+    rBot.append(btn('⚡ Chạy Test', chayTest, true), btn('📋 Sao Chép', function () { ta.select(); try { navigator.clipboard.writeText(ta.value); } catch (_) {} toast('Đã sao chép!'); }, false), btn('✕ Đóng', function () { ov.remove(); }, false));
     soi(''); ov.append(rTop, ta, rBot); document.body.appendChild(ov);
   }
         function toggleWindow() {
