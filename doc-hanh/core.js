@@ -1128,7 +1128,8 @@
     var ed = TT.content && TT.content.enemies && TT.content.enemies.get(f.template || f.id);
     return (ed && ed.ten) || f.template || f.id || 'Ngự Linh';
   }
-  function renderLinhThuTab(body, run, redraw) {
+    function renderLinhThuTab(body, run, redraw) {
+    var HUYET_MACH_TEN = new Array('Phàm huyết', 'Linh huyết', 'Dị huyết', 'Chân huyết', 'Thần huyết', 'Thánh huyết');
     var d = getData(run), nv = run && run.nhanVat, list = (nv && Array.isArray(nv.familiars)) ? nv.familiars : new Array();
     var rits = (nv && Array.isArray(nv.rituals)) ? nv.rituals : new Array(), cd = TT && TT.content && TT.content.chieuDich;
     var sub = el('div', 'display:grid;grid-template-columns:1fr 1fr;gap:4px;');
