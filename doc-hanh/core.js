@@ -648,23 +648,31 @@
     var GIAI_TEN = new Array('Nhất', 'Nhị', 'Tam', 'Tứ', 'Ngũ', 'Lục', 'Thất', 'Bát', 'Cửu', 'Thập');
   var KY_TEN = new Array('Sơ kỳ', 'Trung kỳ', 'Hậu kỳ', 'Đỉnh phong');
   function tenGiaiKyLt(f) { return (dhGet(GIAI_TEN, Number(f && f.realm) || 0) || 'Nhất') + ' giai ' + (dhGet(KY_TEN, Number(f && f.stage) || 0) || 'Sơ kỳ'); }
-  function lichLuyenNguLinh(run, fam) {
-    var nv = run && run.nhanVat, ten = tenLinhThu(fam), pM = getKvList(run).reduce(function (a, x) { return a * (x.petMul || 1); }, 1);
+    function dongBoCanhGioiLt(run, fam, evs) {
+    var nv = run && run.nhanVat, out = evs || new Array();
     var balF = dhGet(TT.core, 'balance/familiar'), grwF = dhGet(TT.core, 'familiar/growth') || dhGet(TT.core, 'familiar/index');
+    var reqExp = function (rlm) { return Math.max(1, (balF && typeof balF.familiarStageExp === 'function') ? Number(balF.familiarStageExp(rlm)) : (12 + rlm * 30)); };
+    for (var guard = 0; guard < 24; guard++) {
+      var rlm = Number(fam.realm) || 0, stg = Number(fam.stage) || 0, need = reqExp(rlm);
+      if (stg < 3) {
+        if ((Number(fam.exp) || 0) < need) break;
+        fam.exp -= need; fam.stage = stg + 1; out.push('tiến cảnh lên ' + tenGiaiKyLt(fam));
+      } else if (rlm < (Number(nv && nv.canhGioi) || 0)) {
+        var ctxE = safe(function () { return TT.game.readCtx(); }, { run: run, content: TT.content });
+        var resE = (grwF && typeof grwF.evolveFamiliar === 'function') ? safe(function () { return grwF.evolveFamiliar(ctxE, fam, {}); }, null) : null;
+        if (resE && !resE.error) out.push('tấn giai thành công lên ' + tenGiaiKyLt(fam));
+        else if ((Number(fam.exp) || 0) >= need * 2) { fam.exp -= need * 2; fam.realm = rlm + 1; fam.stage = 0; out.push('đột phá lên ' + tenGiaiKyLt(fam)); }
+        else break;
+      } else break;
+    }
+    return out;
+  }
+  function lichLuyenNguLinh(run, fam) {
+    var ten = tenLinhThu(fam), pM = getKvList(run).reduce(function (a, x) { return a * (x.petMul || 1); }, 1);
     var expAdd = Math.max(8, Math.round((12 + Math.random() * 18) * pM));
     fam.exp = (Number(fam.exp) || 0) + expAdd;
     if (fam.kind === 'linh_thu') fam.bond = Math.min(100, (Number(fam.bond) || 0) + 2);
-    var evs = new Array('săn linh thực +' + expAdd + ' tu vi');
-    while ((Number(fam.stage) || 0) < 3) {
-      var need = (balF && typeof balF.familiarStageExp === 'function') ? Number(balF.familiarStageExp(Number(fam.realm) || 0)) : (12 + (Number(fam.realm) || 0) * 30);
-      if (fam.exp < Math.max(1, need)) break;
-      fam.exp -= Math.max(1, need); fam.stage = (Number(fam.stage) || 0) + 1; evs.push('tiến cảnh lên ' + tenGiaiKyLt(fam));
-    }
-    if ((Number(fam.stage) || 0) >= 3 && (Number(fam.realm) || 0) < (Number(nv && nv.canhGioi) || 0) && grwF && typeof grwF.evolveFamiliar === 'function') {
-      var ctxE = safe(function () { return TT.game.readCtx(); }, { run: run, content: TT.content });
-      var resE = safe(function () { return grwF.evolveFamiliar(ctxE, fam, {}); }, null);
-      if (resE && !resE.error) evs.push('tấn giai thành công lên ' + tenGiaiKyLt(fam));
-    }
+    var evs = dongBoCanhGioiLt(run, fam, new Array('săn linh thực +' + expAdd + ' tu vi'));
     if ((Number(fam.aptitude) || 1) < 6 && Math.random() < 0.12) { fam.aptitude = (Number(fam.aptitude) || 1) + 1; evs.push('kỳ ngộ thức tỉnh 【' + (dhGet(HUYET_MACH_TEN, fam.aptitude - 1) || 'Huyết mạch mới') + '】'); }
     if (Math.random() < 0.18) { var skTen = tuHocSkillManhNhat(run, fam); if (skTen) evs.push('lĩnh ngộ tuyệt kỹ [' + skTen + ']'); }
     ghiNhatKyLt(run, '🐉 ' + ten + ' lịch luyện: ' + evs.join(', ') + '.');
@@ -1903,10 +1911,12 @@
               var trId = Object.keys(bagP).find(function (k) { return dhGet(bagP, k) > 0 && (!famM.isTreatItem || famM.isTreatItem(itMp, f, k)); });
               if (trId) { safe(function () { famM.treatFamiliar(ctxP, f, trId, 0); }); ghiNhatKyLt(r, '💊 Auto trị thương cho ' + tenLinhThu(f) + '.'); }
             }
-                        if (itMp) {
+                 if (itMp) {
               var fdId = Object.keys(bagP).find(function (k) { var df = itMp.get && itMp.get(k); return dhGet(bagP, k) > 0 && df && (df.cho_an || k.indexOf('item.yeu_dan_') === 0); });
               if (fdId) { var qF = Number(dhGet(bagP, fdId)) || 0; if (qF <= 1) delete bagP[fdId]; else bagP[fdId] = qF - 1; f.exp = (Number(f.exp) || 0) + 60; if (f.kind === 'linh_thu') f.bond = Math.min(100, (Number(f.bond) || 0) + 3); ghiNhatKyLt(r, '🍖 ' + tenLinhThu(f) + ' tự ăn [' + ((itMp.get(fdId) && itMp.get(fdId).ten) || fdId) + '] (+60 tu vi).'); }
             }
+            var upEvs = dongBoCanhGioiLt(r, f);
+            if (upEvs.length) ghiNhatKyLt(r, '✨ ' + tenLinhThu(f) + ' tự tu luyện ' + upEvs.join(', ') + '.');
           });
         }
         if (d.lastLlPetYear !== yr) {
