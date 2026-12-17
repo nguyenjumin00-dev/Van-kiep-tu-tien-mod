@@ -1754,13 +1754,30 @@
           if (newAdd > 0) { nv.tucTue = Math.round(((Number(nv.tucTue) || 0) + newAdd) * 1e4) / 1e4; d.voCauBonus = newAdd; }
         }
       };
-            var syncVoCauBinhCanhChuong = function (r, nv, kvs) {
+                  var syncVoCauBinhCanhChuong = function (r, nv, kvs) {
         if (!nv) return;
-        var list = kvs || getKvList(r);
-        var noBc = nv.theChat === TC_VO_CAU || list.some(function (x) { return x.noBottleneck; });
-        var noCh = nv.theChat === TC_VO_CAU || list.some(function (x) { return x.noObstacle; });
-        if (noBc && TT.core && TT.core['character/character'] && typeof TT.core['character/character'].binhCanhThreshold === 'function') {
-          var need = Number(TT.core['character/character'].binhCanhThreshold(nv)) || 0;
+        var list = kvs || getKvList(r), laVoCau = nv.theChat === TC_VO_CAU;
+        var noBc = laVoCau || list.some(function (x) { return x.noBottleneck; });
+        var noCh = laVoCau || list.some(function (x) { return x.noObstacle; });
+        if (laVoCau && r) {
+          if (!r.flags) r.flags = {};
+          if (!r.flags.co_cong_phap) r.flags.co_cong_phap = true;
+                    var dpM = dhGet(TT.core, 'progress/dot_pha');
+          if (dpM && typeof dpM.nguonTiLe === 'function' && !dpM._tdVoCauPatched) {
+            dpM._tdVoCauPatched = true; var origNt = dpM.nguonTiLe;
+            dpM.nguonTiLe = function (e, n, t) {
+              var arr = origNt.apply(this, arguments), curNv = e && e.run && e.run.nhanVat;
+              if (curNv && curNv.theChat === TC_VO_CAU && Array.isArray(arr)) {
+                arr = arr.filter(function (x) { return !x || String(x.ten || '').indexOf('Không linh căn') === -1; });
+                var sum = arr.reduce(function (a, x) { return a + (Number(x && x.gt) || 0); }, 0);
+                if (sum < 1) arr.push({ ma: 'vo_cau', ten: 'Vô Cấu Linh Thể (Phản phác quy chân)', gt: +(1 - sum).toFixed(4) });
+              }
+              return arr;
+            };
+          }
+        }
+        if (noBc && dhGet(TT.core, 'character/character') && typeof dhGet(TT.core, 'character/character').binhCanhThreshold === 'function') {
+          var need = Number(dhGet(TT.core, 'character/character').binhCanhThreshold(nv)) || 0;
           if (need > 0 && (Number(nv.binhCanh) || 0) < need) nv.binhCanh = need;
           if (nv.canhGioi === 1 && (Number(nv.tieuCanhGioi) || 0) >= 3) nv.peakCleared = true;
         }
@@ -1888,17 +1905,22 @@
             bUy.onclick = function () { tt.game.modAction(MOD_ID, 'dh_thien_uy', {}); };
             boxBc.insertBefore(bUy, boxBc.firstChild);
           }
-          var rootSheet = document.querySelector('[role="dialog"], .modal, .sheet, .drawer') || document.body;
+                    var rootSheet = document.querySelector('[role="dialog"], .modal, .sheet, .drawer') || document.body;
           if (r.nhanVat.ten && (rootSheet.textContent || '').indexOf('Thể chất') !== -1) {
             var walker = document.createTreeWalker(rootSheet, NodeFilter.SHOW_TEXT, null, false), node = null, rowTc = null;
+                        var laVoCauVoLc = r.nhanVat.theChat === TC_VO_CAU && r.nhanVat.linhCan && r.nhanVat.linhCan.pham === 'vo';
             while ((node = walker.nextNode())) {
-              if (node.nodeValue && node.nodeValue.trim() === 'Thể chất') {
+              var txtN = (node.nodeValue || '').trim();
+              if (laVoCauVoLc && txtN.indexOf('×0,5') !== -1 && node.parentElement && node.parentElement.parentElement && (node.parentElement.parentElement.textContent || '').indexOf('Vô linh căn') !== -1) {
+                node.nodeValue = node.nodeValue.replace('×0,5', '×5 (Vô Cấu)');
+              }
+              if (txtN === 'Thể chất') {
                 var p = node.parentElement;
                 while (p && p !== rootSheet && p.children.length < 2) p = p.parentElement;
-                if (p && p !== rootSheet && p.children.length >= 2) { rowTc = p; break; }
+                if (p && p !== rootSheet && p.children.length === 2 && (p.textContent || '').indexOf('Linh căn') === -1) { rowTc = p; break; }
               }
             }
-                        if (rowTc && rowTc.parentElement) {
+            if (rowTc && rowTc.parentElement) {
               ensureKvFxCss();
               var rowKv = document.getElementById('td-dh-kv-row');
               if (!rowKv || rowKv.parentElement !== rowTc.parentElement) {
@@ -1906,10 +1928,11 @@
                 rowKv = rowTc.cloneNode(true); rowKv.id = 'td-dh-kv-row';
                 rowTc.parentElement.insertBefore(rowKv, rowTc);
               }
-                            rowKv.className = (rowTc.className ? rowTc.className + ' ' : '') + (tr.cls || '');
-              rowKv.style.cssText = 'cursor:pointer;padding:5px 8px;margin:3px 0;border-radius:6px;border:1.5px solid ' + tr.vien + ';border-left:4px solid ' + tr.vien + ';background:' + tr.nen + ';' + (tr.bong ? 'box-shadow:' + tr.bong + ';' : '');
-              if (rowKv.children[0]) { rowKv.children[0].textContent = 'Tiên thiên khí vận'; rowKv.children[0].style.color = tr.sub || '#f8fafc'; rowKv.children[0].style.fontWeight = '600'; rowKv.children[0].style.textShadow = '0 1px 2px rgba(0,0,0,.75)'; }
-              if (rowKv.children[1]) { rowKv.children[1].textContent = '✦ ' + kv.ten; rowKv.children[1].className = tr.txtCls || ''; rowKv.children[1].style.color = tr.mau; rowKv.children[1].style.fontWeight = '700'; }
+              rowKv.className = (rowTc.className ? rowTc.className + ' ' : '') + (tr.cls || '');
+              rowKv.style.cssText = 'cursor:pointer;padding:5px 8px;margin:4px 0;border-radius:6px;border:1.5px solid ' + tr.vien + ';border-left:4px solid ' + tr.vien + ';background:' + tr.nen + ';' + (tr.bong ? 'box-shadow:' + tr.bong + ';' : '');
+              var c0 = rowKv.firstElementChild, c1 = rowKv.lastElementChild;
+              if (c0) { c0.textContent = 'Tiên thiên khí vận'; c0.style.color = tr.sub || '#f8fafc'; c0.style.fontWeight = '600'; c0.style.textShadow = '0 1px 2px rgba(0,0,0,.75)'; }
+              if (c1 && c1 !== c0) { c1.textContent = '✦ ' + kv.ten; c1.className = tr.txtCls || ''; c1.style.color = tr.mau; c1.style.fontWeight = '700'; }
               rowKv.onclick = function () { toast('✦ ' + kv.ten + ' (' + tr.ten + '): ' + kv.moTa); };
             }
           }
