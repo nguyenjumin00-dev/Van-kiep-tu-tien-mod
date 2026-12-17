@@ -689,7 +689,7 @@
     return cand.ten || cand.id;
   }
     var GIAI_TEN = new Array('Nhất', 'Nhị', 'Tam', 'Tứ', 'Ngũ', 'Lục', 'Thất', 'Bát', 'Cửu', 'Thập');
-  var KY_TEN = new Array('Sơ kỳ', 'Trung kỳ', 'Hậu kỳ', 'Đỉnh phong');
+  var KY_TEN = new Array('Sơ kỳ', 'Trung kỳ', 'Hậu kỳ', 'Đại viên mãn');
   function tenGiaiKyLt(f) { return (dhGet(GIAI_TEN, Number(f && f.realm) || 0) || 'Nhất') + ' giai ' + (dhGet(KY_TEN, Number(f && f.stage) || 0) || 'Sơ kỳ'); }
     function dongBoCanhGioiLt(run, fam, evs) {
     var nv = run && run.nhanVat, out = evs || new Array();
@@ -1235,7 +1235,13 @@
       card.append(rAct); body.append(card);
     });
   }
-  var ctFilter = 'all', ctKw = '';
+    var ctFilter = 'all', ctKw = '';
+  function tenCanhGioiGoc(cg) {
+    var idx = Math.max(0, Math.floor(Number(cg) || 0)), rm = dhGet(TT.core, 'kernel/realms');
+    if (rm && Array.isArray(rm.CANH_GIOI) && rm.CANH_GIOI[idx]) return rm.CANH_GIOI[idx].ten;
+    var fb = ['Phàm Nhân', 'Luyện Khí', 'Trúc Cơ', 'Kết Đan', 'Nguyên Anh', 'Hóa Thần'];
+    return fb[idx] || ('Cảnh Giới ' + idx);
+  }
   function tinhThucLucTuSi(u, isPlayer) {
     if (!u) return 0;
     var cg = Number(u.canhGioi) || 0, tcg = Number(u.tieuCanhGioi) || 0, tv = Number(u.tuVi) || 0;
@@ -1402,8 +1408,8 @@
           }, isEq, !ok));
         card.append(rAct); body.append(card);
       });
-    } else {
-      var winners = thongKeCaoThuTheGioi(run), cgNames = new Array('Luyện Khí', 'Trúc Cơ', 'Kim Đan', 'Nguyên Anh', 'Hóa Thần', 'Luyện Hư', 'Hợp Thể', 'Đại Thừa', 'Độ Kiếp', 'Chân Tiên');
+       } else {
+      var winners = thongKeCaoThuTheGioi(run);
       body.append(tipBox('Bảng Phong Thần Đệ Nhất 28 Hướng Tu & 5 Quốc Gia: 1 cao thủ mạnh nhất nhiều lĩnh vực có thể đồng thời giữ 2+ danh hiệu Đệ Nhất!'));
       var fRow = el('div', 'display:grid;grid-template-columns:repeat(3,1fr);gap:4px;');
       new Array(new Array('all', 'Tất Cả (' + winners.length + ')'), new Array('huong', '28 Hướng Tu'), new Array('quoc', '5 Quốc Gia')).forEach(function (f) {
@@ -1425,7 +1431,7 @@
         var card = el('div', 'padding:7px 8px;background:' + (u.isMe ? '#fefce8' : (multi ? '#faf5ff' : '#fff')) + ';border:1.5px solid ' + (u.isMe ? '#f59e0b' : (multi ? '#a855f7' : '#cbd5e1')) + ';border-left:4px solid ' + (u.isMe ? '#d97706' : (multi ? '#7e22ce' : '#0f766e')) + ';border-radius:6px;display:grid;gap:4px;');
         var topR = el('div', 'display:flex;justify-content:space-between;align-items:center;gap:6px;');
         topR.append(el('span', 'font-weight:700;font-size:12px;color:' + (u.isMe ? '#b45309' : '#0f172a') + ';', (multi ? '👑 ' : '⚔ ') + u.ten),
-          el('span', 'font-size:10px;font-weight:700;color:#0f766e;', (cgNames[Math.min(9, u.cg)] || ('CG ' + u.cg)) + ' · ' + (TEN_NUOC[u.quoc] || '')));
+         el('span', 'font-size:10px;font-weight:700;color:#0f766e;', tenCanhGioiGoc(u.cg) + ' · ' + (TEN_NUOC[u.quoc] || '')));
         var tagWrap = el('div', 'display:flex;flex-wrap:wrap;gap:4px;');
         u.titles.forEach(function (t) {
           var bg = t.loai === 'quoc' ? 'background:#fef3c7;color:#92400e;border:1px solid #f59e0b;' : 'background:#ccfbf1;color:#115e59;border:1px solid #14b8a6;';
@@ -1521,9 +1527,9 @@
         el('div', 'color:#7e22ce;font-weight:600;', '✦ Combo Khí Vận: ' + kvTen),
         btn('⚡ Áp Dụng Combo Căn Thể (' + g.ten.replace(/^[✦★]\s*/, '') + ')', function () { TT.game.modAction(MOD_ID, 'dh_combo_huong', { pham: g.pham, he: g.he, tc: g.tc }); redraw(); }, true));
       body.append(cG);
-    } else if (CFG.cnSub === 'lo_trinh') {
-      var pt = phanTichLoTrinhMain(run, htDao), cb = pt.cb, cgNames = new Array('Phàm Nhân', 'Luyện Khí', 'Trúc Cơ', 'Kim Đan', 'Nguyên Anh', 'Hóa Thần', 'Luyện Hư', 'Hợp Thể', 'Đại Thừa', 'Độ Kiếp', 'Chân Tiên');
-      var tenCg = cgNames[Math.min(10, pt.cg)] || ('CG ' + pt.cg), tenNext = cgNames[Math.min(10, pt.nextCg)] || ('CG ' + pt.nextCg);
+        } else if (CFG.cnSub === 'lo_trinh') {
+      var pt = phanTichLoTrinhMain(run, htDao), cb = pt.cb;
+      var tenCg = tenCanhGioiGoc(pt.cg), tenNext = pt.cg >= 5 ? 'Đỉnh Phong (Hóa Thần)' : tenCanhGioiGoc(pt.nextCg);
       var tyLePct = cb ? Math.round((Number(cb.tiLe) || 0) * 100) : 0, tenBac = { ha: 'Hạ phẩm', trung: 'Trung phẩm', thuong: 'Thượng phẩm', hoan_my: 'Hoàn Mỹ' };
       var phamDuBao = (cb && Array.isArray(cb.pham) && cb.pham.length) ? ((tenBac[cb.pham.slice().shift()] || 'Trung') + ' → ' + (tenBac[cb.pham.slice().pop()] || 'Thượng')) : 'Trung phẩm';
       var b1 = el('div', 'padding:8px;background:#f0fdfa;border:1.5px solid #0f766e;border-radius:6px;display:grid;gap:4px;font-size:11px;');
@@ -1790,9 +1796,21 @@
     if (mauGoc) {
       var kVoCau = '. . 5 4 f 4 5 . .\n. 4 3 2 1 2 3 4 .\n5 3 2 1 0 1 2 3 5\n4 2 1 0 0 0 1 2 4\ne 1 0 0 D 0 0 1 c\n4 2 1 0 0 0 1 2 4\n5 3 2 1 b 1 2 3 5\n. 4 3 2 1 2 3 4 .\n. . 5 4 d 4 5 . .';
       var kHonDon = '. . 5 5 4 f 4 5 5 . .\n. 4 3 3 2 1 2 3 3 4 .\n5 3 2 2 1 0 1 2 2 3 5\n5 3 2 1 0 0 0 1 2 3 5\n4 2 1 0 0 0 0 0 1 2 4\ne 1 0 0 0 D 0 0 0 1 c\n4 2 1 0 0 0 0 0 1 2 4\n5 3 2 1 0 0 0 1 2 3 5\n5 3 2 2 1 b 1 2 2 3 5\n. 4 3 3 2 1 2 3 3 4 .\n. . 5 5 4 d 4 5 5 . .';
-                    mod.addContent({ 'the_chat/doc_hanh.yaml': [
-               Object.assign({}, mauGoc, { id: TC_VO_CAU, ten: 'Vô Cấu Linh Thể', ti_le: 3, gia_chon: 80, khuon: kVoCau, vung: undefined, dac_tinh: { toc_do: 0, khang_tam_ma: 0.2, khang_hieu_ung: 0.15, duoc_khang: 0.2 }, mo_ta: 'Cơ thể thanh tịnh vô cấu: không gặp bình cảnh & không sinh đạo chướng, tốc độ tu luyện đạt 150% với linh căn thường và 500% khi mang Vô Linh Căn, linh lực +20%, đột phá +10%, kháng tâm ma +20%.' }),
-                Object.assign({}, mauGoc, { id: TC_HON_DON, ten: 'Hỗn Độn Thần Thể', ti_le: 3, gia_chon: 200, khuon: kHonDon, vung: undefined, dac_tinh: { toc_do: 0.4, khi_huyet: 2.0, ho_the: 0.1, khang_tam_ma: 0.3, uy_luc_he: { kim: 0.15, moc: 0.15, thuy: 0.15, hoa: 0.15, tho: 0.15, bang: 0.15, loi: 0.15, phong: 0.15, am: 0.15 } }, mo_ta: 'Bản nguyên Hỗn Độn, kinh mạch 11×11, khí huyết +200%, linh lực +35%, đột phá +15%.' })
+                          mod.addContent({ 'the_chat/doc_hanh.yaml': [
+        Object.assign({}, mauGoc, {
+          id: TC_VO_CAU, ten: 'Vô Cấu Linh Thể', golden_core: 'Vô Cấu Lưu Ly Đan',
+          ti_le: 3, gia_chon: 80, khuon: kVoCau, vung: undefined,
+          dac_tinh: { toc_do: 0, khang_tam_ma: 0.2, khang_hieu_ung: 0.25, duoc_khang: 0.25, phan_phe: 0.5 },
+          net: [{ on: 'turnStart', do: 'heal', to: 'self', ratio: 0.03 }],
+          mo_ta: 'Cơ thể thanh tịnh vô cấu: không gặp bình cảnh & đạo chướng, tu luyện 150% (500% với Vô Linh Căn), linh lực +20%, đột phá +10%, giảm 50% phản phệ, mỗi lượt hồi 3% khí huyết.'
+        }),
+        Object.assign({}, mauGoc, {
+          id: TC_HON_DON, ten: 'Hỗn Độn Thần Thể', golden_core: 'Hỗn Độn Nguyên Đan',
+          ti_le: 3, gia_chon: 200, khuon: kHonDon, vung: undefined,
+          dac_tinh: { toc_do: 0.4, khi_huyet: 2.0, ho_the: 0.1, khang_tam_ma: 0.3, khang_hieu_ung: 0.15, uy_luc_he: { kim: 0.15, moc: 0.15, thuy: 0.15, hoa: 0.15, tho: 0.15, bang: 0.15, loi: 0.15, phong: 0.15, am: 0.15 } },
+          net: [{ on: 'struck', chance: 0.3, do: 'shield', to: 'self', ratio: 0.03 }, { on: 'hit', dang: ['cong'], chance: 0.25, do: 'nextUy', ratio: 0.15 }],
+          mo_ta: 'Bản nguyên Hỗn Độn, kinh mạch 11×11, khí huyết +200%, linh lực +35%, đột phá +15%, uy lực 9 hệ +15%, chịu đòn có tỷ lệ tạo thuẫn & đánh trúng tăng uy lực chiêu kế.'
+        })
       ] });
     }
     var lcMau = mod.original('linh_can.ngu_hanh') || mod.original('linh_can.song');
@@ -1995,7 +2013,37 @@
         if (!d.initDone) { d.initDone = true; tt.game.modAction(MOD_ID, 'dh_mo_tui', {}); tt.game.modAction(MOD_ID, 'dh_luan_hoi_tb', { act: 'ke_thua' }); }
         if (getKvList(r).some(function (x) { return x.id === 'ma_than'; })) tt.game.modAction(MOD_ID, 'dh_nhan_ma_bao', { all: true });
       });
-      tt.on('breakthrough', function (ev) { if (ev && ev.success) tt.game.modAction(MOD_ID, 'dh_them_kv_ht', {}); });
+            var dpMod = dhGet(TT.core, 'progress/dot_pha');
+      if (dpMod && typeof dpMod.tenPhamChat === 'function' && !window.__TD_DH_TPC_PATCHED) {
+        window.__TD_DH_TPC_PATCHED = true;
+        var origTpc = dpMod.tenPhamChat;
+        safe(function () {
+          dpMod.tenPhamChat = function (nv, cg, pham) {
+            var p = pham || (nv && nv.phamChat && nv.phamChat[cg]);
+            if (nv && p === 'hoan_my') {
+              if (nv.theChat === TC_VO_CAU) {
+                if (cg === 4) return 'Dị anh: Vô Cấu Lưu Ly Anh';
+                if (cg === 5) return 'Vô Cấu Quy Chân hóa thần';
+              } else if (nv.theChat === TC_HON_DON) {
+                if (cg === 4) return 'Dị anh: Hỗn Độn Nguyên Anh';
+                if (cg === 5) return 'Hỗn Độn Khai Thiên hóa thần';
+              }
+            }
+            return origTpc.apply(this, arguments);
+          };
+        });
+      }
+      tt.on('breakthrough', function (ev) {
+        if (!ev || !ev.success) return;
+        tt.game.modAction(MOD_ID, 'dh_them_kv_ht', {});
+        var r = safe(function () { return TT.state().run; }, null), nv = r && r.nhanVat;
+        if (!nv || ev.grade !== 'hoan_my') return;
+        if (nv.theChat === TC_VO_CAU || nv.theChat === TC_HON_DON) {
+          var isVc = nv.theChat === TC_VO_CAU;
+          if (ev.realm === 4) { nv.diTuong = isVc ? 'vo_cau' : 'vo_sac'; toast('✨ Đột phá Hoàn Mỹ! Ngưng tụ ' + (isVc ? 'Vô Cấu Lưu Ly Anh' : 'Hỗn Độn Nguyên Anh') + '!'); }
+          if (ev.realm === 5) { nv.yCanh = isVc ? 'Vô Cấu Quy Chân' : 'Hỗn Độn Khai Thiên'; toast('🌌 Ngộ đạo Hóa Thần! Chứng đắc [' + nv.yCanh + ' Hóa Thần]!'); }
+        }
+      });
       tt.on('combatEnd', function (ev) {
         if (!ev || ev.result !== 'win') return;
         var r = safe(function () { return TT.state().run; }, null), nv = r && r.nhanVat, d = getData(r), kvs = getKvList(r), pCg = Number(nv && nv.canhGioi) || 0, eCg = pCg;
