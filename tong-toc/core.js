@@ -1086,8 +1086,6 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
       else { var slRa = (SO_RA[ngheKey] || new Array(1, 1, 1, 1))[new Array('ha', 'trung', 'thuong', 'cuc').indexOf(kq)] || 1, idRa = (kq === 'cuc' && dp.ra_cuc) ? dp.ra_cuc : dp.ra; bk.items[idRa] = (bk.items[idRa] || 0) + slRa; stN.kinhNghiem = (stN.kinhNghiem || 0) + expCong * (kq === 'cuc' ? 1.5 : 1); bk.congHien[nid] = (bk.congHien[nid] || 0) + slRa * ck.phamRa * 20; sn.logs.unshift('Năm ' + nam + ': ✦ ' + n.ten + ' chế thành ' + slRa + 'x [' + ck.raIt.ten + '] (hạng ' + kq + ', +' + expCong + ' EXP).'); }
     });
   }
-    });
-  }
   function registerBaoKhoActions(mod) {
     mod.addAction('bk_mo_rong', function (ctx) {
       var nv = ctx.run && ctx.run.nhanVat, bk = initBaoKho(getData(ctx.run)); if (!nv) return 'khong_tick';
@@ -2033,11 +2031,8 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
           c.append(el('div', 'font-weight:700;color:#2b241d;', n.ten + ' · ' + TEN_BAC_NGHE[ngK][bac] + ' (Bậc ' + bac + '/4)'), el('div', 'font-size:10.5px;color:#5c4b37;', 'EXP: ' + exp + (nxt ? ('/' + nxt.exp + ' · Khảo hạch: ' + TEN_CG[nxt.cg] + ' & 2 liệu P' + (bac + 1)) : ' (Đỉnh Phong)') + ' · Đồ phổ: ' + ((stN.daHoc && stN.daHoc.length) || 0)));
           var bar = el('div', 'height:7px;background:#d6cbb5;border-radius:99px;overflow:hidden;'); bar.append(el('div', 'height:100%;width:' + pct + '%;background:#15803d;', '')); c.append(bar);
           var capL = dcMap[ngK] ? (dcMap[ngK].pham_cap || 1) : 1;
-          (stN.daHoc || new Array()).forEach(function (dpId) { var dp = dpM && dpM.get(dpId); if (!dp) return; var ck = kiemTraYeuCauDonPhuong(bk, itM, dp, capL); c.append(el('div', 'padding:4px 6px;background:#fffaf0;border-left:3px solid ' + (ck.du ? '#15803d' : '#dc2626') + ';border-radius:4px;font-size:10.5px;', (ck.du ? '✅ Sẵn sàng: ' : '❌ Thiếu: ') + ((ck.raIt && ck.raIt.ten) || dp.ra) + (ck.du ? '' : (' → ' + ck.thieu.join(', '))))); });
+                 (stN.daHoc || new Array()).forEach(function (dpId) { var dp = dpM && dpM.get(dpId); if (!dp) return; var ck = kiemTraYeuCauDonPhuong(bk, itM, dp, capL); c.append(el('div', 'padding:4px 6px;background:#fffaf0;border-left:3px solid ' + (ck.du ? '#15803d' : '#dc2626') + ';border-radius:4px;font-size:10.5px;', (ck.du ? '✅ Sẵn sàng: ' : '❌ Thiếu: ') + ((ck.raIt && ck.raIt.ten) || dp.ra) + (ck.du ? '' : (' → ' + ck.thieu.join(', '))))); });
           body.append(c);
-        });
-      } else renderDiaMachSub(body, run, redraw);
-          body.append(el('div', 'padding:6px 8px;background:#fffaf0;border:1px solid #cbbd9f;border-radius:6px;font-size:10.5px;', g[0] + ': ' + (ks.length ? ks.map(function (iid) { var df = itM.get(iid); return ((df && df.ten) || iid) + ' [P' + ((df && df.pham_cap) || 1) + '] ×' + bk.items[iid]; }).join(' · ') : 'Trống')));
         });
       } else renderDiaMachSub(body, run, redraw);
     }
