@@ -6,7 +6,7 @@
             var TT = null, MOD = null, WIN = null, FAB = null;
   var lastValidRunSnapshot = null, lastSnapshotNam = -1;
               var MOD_ID = 'thien_dao_tong_toc';
-               var MOD_VER = '3.0.0';
+               var MOD_VER = '3.1.0';
     var TU_CHAT_VAN = {
       thien_kieu: ['[Thiên Kiêu]', 'Tử khí ngàn dặm cuộn trào, rồng phượng giáng thế, thiên địa cộng minh — bậc tuyệt thế Thiên Kiêu vạn năm khó gặp!'],
       thien_tai: ['[Thiên Tài]', 'Linh quang xung tiêu, tinh tú hội tụ — mầm non Thiên Tài đủ sức gánh vác hưng thịnh tông tộc!'],
@@ -859,20 +859,123 @@ function taoThePhanToc(run, pt, idx, redraw) {
                 function checkUpdate(manual) {
     fetch(GH_BASE + 'ky.json?t=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (ky) {
-        var note = (ky && ky.note) || 'Đại cập nhật v3.0.0: Thế Giới Sống Động (Tu sĩ tự tu luyện & độ kiếp), Triều Đình 5 Nước & Biến cố Hoàng Đế Băng Hà (Phò Thái Tử, Đảo Chính hoặc Tự Xưng Đế Đoạt Ngôi), Thù Oán Tập Kích Sơn Môn & Hợp nhất toàn bộ đệ tử Nhân Sự.';
+            .then(function (ky) {
+        var note = (ky && ky.note) || 'Cập nhật v3.1.0: Khai mở tuyến cốt truyện Vạn Cổ Tối Cường Hệ Thống (5 Chương) tại Điện Đường, Hào Quang Bồi Dưỡng đệ tử theo cảnh giới (+8 đến +28 Tu vi/năm) và Truyền Thừa Cổ Bia (+8% đột phá).';
         if (ky && ky.ver && ky.ver !== MOD_VER) {
           moNgocGianTruyenAm('TÂN PHIÊN BẢN v' + ky.ver, new Array('• Bản mới v' + ky.ver + ' đã giáng lâm: ' + note, '• Bấm tải lại trang để cập nhật ngay.'), true);
         } else if (CFG.seenVer !== MOD_VER) {
           CFG.seenVer = MOD_VER; saveCfg();
-          moNgocGianTruyenAm('ĐẠI CẬP NHẬT · KỶ NGUYÊN v' + MOD_VER, new Array(
-            '🌍 Thế Giới Sống Động: Tu sĩ thiên hạ tự tu luyện & đột phá cảnh giới; Hoàng đế 5 nước có thọ nguyên riêng, khi băng hà sẽ kích hoạt biến cố Đoạt Đích.',
-            '👑 Đoạt Đích & Xưng Đế Đoạt Ngôi: Chọn Phò Thái Tử lên Hộ Quốc Tông Môn, Ủng hộ Nhị Hoàng Tử đảo chính đổi quốc hiệu, hoặc Tự Lập Vương Triều Xưng Đế thu thuế quốc gia hàng năm.',
-            '⚔ Ân Oán & Tập Kích Sơn Môn: Thế lực thù địch sẽ kéo quân đánh úp sơn môn (Nghênh Chiến / Cố Thủ / Cầu Hòa); đồng thời hợp nhất toàn bộ đệ tử tuyển từ Đại Hội vào tab Nhân Sự.'
+          moNgocGianTruyenAm('CẬP NHẬT MỚI · PHIÊN BẢN v' + MOD_VER, new Array(
+            '⚡ Cốt Truyện Vạn Cổ Tối Cường Hệ Thống: Khai mở chuỗi 5 Chương nhiệm vụ tông môn ngay tại [🏛 Tông Môn → Điện Đường] với phần thưởng ngân khố, uy danh và tu vi.',
+            '🌟 Hào Quang Bồi Dưỡng Đệ Tử: Hoàn thành Chương 2 kích hoạt buff +8 đến +28 Tu vi/năm cho toàn bộ thành viên trong thế lực theo từng đại cảnh giới.',
+            '🏛 Truyền Thừa Cổ Bia & Cân Bằng: Hoàn thành Chương 3 tăng vĩnh viễn +8% tỷ lệ đột phá cho Chưởng môn và tương thích hoàn toàn bản cập nhật game gốc.'
           ), false);
         } else if (manual) toast('✔ Đang dùng bản mới nhất v' + MOD_VER);
       })
       .catch(function () { if (manual) toast('Lỗi kết nối GitHub.'); });
+  }
+  var VCTCT_CHUONG = [
+    {
+      id: 'c1', ten: 'Chương 1: Khai Sơn Lập Phái',
+      moTa: 'Thức tỉnh Vạn Cổ Tối Cường Hệ Thống! Nhiệm vụ đầu tiên: Dựng nên tông môn hoặc gia tộc của riêng mình.',
+      dkTxt: 'Đã lập Tông Môn / Gia Tộc tự quản',
+      check: function (r, fac) { return Boolean(fac); },
+      thuongTxt: '+3.000 LT Ngân Khố · +10 Uy Danh · Mở khóa Tâm Pháp Hệ Thống',
+      reward: function (r, fac) {
+        if (fac) syncTongMon(r, fac, 3000, 10, 5, 5);
+        if (r.nhanVat) r.nhanVat.tuVi = (Number(r.nhanVat.tuVi) || 0) + 300;
+      }
+    },
+        {
+      id: 'c2', ten: 'Chương 2: Chiêu Hiền Nạp Sĩ',
+      moTa: 'Sơn môn bước đầu thành hình, nhưng nhân tài còn thưa thớt. Hãy chiêu mộ tối thiểu 2 thành viên (Đệ tử, Đạo lữ hoặc Con cháu) vào thế lực.',
+      dkTxt: 'Có ít nhất 2 thành viên sống trong thế lực',
+      check: function (r, fac) { return fac && layDanhSachNPC(r, 'gia_toc').length >= 2; },
+      thuongTxt: '+5.000 LT · +15 Uy Danh · Kích hoạt Hào Quang Bồi Dưỡng (+8 đến +28 Tu vi/năm theo cảnh giới)',
+      reward: function (r, fac) {
+        if (fac) syncTongMon(r, fac, 5000, 15, 10, 5);
+      }
+    },
+    {
+      id: 'c3', ten: 'Chương 3: Tàng Kinh Các Khai Mở',
+      moTa: 'Tích lũy nội tình tông môn: nâng ngân khố đạt 10.000 LT và nâng cấp ít nhất 1 cơ sở Sản Nghiệp lên Cấp 2.',
+      dkTxt: 'Ngân khố ≥ 10.000 LT & Có cơ sở Sản Nghiệp ≥ Cấp 2',
+      check: function (r, fac, d) {
+        if (!fac) return false;
+        var lt = Number(fac.adm.treasury != null ? fac.adm.treasury : (fac.adm.nganKho || 0));
+        var cs = (d.sanNghiep && d.sanNghiep.coSo) || {};
+        var coCap2 = Object.keys(cs).some(function (k) { return (cs[k] || 1) >= 2; });
+        return lt >= 10000 && coCap2;
+      },
+      thuongTxt: '+15 Uy Danh · Truyền Thừa Cổ Bia (+8% tỷ lệ đột phá vĩnh viễn cho Chưởng môn)',
+      reward: function (r, fac) {
+        if (fac) syncTongMon(r, fac, 0, 15, 15, 10);
+      }
+    },
+    {
+      id: 'c4', ten: 'Chương 4: Danh Chấn Nhất Phương',
+      moTa: 'Thăng phẩm thế lực lên Nhị Phẩm (2★) trở lên và đạt mốc Uy Danh tối thiểu 50 để vang danh một cõi.',
+      dkTxt: 'Thế lực đạt ≥ Nhị Phẩm (2★) & Uy danh ≥ 50',
+      check: function (r, fac) {
+        if (!fac) return false;
+        var lv = getTierInfo(fac.adm, fac.live).lv || 1;
+        var ud = Number(fac.adm.prestige != null ? fac.adm.prestige : (fac.adm.uyDanh || 0));
+        return lv >= 2 && ud >= 50;
+      },
+      thuongTxt: '+20.000 LT · +25 Thế Lực · +1.500 Tu vi Chưởng môn',
+      reward: function (r, fac) {
+        if (fac) syncTongMon(r, fac, 20000, 10, 25, 15);
+        if (r.nhanVat) r.nhanVat.tuVi = (Number(r.nhanVat.tuVi) || 0) + 1500;
+      }
+    },
+    {
+      id: 'c5', ten: 'Chương 5: Vạn Cổ Tối Cường Tông',
+      moTa: 'Đưa thế lực đạt Tam Phẩm (3★) trở lên, quy tụ ít nhất 5 nhân tài cốt cán để chính thức đăng đỉnh Vạn Cổ Tối Cường Tông!',
+      dkTxt: 'Thế lực đạt ≥ Tam Phẩm (3★) & Có ít nhất 5 thành viên',
+      check: function (r, fac) {
+        if (!fac) return false;
+        var lv = getTierInfo(fac.adm, fac.live).lv || 1;
+        return lv >= 3 && layDanhSachNPC(r, 'gia_toc').length >= 5;
+      },
+      thuongTxt: '+50.000 LT · Uy Danh Tối Đa 100 · Danh Hiệu Đệ Nhất Chưởng Môn Vạn Cổ',
+      reward: function (r, fac) {
+        if (fac) syncTongMon(r, fac, 50000, 100, 50, 40);
+        if (r.nhanVat) r.nhanVat.tuVi = (Number(r.nhanVat.tuVi) || 0) + 5000;
+      }
+    }
+  ];
+
+  function getVctctState(d) {
+    if (!d.vctct || typeof d.vctct !== 'object') d.vctct = { done: {}, notifs: {} };
+    if (!d.vctct.done) d.vctct.done = {};
+    if (!d.vctct.notifs) d.vctct.notifs = {};
+    return d.vctct;
+  }
+
+  function renderHeThongCoTruyenBox(body, run, redraw) {
+    var d = getData(run), st = getVctctState(d), fac = getMyFaction(run);
+    var cur = VCTCT_CHUONG.find(function (c) { return !st.done[c.id]; });
+    var box = el('div', 'padding:8px;background:linear-gradient(180deg,#fffbeb,#fef3c7);border:1.5px solid #d97706;border-left:4px solid #b45309;border-radius:7px;display:grid;gap:5px;font-size:11px;');
+        if (!cur) {
+      box.append(
+        el('div', 'font-weight:700;color:#92400e;font-size:12px;', '👑 VẠN CỔ TỐI CƯỜNG HỆ THỐNG · ĐÃ VIÊN MÃN (5/5 CHƯƠNG)'),
+        el('div', 'color:#4a3f32;', '• Toàn phái đang hưởng vĩnh viễn: +8 đến +28 Tu vi/năm cho đệ tử (theo cảnh giới), +8% tỷ lệ đột phá cho Chưởng môn & tăng trưởng sơn môn.')
+      );
+      body.append(box);
+      return;
+    }
+    var ok = cur.check(run, fac, d);
+    box.append(
+      el('div', 'font-weight:700;color:#92400e;font-size:12px;', '⚡ VẠN CỔ HỆ THỐNG · ' + cur.ten),
+      el('div', 'color:#2b241d;line-height:1.4;', cur.moTa),
+      el('div', 'font-weight:700;color:' + (ok ? '#15803d' : '#b91c1c') + ';', (ok ? '✅ Điều kiện đạt: ' : '🔒 Điều kiện: ') + cur.dkTxt),
+      el('div', 'color:#78350f;font-size:10.5px;', '🎁 Phần thưởng: ' + cur.thuongTxt),
+      btn(ok ? '⚡ Lĩnh Thưởng Nhiệm Vụ Hệ Thống' : '⏳ Chưa Đạt Điều Kiện Hoàn Thành', function () {
+        TT.game.modAction(MOD_ID, 'vctct_nhan_thuong', { chapId: cur.id });
+        redraw();
+      }, ok, !ok)
+    );
+    body.append(box);
   }
 
     function registerTongMonActions(mod) {
@@ -969,7 +1072,7 @@ function taoThePhanToc(run, pt, idx, redraw) {
         if ((nv.tuVi || 0) < 200) { toast('Tu vi bản nguyên không đủ!'); return 'khong_tick'; }
         nv.tuVi = Math.max(0, (Number(nv.tuVi) || 0) - phiTv);
         if (Math.random() < 0.55) ghiSu('⚡ Thần Thông Vạn Lý hiển uy! Kiếm quang xé rách hư không đẩy lui cường địch, cứu nguy cho ' + ak.npcTen + ' tại ' + ak.vungTen + '!');
-        else { if (npc) npc.thuongThe = Math.min(3, (Number(npc.thuongThe) || 0) + 1); ghiSu('💥 Thần Thông Vạn Lý bị chặn đứng (55%)! ' + ak.npcTen + ' mang thương tích phá vòng vây thoát khỏi ' + ak.vungTen + '!'); }
+        else { if (npc) npc.thuongThe = Math.min(3, (Number(npc.thuongThe) || 0) + 1); ghiSu('?? Thần Thông Vạn Lý bị chặn đứng (55%)! ' + ak.npcTen + ' mang thương tích phá vòng vây thoát khỏi ' + ak.vungTen + '!'); }
             } else if (loai === 'than_hanh') {
         nv.lifespanLost = (Number(nv.lifespanLost) || 0) + 15;
         if (nv.chiSo) nv.chiSo.can_cot = Math.max(0, (Number(nv.chiSo.can_cot) || 0) - 3);
@@ -2306,13 +2409,13 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
       body.append(row);
     });
   }
-  function renderTongMonTab(body, run, redraw) {
+      function renderTongMonTab(body, run, redraw) {
 
     var fac = getMyFaction(run), d = getData(run);
     if (!fac) { body.append(el('div', 'padding:12px;text-align:center;color:#6b6558;', 'Đạo hữu chưa sáng lập Tông Môn / Gia Tộc. Hãy lập thế lực tại mục Chính Sự trước!')); return; }
     var a = fac.adm, tInfo = getTierInfo(a, fac.live), nxt = getTierList(a.kind)[tInfo.lv];
     var curLt = Number(a.treasury != null ? a.treasury : (a.nganKho || 0)), curUd = Number(a.prestige != null ? a.prestige : (a.uyDanh || 0));
-                if (CFG.tmSub === 'bxh') CFG.tmSub = 'dd';
+    if (CFG.tmSub === 'bxh') CFG.tmSub = 'dd';
     var subBar = el('div', 'display:grid;grid-template-columns:repeat(4,1fr);gap:3px;');
     new Array(new Array('dd', 'Điện Đường'), new Array('ns', 'Nhân Sự'), new Array('sk', 'Biên Niên'), new Array('th', '🌍 Thiên Hạ')).forEach(function (s) {
       var sb = btn(s[1], function () { CFG.tmSub = s[0]; saveCfg(); redraw(); }, CFG.tmSub === s[0]); sb.style.padding = '5px 2px'; sb.style.fontSize = '10.5px'; subBar.append(sb);
@@ -2327,7 +2430,7 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
           el('div', 'display:grid;grid-template-columns:1fr 1fr;gap:4px;', btn('⚔ Nghênh Chiến (+2.5k LT)', function () { TT.game.modAction(MOD_ID, 'tm_thien_ha', { act: 'chong_tap_kich', chon: 'nghinh_chien' }); redraw(); }, true), btn('🛡 Cố Thủ Trận Pháp', function () { TT.game.modAction(MOD_ID, 'tm_thien_ha', { act: 'chong_tap_kich', chon: 'co_thu' }); redraw(); }, false)));
         body.append(bTk);
       }
-            var myRoyals = QUOC_GIA_5.map(function (q) { return td[q]; }).filter(function (x) { return x && x.laMainDe; });
+      var myRoyals = QUOC_GIA_5.map(function (q) { return td[q]; }).filter(function (x) { return x && x.laMainDe; });
       if (myRoyals.length) {
         var rCur = myRoyals.find(function (x) { return x.nuoc === CFG.royalSel; }) || myRoyals[0];
         var ridCur = 'royal:' + rCur.nuoc, rfCur = fl[ridCur] || {}, stCur = (run.factionSeats && run.factionSeats[ridCur]) || {};
@@ -2364,12 +2467,12 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
         body.append(boxTc);
       }
       var grid5 = el('div', 'display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:6px;');
-          QUOC_GIA_5.forEach(function (q) {
+      QUOC_GIA_5.forEach(function (q) {
         var nc = td[q], c = el('div', 'padding:7px;background:' + (nc.laMainDe ? '#fef3c7' : '#efe6d2') + ';border:1.5px solid ' + (nc.laMainDe ? '#d97706' : '#cbbd9f') + ';border-left:4px solid ' + (nc.laMainDe ? '#b45309' : '#5b21b6') + ';border-radius:6px;display:grid;gap:3px;font-size:11px;');
         c.append(el('div', 'font-weight:700;color:#7a1f1a;', (nc.laMainDe ? '👑 ' : '🏯 ') + nc.quocHieu + ' · ' + (nc.kinhDo || QUOC_TEN_GOC[q])),
           el('div', '', 'Hoàng đế: ' + nc.hoangDe + (nc.laMainDe ? ' [Vạn Tuế]' : (' · Thọ còn: ' + nc.thoCon + ' năm'))),
           el('div', 'color:#15803d;font-weight:600;', 'Hộ Quốc Tông: ' + nc.hoQuocTen));
-                        var hasSlot = Boolean(nc.slot && String(nc.slot).indexOf('slot.') === 0);
+        var hasSlot = Boolean(nc.slot && String(nc.slot).indexOf('slot.') === 0);
         var tpMod = TT.core && TT.core['world/teleport'], ctxTp = safe(function () { return TT.game.readCtx(); }, null);
         var isHereKd = hasSlot && run.viTri === nc.slot;
         var phiTp = (hasSlot && !isHereKd && tpMod && tpMod.teleportCost && ctxTp) ? Math.max(0, Math.round(safe(function () { return tpMod.teleportCost(ctxTp, nc.slot); }, 150))) : 0;
@@ -2387,7 +2490,7 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
         var o = thuMap[fid]; if (!o || !o.muc) return;
         var tenF = (fl[fid] && (fl[fid].ten || fl[fid].name)) || fid, rF = el('div', 'display:flex;justify-content:space-between;align-items:center;gap:4px;padding:6px 8px;background:#fef2f2;border-left:4px solid #dc2626;border-radius:5px;font-size:11px;');
         var bGrpF = el('div', 'display:flex;gap:4px;flex-shrink:0;'); bGrpF.append(btn('⚔ Tuyên Chiến', function () { TT.game.modAction(MOD_ID, 'tm_thien_ha', { act: 'tuyen_chien', fid: fid }); }, true), btn('🕊 Cầu Hòa (2k)', function () { TT.game.modAction(MOD_ID, 'tm_thien_ha', { act: 'giai_hoa', fid: fid }); redraw(); }, false));
-rF.append(el('span', 'font-weight:700;color:#991b1b;', '🩸 ' + tenF + ' (Mức ' + o.muc + ')'), bGrpF);
+        rF.append(el('span', 'font-weight:700;color:#991b1b;', '🩸 ' + tenF + ' (Mức ' + o.muc + ')'), bGrpF);
         body.append(rF);
       });
       (d.thienHaSu || new Array()).slice(0, 12).forEach(function (ev) { var cE = el('div', 'padding:5px 7px;background:#fffaf0;border-left:3.5px solid #b45309;border-radius:4px;font-size:10.5px;'); cE.append(el('div', 'font-weight:700;color:#b45309;', '✦ Năm ' + ev.nam), el('div', '', ev.text)); body.append(cE); });
@@ -2398,10 +2501,11 @@ rF.append(el('span', 'font-weight:700;color:#991b1b;', '🩸 ' + tenF + ' (Mức
       ns: 'Nhân Sự: Sắc phong Trưởng Lão / Đại Đệ Tử, giao Ấn Tạm Quyền (tự động chủ trì Đại Bỉ & Tuyển Đồ khi bế quan) hoặc đưa toàn bộ con cháu & đạo lữ gia nhập bản môn.',
       sk: 'Biên Niên: Tổ chức Đại Hội Tuyển Đồ (3 vòng khảo hạch, 10 năm/lần), Đại Bỉ Tông Môn (Top 3 đấu đài & nhận bảo vật Bảo Khố) và Khai Mở Bí Cảnh (mở ngay sau Đại Bỉ).',
       bxh: 'Xếp Hạng: Bảng vàng vinh danh đệ tử & tộc nhân theo Điểm Cống Hiến Kho, Tổng Chiến Lực và Thiên Phú (< 500 tuổi).'
-    };
-    body.append(tipBox(TM_TIPS[CFG.tmSub] || TM_TIPS.dd));
-    if (CFG.tmSub === 'dd') {
-      var IC_LV = ['', '⛩️', '🏯', '🏛️', '🐉', '👑'], CLR_LV = ['', '#57534e', '#15803d', '#1d4ed8', '#7e22ce', '#b91c1c'];
+};
+body.append(tipBox(TM_TIPS[CFG.tmSub] || TM_TIPS.dd));
+if (CFG.tmSub === 'dd') {
+renderHeThongCoTruyenBox(body, run, redraw);
+var IC_LV = ['', '⛩️', '🏯', '🏛️', '🐉', '👑'], CLR_LV = ['', '#57534e', '#15803d', '#1d4ed8', '#7e22ce', '#b91c1c'];
       var lv = tInfo.lv || 1, clr = CLR_LV[lv] || '#7a1f1a', nv = run.nhanVat || {};
       var tenThat = (fac.live && (fac.live.name || fac.live.ten)) || (fac.ov && fac.ov.name) || a.name || a.ten || 'Thiên Đạo Tông';
       var curPow = Math.max(Number(a.power) || 0, Number((fac.live && fac.live.p) || 0)), curDef = Number(a.defense) || 0, curCg = Number(nv.canhGioi) || 0;
@@ -2782,6 +2886,21 @@ rF.append(el('span', 'font-weight:700;color:#991b1b;', '🩸 ' + tenF + ' (Mức
     id: MOD_ID, name: 'Thiên Đạo : Tông Môn & Gia Tộc', version: MOD_VER, author: 'Thiên Đạo', apiVersion: 1,
             boot: function (tt, mod) {
       TT = tt; MOD = mod; registerTongMonActions(mod); registerGiaTocActions(mod); registerBaoKhoActions(mod);
+            mod.addAction('vctct_nhan_thuong', function (ctx, p) {
+        var r = ctx.run, d = getData(r), st = getVctctState(d), fac = getMyFaction(r);
+        var ch = VCTCT_CHUONG.find(function (c) { return c.id === p.chapId; });
+        if (!ch || st.done[ch.id] || !ch.check(r, fac, d)) return 'khong_tick';
+        st.done[ch.id] = true;
+        ch.reward(r, fac);
+        var msg = '⚡ [Hệ Thống] Hoàn thành ' + ch.ten + '! Nhận: ' + ch.thuongTxt;
+        d.suKien = Array.isArray(d.suKien) ? d.suKien : [];
+        d.suKien.unshift({ nam: Math.floor(Number(r.nam || 1000)), loai: 'he_thong', text: msg });
+        moNgocGianTruyenAm('VẠN CỔ HỆ THỐNG · ' + ch.ten.toUpperCase(), [
+          '✦ ' + ch.moTa,
+          '🎁 Phần thưởng đã phát: ' + ch.thuongTxt
+        ], false);
+        return 'khong_tick';
+      });
       mod.addAction('sn_quan_ly', function (ctx, p) {
         var run = ctx.run, nv = run && run.nhanVat, d = getData(run), bk = initBaoKho(d), sn = initSanNghiep(d);
         if (p.act === 'nang_cap' && sn.coSo[p.loai] && sn.coSo[p.loai] < 5) {
@@ -2815,8 +2934,9 @@ rF.append(el('span', 'font-weight:700;color:#991b1b;', '🩸 ' + tenF + ' (Mức
           tuViDuTruocDotPha = Math.max(0, Math.floor((Number(nvB.tuVi) || 0) - nguong));
           cgTruocDotPha = Number(nvB.canhGioi) || 0;
         }
-        var bonus = 0;
+                var bonus = 0;
         if (d.guardianPartner) bonus += 0.10;
+        if (d.vctct && d.vctct.done && d.vctct.done.c3) bonus += 0.08; // <--- THÊM DÒNG NÀY VÀO ĐÂY
         var facB = r ? getMyFaction(r) : null;
         if (facB) bonus += (getTierInfo(facB.adm, facB.live).lv || 1) * 0.03;
         var doiB = (d.giaPhaMod && Number(d.giaPhaMod.doiHienTai)) || 1;
@@ -2900,10 +3020,22 @@ rF.append(el('span', 'font-weight:700;color:#991b1b;', '🩸 ' + tenF + ' (Mức
         xuLyPhanTocChuKy(r, namNay, d, bk, fac);
         xuLyPhanDaChuKy(r, namNay, d, bk, fac);
         if (namNay - d.lastDhToc >= 10) chayDaiHoiTongToc(r, d, true);
-                tuDongNoiDoiDaDoi(r, namNay, d);
+                        tuDongNoiDoiDaDoi(r, namNay, d);
         xuLyLinhHonAnKy(r, namNay, d, fac);
         xuLyTheGioiSong(r, namNay, d, fac);
-
+        var stCt = getVctctState(d), curCt = VCTCT_CHUONG.find(function (c) { return !stCt.done[c.id]; });
+        if (curCt && !stCt.notifs[curCt.id] && curCt.check(r, fac, d)) {
+          stCt.notifs[curCt.id] = true;
+          toast('⚡ [Vạn Cổ Hệ Thống] Đã đạt điều kiện ' + curCt.ten + '! Vào [🏛 Tông Môn → Điện Đường] lĩnh thưởng!');
+        }
+                if (stCt.done && stCt.done.c2 && fac) {
+          layDanhSachNPC(r, 'gia_toc').forEach(function (it) {
+            if (it.npc) {
+              var cgTv = Math.max(0, Number(it.npc.canhGioi) || 0);
+              it.npc.tuVi = (Number(it.npc.tuVi) || 0) + (8 + cgTv * 4);
+            }
+          });
+        }
                 if (d.tuDongSinh && Math.random() < 0.25) {
           var dlId = Object.keys(r.npc || {}).find(function (id) { return r.npc[id] && r.npc[id].danhPhan === 'dao_lu' && r.npc[id].song !== false; });
           if (dlId && r.nhanVat) {
