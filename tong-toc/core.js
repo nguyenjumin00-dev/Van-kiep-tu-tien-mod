@@ -667,45 +667,49 @@ function taoThePhanToc(run, pt, idx, redraw) {
     });
     return d.trieuDinh;
   }
-  function xuLyTheGioiSong(run, namNay, d, fac) {
-    var td = initTrieuDinh5Nuoc(run, d), fl = run.factionLive || {}, npcs = run.npc || {}, bk = initBaoKho(d);
+    function xuLyTheGioiSong(run, namNay, d, fac) {
+    var td = initTrieuDinh5Nuoc(run, d), npcs = run.npc || {}, bk = initBaoKho(d);
     var ids = Object.keys(npcs).filter(function (k) { var n = npcs[k]; return n && n.song !== false && !n.daChet && (n.linhCan || n.spiritRoot); });
     for (var i = 0; i < Math.min(12, ids.length); i++) {
       var n = npcs[ids[Math.floor(Math.random() * ids.length)]], cg = Number(n.canhGioi) || 0, tcg = Number(n.tieuCanhGioi) || 0;
       n.tuVi = (Number(n.tuVi) || 0) + (35 + cg * 45);
       if (cg < 5 && n.tuVi >= (cg + 1) * 420) {
-        n.tuVi = 0; if (tcg < 3) n.tieuCanhGioi = tcg + 1; else { n.canhGioi = cg + 1; n.tieuCanhGioi = 0; if (cg + 1 >= 4) ghiThienHaSu(d, namNay, 'tu_si', '⚡ Tán tu/cường giả [' + n.ten + '] độ kiếp thành công, tấn thăng ' + tenCanhGioi(n.canhGioi, 0) + '!'); }
+        n.tuVi = 0;
+        if (tcg < 3) n.tieuCanhGioi = tcg + 1;
+        else {
+          n.canhGioi = cg + 1; n.tieuCanhGioi = 0;
+          if (cg + 1 >= 4) ghiThienHaSu(d, namNay, 'tu_si', '⚡ Tán tu/cường giả [' + n.ten + '] độ kiếp thành công, tấn thăng ' + tenCanhGioi(n.canhGioi, 0) + '!');
+        }
       }
     }
     var soDe = 0;
-        var slotByQuoc = {}, scanList = (w && Array.isArray(w.majorCities) && w.majorCities.length) ? w.majorCities : ((w && w.slots) || new Array());
-    if (w && typeof w.info === 'function') {
-      scanList.forEach(function (it) {
-        var sid = typeof it === 'string' ? it : (it && (it.slot || it.id));
-        if (!sid || String(sid).indexOf('slot.') !== 0) return;
-        var inf = safe(function () { return w.info(sid); }, null);
-        if (inf && inf.quocGia && inf.diaDanh && inf.diaDanh.loai === 'kinh_do' && !slotByQuoc[inf.quocGia]) slotByQuoc[inf.quocGia] = { slot: sid, ten: inf.ten || inf.diaDanh.ten };
-      });
-    }
-    QUOC_GIA_5.forEach(function (q, idx) {
-      var curQ = Reflect.get(d.trieuDinh, q), rid = (curQ && curQ.royalFid && Reflect.get(fl, curQ.royalFid)) ? curQ.royalFid : '';
-      if (!rid) {
-        rid = royals.find(function (k) {
-          var f = Reflect.get(fl, k), slF = f && f.slot, infF = slF && w && w.info ? safe(function () { return w.info(slF); }, null) : null, sbQ = Reflect.get(slotByQuoc, q);
-          return (f && (f.nuoc === q || f.quoc === q)) || (infF && infF.quocGia === q) || (sbQ && slF === sbQ.slot);
-        }) || royals.slice(idx, idx + 1).shift() || '';
+    QUOC_GIA_5.forEach(function (q) {
+      var nc = td[q];
+      if (!nc) return;
+      if (nc.laMainDe) {
+        soDe++;
+        if (fac) syncTongMon(run, fac, 1200, 1, 0, 0);
+        return;
       }
-      var rf = rid && Reflect.get(fl, rid), dyn = rf && rf.dynasty, hdNpc = rf && rf.head && run.npc && Reflect.get(run.npc, rf.head);
-      var hqId = rid ? timHoQuoc(rid) : '', sbQ2 = Reflect.get(slotByQuoc, q);
-      var sl = (sbQ2 && sbQ2.slot) || (rf && rf.slot && String(rf.slot).indexOf('slot.') === 0 ? rf.slot : '');
-      var tenKinh = (sbQ2 && sbQ2.ten) || (sl && w && w.info ? safe(function () { return w.info(sl).ten; }, '') : '');
-      if (curQ && curQ.quocHieu && (!rid || curQ.royalFid === rid)) {
-        if (dyn && !curQ.laMainDe) { curQ.quocHieu = dyn.name || ('Triều ' + (dyn.surname || Reflect.get(QUOC_TEN_GOC, q))); curQ.hoangDe = (hdNpc && hdNpc.ten) || curQ.hoangDe; }
-        if (hqId && Reflect.get(fl, hqId)) { curQ.hoQuocId = hqId; curQ.hoQuocTen = Reflect.get(fl, hqId).ten || Reflect.get(fl, hqId).name || curQ.hoQuocTen; }
-        curQ.slot = sl; if (tenKinh) curQ.kinhDo = tenKinh; return;
+      nc.thoCon = Math.max(0, (Number(nc.thoCon) || 30) - 1);
+      if (nc.thoCon <= 0) {
+        var cuHd = nc.hoangDe || ('Quốc Chủ ' + QUOC_TEN_GOC[q]);
+        nc.thoCon = 32;
+        if (!d.doatDichPending) {
+          d.doatDichPending = { nuoc: q, quocHieu: nc.quocHieu, cuHoangDe: cuHd, nam: namNay };
+          ghiThienHaSu(d, namNay, 'hoang_trieu', '👑 [' + cuHd + '] tại [' + nc.quocHieu + '] băng hà, triều đình nổ ra biến cố Đoạt Đích!');
+          toast('👑 Biến cố triều đình: [' + cuHd + '] tại [' + nc.quocHieu + '] băng hà! Vào [Tông Môn → Thiên Hạ] để can thiệp!');
+        } else {
+          nc.hoangDe = 'Tân Vương ' + nc.quocHieu;
+          ghiThienHaSu(d, namNay, 'hoang_trieu', '👑 [' + cuHd + '] tại [' + nc.quocHieu + '] băng hà, tân vương kế vị.');
+        }
       }
-      Reflect.set(d.trieuDinh, q, { nuoc: q, royalFid: rid, slot: sl, kinhDo: tenKinh || Reflect.get(QUOC_TEN_GOC, q), quocHieu: dyn ? (dyn.name || ('Triều ' + dyn.surname)) : Reflect.get(QUOC_TEN_GOC, q), hoangDe: (hdNpc && hdNpc.ten) || ('Quốc Chủ ' + Reflect.get(QUOC_TEN_GOC, q)), thoCon: 32, hoQuocId: hqId, hoQuocTen: (hqId && Reflect.get(fl, hqId) && (Reflect.get(fl, hqId).ten || Reflect.get(fl, hqId).name)) || 'Bản Địa Đại Tông', laMainDe: Boolean(rf && rf.head === 'player') });
     });
+    if (soDe > 0 && namNay % 5 === 0) {
+      bk.lt += soDe * 2500;
+      ghiThienHaSu(d, namNay, 'hoang_trieu', '👑 Triều đình ' + soDe + ' nước dâng thuế hoàng gia +' + num(soDe * 2500) + ' LT vào Bảo Khố.');
+    }
+  }
     function quetXungDot() {
     var list = [], ds = (Array.isArray(TT && TT.mods) ? TT.mods : []).concat(Array.isArray(window.tuTienMods) ? window.tuTienMods : []);
     ds.forEach(function (m) {
