@@ -6,7 +6,7 @@
       var TT = null, MOD = null, WIN = null, FAB = null;
   var lastValidRunSnapshot = null, lastSnapshotNam = -1;
               var MOD_ID = 'thien_dao_tong_toc';
-             var MOD_VER = '2.7.1';
+               var MOD_VER = '2.7.2';
     var TU_CHAT_VAN = {
       thien_kieu: ['[Thiên Kiêu]', 'Tử khí ngàn dặm cuộn trào, rồng phượng giáng thế, thiên địa cộng minh — bậc tuyệt thế Thiên Kiêu vạn năm khó gặp!'],
       thien_tai: ['[Thiên Tài]', 'Linh quang xung tiêu, tinh tú hội tụ — mầm non Thiên Tài đủ sức gánh vác hưng thịnh tông tộc!'],
@@ -98,8 +98,76 @@ function taoThePhanToc(run, pt, idx, redraw) {
   var GH_BASE = 'https://raw.githubusercontent.com/' + GH_USER + '/' + GH_REPO + '/main/tong-toc/';
   var LS_KEY = 'mod:' + MOD_ID + ':cfg';
   var TEN_CG = ['Phàm Nhân', 'Luyện Khí', 'Trúc Cơ', 'Kết Đan', 'Nguyên Anh', 'Hóa Thần', 'Luyện Hư'];
-  var BAC_NGHE_TEN = ['Đồ', 'Sư', 'Tông', 'Tôn', 'Thánh'];
-  var MOC_EXP_NGHE = new Array(40, 120, 300, 700);
+    var BAC_NGHE_CFG = new Array({ bac: 0, cg: 0, exp: 0 }, { bac: 1, cg: 1, exp: 40 }, { bac: 2, cg: 2, exp: 120 }, { bac: 3, cg: 3, exp: 300 }, { bac: 4, cg: 4, exp: 600 });
+    var TEN_BAC_NGHE = { luyen_dan: new Array('Đan đồ', 'Đan sư', 'Đại đan sư', 'Đan tông', 'Đan thánh'), luyen_bao: new Array('Khí đồ', 'Khí sư', 'Đại khí sư', 'Khí tông', 'Khí thánh'), che_phu: new Array('Phù đồ', 'Phù sư', 'Đại phù sư', 'Phù tông', 'Phù thánh'), tran_phap: new Array('Trận đồ', 'Trận sư', 'Đại trận sư', 'Trận tông', 'Trận thánh') };
+  var BACH_NGHE_MAP = { dan_phong: 'luyen_dan', khi_cac: 'luyen_bao', phu_duong: 'che_phu', tran_cac: 'tran_phap' };
+  function capNhatHuyHieuYeuCau(d) {
+    var ds = (d && Array.isArray(d.yeuCauNghe)) ? d.yeuCauNghe : new Array();
+    var chua = ds.filter(function (x) { return x && x.chuaXem; }).length;
+    var fab = document.getElementById('td-tt-fab');
+    if (fab) {
+      var bg = document.getElementById('td-tt-fab-badge');
+      if (chua > 0) {
+        if (!bg) { bg = el('span', 'position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;padding:0 4px;border-radius:99px;background:#dc2626;color:#fff;border:1.5px solid #fef08a;font-size:10px;font-weight:700;display:grid;place-items:center;pointer-events:none;box-shadow:0 2px 6px rgba(0,0,0,.5);', ''); bg.id = 'td-tt-fab-badge'; fab.appendChild(bg); }
+        bg.textContent = chua > 9 ? '9+' : String(chua);
+      } else if (bg) bg.remove();
+    }
+    return chua;
+  }
+  function ghiYeuCauVaTuTamBao(d, bk, itMap, nam, npcTen, ngheTen, thieuList, itemIdGoiY) {
+    if (!d || !Array.isArray(thieuList) || !thieuList.length) return;
+    if (!Array.isArray(d.yeuCauNghe)) d.yeuCauNghe = new Array();
+    var lyDo = thieuList.join(', '), key = npcTen + '|' + lyDo;
+    if (d.yeuCauNghe.some(function (x) { return x && x.key === key && (nam - (x.nam || 0)) < 3; })) return;
+    var tenMon = '', idMon = itemIdGoiY || '';
+    if (idMon && itMap && itMap.get(idMon)) tenMon = itMap.get(idMon).ten;
+    else { var m = lyDo.match(/^([^(×→]+)/); tenMon = m ? m.shift().trim() : ''; }
+    var tuDat = false;
+    if ((!bk.targetId && !bk.targetTen) || (bk.targetId && (bk.items[bk.targetId] || 0) >= 2)) {
+      if (idMon && itMap && itMap.get(idMon)) { bk.targetId = idMon; bk.targetTen = itMap.get(idMon).ten; tuDat = true; }
+      else if (tenMon && tenMon.indexOf('Thiếu') !== 0 && tenMon.indexOf('Lò') !== 0 && tenMon.indexOf('Phụ liệu') !== 0) {
+        var f = itMap ? Array.from(itMap.values()).find(function (it) { return it && it.loai !== 'lenh_bai' && String(it.ten || '').toLowerCase().indexOf(tenMon.toLowerCase()) !== -1; }) : null;
+        if (f) { bk.targetId = f.id; bk.targetTen = f.ten; tuDat = true; }
+      }
+    }
+    d.yeuCauNghe.unshift({ key: key, nam: nam, npcTen: npcTen, ngheTen: ngheTen, lyDo: lyDo, tuTamBao: tuDat ? bk.targetTen : '', chuaXem: true });
+    if (d.yeuCauNghe.length > 25) d.yeuCauNghe.length = 25;
+    capNhatHuyHieuYeuCau(d);
+    toast('📢 [Yêu Cầu ' + ngheTen + '] ' + npcTen + ' cần: ' + lyDo + (tuDat ? (' (Đã tự đặt Tầm Bảo: ' + bk.targetTen + ')') : ''));
+  }
+  
+  function layNgheGocNpc(n) {
+    var ds = new Array(), goc = n && n.goc && TT && TT.content && TT.content.npc && TT.content.npc.get(n.goc);
+    if (goc && goc.nghe) ds.push(goc.nghe);
+    if (n && Array.isArray(n.ngheThem)) n.ngheThem.forEach(function (x) { if (x && ds.indexOf(x) === -1) ds.push(x); });
+    if (typeof (n && n.nghe) === 'string' && ds.indexOf(n.nghe) === -1) ds.push(n.nghe);
+    return ds;
+  }
+  function kiemTraYeuCauDonPhuong(bk, itMap, dp, capLo) {
+    var raIt = itMap.get(dp.ra), phamRa = (raIt && (raIt.pham_cap || raIt.pham)) || 1, thieu = new Array();
+    if (!capLo) thieu.push('Thiếu công cụ lò/đỉnh');
+    else if (raIt && raIt.loai === 'dung_cu' && phamRa > capLo) thieu.push('Cần lò phẩm ' + phamRa);
+    else if (phamRa > capLo + 1) thieu.push('Lò phẩm ' + capLo + ' quá thấp (cần ≥' + (phamRa - 1) + ')');
+    var phiLt = Number(dp.linh_thach) || 0;
+    if ((bk.lt || 0) < phiLt) thieu.push('Thiếu ' + num(phiLt - (bk.lt || 0)) + ' LT');
+    (dp.chu || new Array()).forEach(function (c) { var co = bk.items[c.id] || 0; if (co < c.so) { var dfC = itMap.get(c.id); thieu.push(((dfC && dfC.ten) || c.id) + ' (' + co + '/' + c.so + ')'); } });
+    var phuChon = new Array(), tamDung = Object.assign({}, bk.items);
+    (dp.chu || new Array()).forEach(function (c) { tamDung[c.id] = Math.max(0, (tamDung[c.id] || 0) - c.so); });
+    (dp.phu || new Array()).forEach(function (pReq, idx) {
+      var canSo = Number(pReq.so) || 1, timId = Object.keys(tamDung).find(function (iid) {
+        if ((tamDung[iid] || 0) < canSo) return false;
+        var dfP = itMap.get(iid); if (!dfP) return false;
+        if (pReq.id && iid !== pReq.id) return false;
+        if (pReq.loai && dfP.loai !== pReq.loai) return false;
+        if (pReq.he && dfP.he && String(dfP.he).indexOf(pReq.he) === -1) return false;
+        if (pReq.pham && ((dfP.pham_cap || dfP.pham || 1) < pReq.pham)) return false;
+        return true;
+      });
+      if (timId) { tamDung[timId] -= canSo; phuChon.push({ id: timId, so: canSo }); }
+      else thieu.push('Phụ liệu #' + (idx + 1) + (pReq.loai ? (' (' + pReq.loai + ')') : '') + ' ×' + canSo);
+    });
+    return { du: thieu.length === 0, thieu: thieu, phuChon: phuChon, phamRa: phamRa, phiLt: phiLt, raIt: raIt };
+  }
   var TEN_HE_LC = { kim: 'Kim', moc: 'Mộc', thuy: 'Thủy', hoa: 'Hỏa', tho: 'Thổ', bang: 'Băng', loi: 'Lôi', phong: 'Phong', am: 'Ám', vo_sac: 'Vô sắc' };
   var TEN_PHAM_LC = { vo: 'Vô', phe: 'Phế', tap: 'Tạp', ngu_hanh: 'Ngũ Hành', tam: 'Tam', song: 'Song', thien: 'Thiên', bien_di: 'Biến Dị', hon_don: 'Hỗn Độn' };
   var PC_MAP = { phe: 'tư chất phế', pham: 'tư chất bình thường', thuong: 'tư chất thường', kha: 'tư chất khá', tot: 'tư chất tốt', thien_tai: 'tư chất thiên tài', thien_kieu: 'tư chất thiên kiêu' };
@@ -647,14 +715,13 @@ function taoThePhanToc(run, pt, idx, redraw) {
         var note = (ky && ky.note) || 'Bản v2.7.0: Khai Sơn Lập Phân Đà (phạm vi 60–450), Đệ tử Phân Đà dự Đại Bỉ, Thiên Cơ Dò Tìm & Du Thuyết Thiên Tài, Kim Chỉ Nam & Huy hiệu Tông Tộc mới.';
         if (ky && ky.ver && ky.ver !== MOD_VER) {
           moNgocGianTruyenAm('TÂN PHIÊN BẢN v' + ky.ver, ['• Bản mới v' + ky.ver + ' đã giáng lâm: ' + note, '• Bấm tải lại trang để cập nhật ngay.'], true);
-        } else if (CFG.seenVer !== MOD_VER) {
+             } else if (CFG.seenVer !== MOD_VER) {
           CFG.seenVer = MOD_VER; saveCfg();
-          moNgocGianTruyenAm('KHAI MỞ TÂN CHƯƠNG v' + MOD_VER, [
-            '🙏 Lời Tri Ân Khai Sơn: Kính tạ Nhị Vị Đạo Hữu (Tả Hữu Hộ Pháp) đã tận tâm góp ý kiến thiết, giúp Thiên Đạo : Tông Môn & Gia Tộc hoàn thiện đại đạo!',
-            '⛩️ Khai Sơn Phân Đà & Đại Bỉ: Sắc phong Trưởng lão lập Phân Đà (phạm vi 60–450, cống nạp 5 năm); đệ tử Phân Đà dự Đại Bỉ Tông Môn, đoạt Top 1 tự quyết định gia nhập Chủ Tông theo tâm tính.',
-            '🌟 Thiên Cơ Dò Tìm & Du Thuyết: Soi thiên tượng Thiên Kiêu/Thiên Tài xuất thế trên bản đồ; Chưởng Môn hoặc Trưởng Lão đích thân du thuyết chiêu hiền nhập tông.',
-            '🧭 Kim Chỉ Nam & Hậu Cần Toàn Diện: Tự động hướng dẫn theo từng cảnh giới, xuất Bảo Khố trang bị Đại Hội, Khí Các họa Phù Hộ Thân & huy hiệu Tông Tộc mới.'
-          ], false);
+          moNgocGianTruyenAm('KHAI MỞ TÂN CHƯƠNG v' + MOD_VER, new Array(
+            '🏭 Bách Nghệ Toàn Diện (Đan · Khí · Phù · Trận): Mở rộng 6 cơ sở Sản Nghiệp (thêm Phù Đường & Trận Các), tối ưu lưới hiển thị đa nền tảng cho cả Mobile & PC.',
+            '⚗️ Đồng Bộ Nghề Chuẩn Game Gốc: NPC tự học bí phương từ Bảo Khố, tích lũy EXP & khảo hạch thăng bậc (Đồ → Sư → Đại sư → Tông → Thánh) kèm điều kiện cảnh giới và hoàn 50% chủ liệu khi hỏng thường.',
+            '🎯 Tự Động Tầm Bảo & Nhắc Nhở Yêu Cầu: Thiếu nguyên liệu/đồ phổ/lò luyện sẽ tự ghi nhận vào tab [⚗️ Nghề & YC], tự động đặt lệnh Tầm Bảo và hiện huy hiệu đỏ trên nút Tông Tộc nhắc nhở khi chưa xem.'
+          ), false);
         } else if (manual) toast('✔ Đang dùng bản mới nhất v' + MOD_VER);
       })
       .catch(function () { if (manual) toast('Lỗi kết nối GitHub.'); });
@@ -972,37 +1039,55 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
       bk.lt += lai; sn.logs.unshift('Năm ' + nam + ': 🏮 Tửu Quán bán linh ngư/đặc sản lãi ròng +' + num(lai) + ' LT nhập Quỹ Kho.');
     }
   }
-  function xuLyLuyenCheCoSo(run, nam, bk, sn, loaiCoSo) {
-    var npcs = (run && run.npc) || {}, itMap = TT.content && TT.content.items;
+      function xuLyLuyenCheCoSo(run, nam, bk, sn, loaiCoSo) {
+    if (!sn.coSo.phu_duong) sn.coSo.phu_duong = 1;
+    if (!sn.coSo.tran_cac) sn.coSo.tran_cac = 1;
+    var npcs = (run && run.npc) || {}, itMap = TT.content && TT.content.items, dpMap = TT.content && TT.content.donPhuong, dMod = getData(run);
     var ds = Object.keys(sn.phanCong).filter(function (k) { return sn.phanCong[k] === loaiCoSo && npcs[k] && npcs[k].song !== false && !npcs[k].daChet; });
     if (!ds.length || !itMap) return;
-    var isDan = loaiCoSo === 'dan_phong', ngheKey = isDan ? 'luyen_dan' : 'luyen_bao', capCs = sn.coSo[loaiCoSo] || 1, allItems = Array.from(itMap.values());
-    var loMax = allItems.filter(function (x) { return x && x.loai === 'dung_cu' && x.nghe === ngheKey && (bk.items[x.id] || 0) > 0; }).sort(function (a, b) { return (b.pham_cap || 1) - (a.pham_cap || 1); })[0];
-    var diemLo = loMax ? ((loMax.pham_cap || 1) * 15) : 8;
-    Object.keys(bk.items).forEach(function (iid) { var df = itMap.get(iid); if (bk.items[iid] > 0 && df && df.loai === 'don_phuong' && sn.daHoc.indexOf(iid) === -1 && (df.pham_cap || 1) <= capCs + 1) { sn.daHoc.push(iid); sn.logs.unshift('Năm ' + nam + ': 📜 Lĩnh ngộ bí phương [' + df.ten + '] từ Bảo Khố!'); } });
+    var ngheKey = BACH_NGHE_MAP[loaiCoSo] || 'luyen_dan', capCs = sn.coSo[loaiCoSo] || 1, allItems = Array.from(itMap.values());
+    var TEN_NGHE_UI = { luyen_dan: 'Luyện Đan', luyen_bao: 'Luyện Khí', che_phu: 'Chế Phù', tran_phap: 'Trận Pháp' };
+    var SO_RA = { luyen_dan: new Array(1, 2, 3, 4), che_phu: new Array(2, 3, 5, 6), luyen_bao: new Array(1, 1, 1, 1), tran_phap: new Array(1, 1, 2, 2) };
+    var loMax = allItems.filter(function (x) { return x && x.loai === 'dung_cu' && x.nghe === ngheKey && (bk.items[x.id] || 0) > 0; }).sort(function (a, b) { return (b.pham_cap || 1) - (a.pham_cap || 1); }).shift();
+    var capLo = loMax ? (loMax.pham_cap || 1) : 1, diemLo = loMax ? (capLo * 15) : 8;
     ds.forEach(function (nid) {
-      var n = npcs[nid]; if (!sn.ngheNpc[nid]) sn.ngheNpc[nid] = { luyen_dan: { bac: n.nghe === 'luyen_dan' ? 2 : 1, exp: 0 }, luyen_bao: { bac: n.nghe === 'luyen_bao' ? 2 : 1, exp: 0 } };
-      var stN = sn.ngheNpc[nid][ngheKey], moc = MOC_EXP_NGHE[stN.bac - 1] || 9999;
-      if (stN.bac < 5 && stN.exp >= moc) { var nlKh = Object.keys(bk.items).find(function (k) { var d = itMap.get(k); return bk.items[k] >= 2 && d && (isDan ? d.loai === 'linh_duoc' : (d.loai === 'nguyen_lieu' || d.loai === 'yeu_tai')) && (d.pham_cap || 1) >= stN.bac; }); if (nlKh) { bk.items[nlKh] -= 2; if (bk.items[nlKh] <= 0) delete bk.items[nlKh]; stN.bac++; stN.exp = 0; sn.logs.unshift('Năm ' + nam + ': 🎖 ' + n.ten + ' thăng cấp ' + (isDan ? 'Đan ' : 'Khí ') + BAC_NGHE_TEN[stN.bac - 1] + '!'); return; } }
-      var chuLieu = Object.keys(bk.items).find(function (k) { var d = itMap.get(k); return bk.items[k] > 0 && d && (isDan ? d.loai === 'linh_duoc' : (d.loai === 'nguyen_lieu' || d.loai === 'yeu_tai')) && (d.pham_cap || 1) <= stN.bac + 1; });
-           if (!chuLieu || (bk.lt || 0) < stN.bac * 4) return;
-      var phamMuc = Math.min(stN.bac + 1, (itMap.get(chuLieu).pham_cap || 1)), hesNpc = (n.spiritRoot && n.spiritRoot.he) || (n.linhCan && n.linhCan.he) || [];
-            var soPhuKho = isDan ? 99 : Object.keys(bk.items).reduce(function (s, k) { var d = itMap.get(k); return s + ((d && d.loai === 'phu_luc') ? (bk.items[k] || 0) : 0); }, 0);
-      var poolSp = allItems.filter(function (x) {
-        if (!x || (x.pham_cap || 1) !== phamMuc) return false;
-        if (isDan) return x.loai === 'dan_duoc';
-        return soPhuKho < 3 ? (x.loai === 'phu_luc' || x.loai === 'phap_khi') : (x.loai === 'phap_khi' || x.loai === 'phu_luc');
+      var n = npcs[nid]; if (!sn.ngheNpc[nid]) sn.ngheNpc[nid] = {};
+      if (!sn.ngheNpc[nid][ngheKey]) { var coNghe = layNgheGocNpc(n).indexOf(ngheKey) !== -1; sn.ngheNpc[nid][ngheKey] = { bac: coNghe ? Math.min(2, Math.max(1, Number(n.canhGioi) || 1)) : 0, kinhNghiem: 0, daHoc: new Array() }; }
+      var stN = sn.ngheNpc[nid][ngheKey];
+      if (stN.exp !== undefined && stN.kinhNghiem === undefined) { stN.kinhNghiem = stN.exp; delete stN.exp; }
+      if (stN.bac > 4) stN.bac = 4; if (!Array.isArray(stN.daHoc)) stN.daHoc = new Array();
+      if (dpMap) Object.keys(bk.items).forEach(function (iid) {
+        if ((bk.items[iid] || 0) <= 0) return;
+        var dfS = itMap.get(iid); if (!dfS || dfS.loai !== 'don_phuong') return;
+        var dpObj = dpMap.get(iid) || Array.from(dpMap.values()).find(function (x) { return x && (x.id === iid || x.sach === iid); });
+        if (!dpObj || dpObj.nghe !== ngheKey) return;
+        var raObj = itMap.get(dpObj.ra), phamDp = (raObj && (raObj.pham_cap || raObj.pham)) || (dfS.pham_cap || 1);
+        if (phamDp <= stN.bac + 2 && phamDp <= capCs + 1 && stN.daHoc.indexOf(dpObj.id) === -1) { stN.daHoc.push(dpObj.id); if (sn.daHoc.indexOf(dpObj.id) === -1) sn.daHoc.push(dpObj.id); sn.logs.unshift('Năm ' + nam + ': 📜 ' + n.ten + ' lĩnh ngộ bí phương [' + ((raObj && raObj.ten) || dfS.ten) + '] từ Bảo Khố!'); }
       });
-      if (!isDan && soPhuKho < 3 && poolSp.some(function (x) { return x.loai === 'phu_luc'; })) poolSp = poolSp.filter(function (x) { return x.loai === 'phu_luc'; });
-      var poolHopHe = poolSp.filter(function (x) { var h = Array.isArray(x.he) ? x.he : String(x.he || 'vo_sac').split('|'); return h.indexOf('vo_sac') !== -1 || h.some(function (e) { return hesNpc.indexOf(e) !== -1; }); });
-      var dsChon = poolHopHe.length ? poolHopHe : poolSp; if (!dsChon.length) return;
-      bk.items[chuLieu]--; if (bk.items[chuLieu] <= 0) delete bk.items[chuLieu]; bk.lt -= stN.bac * 4;
-      var nd = stN.bac * 22 + diemLo + Math.floor(Math.random() * 18), dc = phamMuc * 25, ra = nd < dc * 0.75 ? 0 : (nd >= dc * 1.8 ? 4 : (nd >= dc * 1.4 ? 3 : (nd >= dc * 1.05 ? 2 : 1)));
-      if (ra > 0) { var sp = dsChon[Math.floor(Math.random() * dsChon.length)]; bk.items[sp.id] = (bk.items[sp.id] || 0) + ra; stN.exp += ra * 2.5; bk.congHien[nid] = (bk.congHien[nid] || 0) + ra * 20; sn.logs.unshift('Năm ' + nam + ': ' + (isDan ? '⚗️ ' : '🔨 ') + n.ten + (loMax ? (' dùng [' + loMax.ten + ']') : '') + ' luyện thành ' + ra + 'x [' + sp.ten + '].'); }
-      else { stN.exp += 1; sn.logs.unshift('Năm ' + nam + ': 💥 ' + n.ten + ' đốt lò thất bại, hao tổn 1x [' + itMap.get(chuLieu).ten + '].'); }
+      var nxtCfg = BAC_NGHE_CFG[stN.bac + 1];
+      if (nxtCfg && (stN.kinhNghiem || 0) >= nxtCfg.exp && (Number(n.canhGioi) || 0) >= nxtCfg.cg) {
+        var loaiKh = ngheKey === 'luyen_dan' ? new Array('linh_duoc') : (ngheKey === 'che_phu' ? new Array('nguyen_lieu', 'linh_duoc') : new Array('nguyen_lieu', 'yeu_tai'));
+        var nlKh = Object.keys(bk.items).find(function (k) { var d = itMap.get(k); return bk.items[k] >= 2 && d && loaiKh.indexOf(d.loai) !== -1 && (d.pham_cap || 1) >= stN.bac + 1; });
+        if (nlKh) { bk.items[nlKh] -= 2; if (bk.items[nlKh] <= 0) delete bk.items[nlKh]; stN.kinhNghiem = Math.max(0, (stN.kinhNghiem || 0) - nxtCfg.exp); stN.bac++; sn.logs.unshift('Năm ' + nam + ': 🎖 ' + n.ten + ' vượt qua khảo hạch, tấn thăng [' + TEN_BAC_NGHE[ngheKey][stN.bac] + ']!'); return; }
+        ghiYeuCauVaTuTamBao(dMod, bk, itMap, nam, n.ten, TEN_NGHE_UI[ngheKey], new Array('2x nguyên liệu phẩm ' + (stN.bac + 1) + ' để khảo hạch thăng cấp'), '');
+      }
+      if (!dpMap || !stN.daHoc.length) { ghiYeuCauVaTuTamBao(dMod, bk, itMap, nam, n.ten, TEN_NGHE_UI[ngheKey], new Array('Đồ phổ / Bí phương ' + TEN_NGHE_UI[ngheKey] + ' (P1–P' + (stN.bac + 2) + ')'), ''); return; }
+      var dsCheck = stN.daHoc.map(function (dpId) { var dp = dpMap.get(dpId); if (!dp || dp.nghe !== ngheKey) return null; return { dp: dp, ck: kiemTraYeuCauDonPhuong(bk, itMap, dp, capLo) }; }).filter(Boolean);
+      var hop = dsCheck.filter(function (x) { return x.ck.du; }).sort(function (a, b) { return b.ck.phamRa - a.ck.phamRa; }).shift();
+      if (!hop) { var thieuDau = dsCheck.shift(); if (thieuDau) { var c0 = (thieuDau.dp.chu && thieuDau.dp.chu[0]) ? thieuDau.dp.chu[0].id : ''; ghiYeuCauVaTuTamBao(dMod, bk, itMap, nam, n.ten, TEN_NGHE_UI[ngheKey], thieuDau.ck.thieu, c0); } return; }
+      var dp = hop.dp, ck = hop.ck;
+      (dp.chu || new Array()).forEach(function (c) { bk.items[c.id] -= c.so; if (bk.items[c.id] <= 0) delete bk.items[c.id]; });
+      ck.phuChon.forEach(function (p) { bk.items[p.id] -= p.so; if (bk.items[p.id] <= 0) delete bk.items[p.id]; });
+      if (ck.phiLt > 0) bk.lt -= ck.phiLt;
+      var nd = (stN.bac + 1) * 22 + diemLo + Math.floor(Math.random() * 20), dc = ck.phamRa * 24, expCong = Math.max(1, ck.phamRa * 3);
+      var kq = nd < dc * 0.6 ? 'hong_nang' : (nd < dc * 0.85 ? 'hong' : (nd >= dc * 1.85 ? 'cuc' : (nd >= dc * 1.45 ? 'thuong' : (nd >= dc * 1.1 ? 'trung' : 'ha'))));
+      if (kq === 'hong_nang') { n.thuongThe = Math.min(3, (Number(n.thuongThe) || 0) + 1); stN.kinhNghiem = (stN.kinhNghiem || 0) + 1; sn.logs.unshift('Năm ' + nam + ': 💥 ' + n.ten + ' luyện [' + ck.raIt.ten + '] nổ lò hỏng nặng, mất sạch liệu & bị thương!'); }
+      else if (kq === 'hong') { (dp.chu || new Array()).forEach(function (c) { var hoan = Math.floor(c.so / 2); if (hoan > 0) bk.items[c.id] = (bk.items[c.id] || 0) + hoan; }); stN.kinhNghiem = (stN.kinhNghiem || 0) + Math.ceil(expCong * 0.5); sn.logs.unshift('Năm ' + nam + ': 💨 ' + n.ten + ' luyện [' + ck.raIt.ten + '] thất bại, thu hồi một nửa chủ liệu.'); }
+      else { var slRa = (SO_RA[ngheKey] || new Array(1, 1, 1, 1))[new Array('ha', 'trung', 'thuong', 'cuc').indexOf(kq)] || 1, idRa = (kq === 'cuc' && dp.ra_cuc) ? dp.ra_cuc : dp.ra; bk.items[idRa] = (bk.items[idRa] || 0) + slRa; stN.kinhNghiem = (stN.kinhNghiem || 0) + expCong * (kq === 'cuc' ? 1.5 : 1); bk.congHien[nid] = (bk.congHien[nid] || 0) + slRa * ck.phamRa * 20; sn.logs.unshift('Năm ' + nam + ': ✦ ' + n.ten + ' chế thành ' + slRa + 'x [' + ck.raIt.ten + '] (hạng ' + kq + ', +' + expCong + ' EXP).'); }
     });
   }
-
+    });
+  }
   function registerBaoKhoActions(mod) {
     mod.addAction('bk_mo_rong', function (ctx) {
       var nv = ctx.run && ctx.run.nhanVat, bk = initBaoKho(getData(ctx.run)); if (!nv) return 'khong_tick';
@@ -1594,10 +1679,12 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
     dlg.append(row, act); ov.append(dlg); document.body.appendChild(ov);
   }
 
-    function renderSanNghiepSub(body, run, redraw) {
+      function renderSanNghiepSub(body, run, redraw) {
     var d = getData(run), sn = initSanNghiep(d), npcs = run.npc || {};
-    var CS = [['linh_dien', '🌱 Linh Điền'], ['dan_phong', '⚗️ Đan Phòng'], ['khi_cac', '🔨 Khí Các'], ['tuu_quan', '🏮 Tửu Quán']];
-    var gridCs = el('div', 'display:grid;grid-template-columns:1fr 1fr;gap:5px;');
+    if (!sn.coSo.phu_duong) sn.coSo.phu_duong = 1;
+    if (!sn.coSo.tran_cac) sn.coSo.tran_cac = 1;
+    var CS = new Array(new Array('linh_dien', '🌱 Linh Điền'), new Array('dan_phong', '⚗️ Đan Phòng'), new Array('khi_cac', '🔨 Khí Các'), new Array('phu_duong', '🧿 Phù Đường'), new Array('tran_cac', '💠 Trận Các'), new Array('tuu_quan', '🏮 Tửu Quán'));
+    var gridCs = el('div', 'display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:5px;');
     CS.forEach(function (c) {
       var cap = sn.coSo[c[0]] || 1, soNv = Object.keys(sn.phanCong).filter(function (k) { return sn.phanCong[k] === c[0] && npcs[k] && npcs[k].song !== false && !npcs[k].daChet; }).length;
       var phi = cap * 2000, card = el('div', 'padding:6px 8px;background:#efe6d2;border-left:4px solid #7a1f1a;border-radius:6px;display:grid;gap:4px;font-size:11px;');
@@ -1605,17 +1692,17 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
       gridCs.append(card);
     });
     var dsTv = layDanhSachNPC(run, 'gia_toc'), sel = el('select', 'width:100%;padding:5px;border:1px solid #6b5a45;border-radius:4px;background:#fffaf0;font-size:11.5px;');
-    sel.append(el('option', '', '-- Chọn thành viên phân công sản nghiệp --'));
+    sel.append(el('option', '', '-- Chọn thành viên phân công Bách Nghệ --'));
     dsTv.forEach(function (it) {
-      var cur = sn.phanCong[it.key], ng = sn.ngheNpc[it.key], tag = cur ? (' [' + (CS.find(function (x) { return x[0] === cur; }) || ['', cur])[1] + ']') : '';
-      var bDan = ng && ng.luyen_dan ? (' · Đan:' + BAC_NGHE_TEN[(ng.luyen_dan.bac || 1) - 1]) : '', bKhi = ng && ng.luyen_bao ? (' · Khí:' + BAC_NGHE_TEN[(ng.luyen_bao.bac || 1) - 1]) : '';
-      var o = el('option', '', it.npc.ten + ' (CG ' + (it.npc.canhGioi || 0) + ')' + bDan + bKhi + tag); o.value = it.key; sel.append(o);
+      var cur = sn.phanCong[it.key], ng = sn.ngheNpc[it.key], tag = cur ? (' [' + (CS.find(function (x) { return x[0] === cur; }) || new Array('', cur))[1] + ']') : '';
+      var ngs = Object.keys(ng || new Array()).map(function (k) { return TEN_BAC_NGHE[k] ? TEN_BAC_NGHE[k][Math.min(4, Number(ng[k].bac) || 0)] : ''; }).filter(Boolean);
+      var o = el('option', '', it.npc.ten + ' (CG ' + (it.npc.canhGioi || 0) + ')' + (ngs.length ? (' · ' + ngs.join('/')) : '') + tag); o.value = it.key; sel.append(o);
     });
     sel.value = CFG.snSelNpc || ''; sel.onchange = function () { CFG.snSelNpc = sel.value; saveCfg(); };
-    var rPc = el('div', 'display:grid;grid-template-columns:repeat(5,1fr);gap:3px;');
-    CS.concat([['', '✖ Nghỉ']]).forEach(function (c) {
-      var b = btn(c[0] ? c[1].split(' ')[0] : 'Nghỉ', function () { if (!CFG.snSelNpc) return toast('Chọn thành viên trước!'); TT.game.modAction(MOD_ID, 'sn_quan_ly', { act: 'phan_cong', npcKey: CFG.snSelNpc, loai: c[0] }); redraw(); }, Boolean(c[0]));
-      b.style.padding = '5px 2px'; b.style.fontSize = '10.5px'; rPc.append(b);
+    var rPc = el('div', 'display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:4px;');
+    CS.concat(new Array(new Array('', '✖ Nghỉ'))).forEach(function (c) {
+      var b = btn(c[0] ? c[1] : '✖ Nghỉ', function () { if (!CFG.snSelNpc) return toast('Chọn thành viên trước!'); TT.game.modAction(MOD_ID, 'sn_quan_ly', { act: 'phan_cong', npcKey: CFG.snSelNpc, loai: c[0] }); redraw(); }, Boolean(c[0]));
+      b.style.padding = '5px 4px'; b.style.fontSize = '10.5px'; rPc.append(b);
     });
         var itM = TT.content && TT.content.items, dpM = TT.core && TT.core['progress/dong_phu'], nowY = Number(run.nam || 1000);
     var slotsDp = Object.keys(run.noiChon || {}).filter(function (s) { return run.noiChon[s] && run.noiChon[s].chuNhan === 'nguoi_choi' && run.noiChon[s].dongPhu; });
@@ -1915,20 +2002,44 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
                   if (CFG.mainTab === 'gia_toc') { renderGiaTocTab(body, run, redraw); return; }
       if (CFG.mainTab === 'tong_mon') { renderTongMonTab(body, run, redraw); return; }
       if (CFG.mainTab === 'bxh') { body.append(tipBox('Bảng Vàng Thiên Hạ: Hiển thị Top 20 cao thủ dẫn đầu; nếu Bản Tôn nằm ngoài Top 20 sẽ ghim thêm ở cuối kèm thứ hạng thực tế.')); renderBangXepHang(body, run, dG, redraw); return; }
-                  var bkSub = CFG.bkSub || 'bk', subBk = el('div', 'display:grid;grid-template-columns:repeat(3,1fr);gap:4px;');
-      [['bk', '📦 Bảo Khố'], ['sn', '🏭 Sản Nghiệp'], ['dm', '🗺 Địa Mạch']].forEach(function (s) {
-        var bS = btn(s[1], function () { CFG.bkSub = s[0]; saveCfg(); redraw(); }, bkSub === s[0]); bS.style.padding = '5px 2px'; bS.style.fontSize = '11px'; subBk.append(bS);
+              var ycList = Array.isArray(dG.yeuCauNghe) ? dG.yeuCauNghe : new Array(), chuaYc = ycList.filter(function (x) { return x && x.chuaXem; }).length;
+      var bkSub = CFG.bkSub || 'bk', subBk = el('div', 'display:grid;grid-template-columns:repeat(4,1fr);gap:3px;');
+      new Array(new Array('bk', '📦 Bảo Khố'), new Array('sn', '🏭 Bách Nghệ'), new Array('nghe', chuaYc > 0 ? ('⚗️ Nghề (' + chuaYc + ')') : '⚗️ Nghề & YC'), new Array('dm', '🗺 Địa Mạch')).forEach(function (s) {
+        var bS = btn(s[1], function () { CFG.bkSub = s[0]; saveCfg(); redraw(); }, bkSub === s[0]); bS.style.padding = '5px 2px'; bS.style.fontSize = '10.5px'; if (s[0] === 'nghe' && chuaYc > 0 && bkSub !== 'nghe') bS.style.borderColor = '#dc2626'; subBk.append(bS);
       });
-      var BK_TIPS = {
-        bk: 'Bảo Khố: [🎯 Ban Lệnh Tầm Bảo] (thành viên tự trích quỹ kho đấu giá đồ tại thành thị), [🔍 Thu Hoạch], [🏪 Vạn Bảo Các] (thanh lý đồ tồn 10 năm) & [🎒 Túi .../500].',
-        sn: 'Sản Nghiệp: Nâng cấp & phân công vào [🌱 Linh Điền] (nhân giống Linh Cốc/Linh Dược), [⚗️ Đan Phòng], [🔨 Khí Các] (luyện đúng hệ linh căn NPC) & [🏮 Tửu Quán].',
-        dm: 'Địa Mạch: Soi chỉ số Linh khí, thời gian di chuyển (Đi mất) & sản nghiệp vô chủ; bật [🔮 Hé Lộ] + [👑 Thánh Địa] để tìm nơi lập Tông Môn / Gia Tộc đẹp nhất.'
-      };
-      body.append(subBk, tipBox(BK_TIPS[bkSub] || BK_TIPS.bk));
+      body.append(subBk);
       if (bkSub === 'bk') renderBaoKhoSub(body, run, redraw);
       else if (bkSub === 'sn') renderSanNghiepSub(body, run, redraw);
-      else renderDiaMachSub(body, run, redraw);
-
+      else if (bkSub === 'nghe') {
+        if (chuaYc > 0) { ycList.forEach(function (x) { if (x) x.chuaXem = false; }); capNhatHuyHieuYeuCau(dG); }
+        var snN = initSanNghiep(dG), npcsN = run.npc || {}, itM = TT.content && TT.content.items, dpM = TT.content && TT.content.donPhuong, allIt = itM ? Array.from(itM.values()) : new Array();
+        var maxDc = function (ng) { return allIt.filter(function (x) { return x && x.loai === 'dung_cu' && x.nghe === ng && (bk.items[x.id] || 0) > 0; }).sort(function (a, b) { return (b.pham_cap || 1) - (a.pham_cap || 1); }).shift(); };
+        var dcMap = { luyen_dan: maxDc('luyen_dan'), luyen_bao: maxDc('luyen_bao'), che_phu: maxDc('che_phu'), tran_phap: maxDc('tran_phap') };
+        body.append(el('div', 'padding:6px 8px;background:#efe6d2;border-radius:6px;font-size:10.5px;font-weight:700;color:#7a1f1a;line-height:1.4;', '🔥 Công Cụ: Đan ' + (dcMap.luyen_dan ? 'P' + (dcMap.luyen_dan.pham_cap || 1) : 'Trống') + ' · Khí ' + (dcMap.luyen_bao ? 'P' + (dcMap.luyen_bao.pham_cap || 1) : 'Trống') + ' · Phù ' + (dcMap.che_phu ? 'P' + (dcMap.che_phu.pham_cap || 1) : 'Trống') + ' · Trận ' + (dcMap.tran_phap ? 'P' + (dcMap.tran_phap.pham_cap || 1) : 'Trống')));
+        if (ycList.length) {
+          var rYcHd = el('div', 'display:flex;justify-content:space-between;align-items:center;font-weight:700;color:#b91c1c;font-size:11.5px;', '');
+          rYcHd.append(el('span', '', '📢 Yêu Cầu Vật Tư Từ NPC (' + ycList.length + '):'), btn('✖ Xóa hết', function () { dG.yeuCauNghe = new Array(); capNhatHuyHieuYeuCau(dG); redraw(); }, false));
+          body.append(rYcHd);
+          ycList.slice(0, 8).forEach(function (yc) {
+            body.append(el('div', 'padding:5px 7px;background:#fef2f2;border:1px solid #fecaca;border-left:3.5px solid #dc2626;border-radius:5px;font-size:10.5px;color:#7f1d1d;', '• [Năm ' + yc.nam + '] ' + yc.npcTen + ' (' + yc.ngheTen + '): Thiếu ' + yc.lyDo + (yc.tuTamBao ? (' → 🎯 Tự đặt Tầm Bảo: ' + yc.tuTamBao) : '')));
+          });
+        }
+        var dsTho = Object.keys(snN.phanCong).filter(function (k) { return BACH_NGHE_MAP[snN.phanCong[k]] && npcsN[k] && npcsN[k].song !== false && !npcsN[k].daChet; });
+        if (!dsTho.length) body.append(el('div', 'padding:8px;border:1px dashed #cbbd9f;border-radius:6px;color:#6b6558;font-size:11px;', 'Chưa có thành viên nào đứng phòng Bách Nghệ.'));
+        dsTho.forEach(function (nid) {
+          var n = npcsN[nid], cs = snN.phanCong[nid], ngK = BACH_NGHE_MAP[cs], stN = (snN.ngheNpc[nid] && snN.ngheNpc[nid][ngK]) || { bac: 0, kinhNghiem: 0, daHoc: new Array() };
+          var bac = Math.max(0, Math.min(4, Number(stN.bac) || 0)), exp = Math.floor(Number(stN.kinhNghiem || stN.exp) || 0), nxt = BAC_NGHE_CFG[bac + 1], pct = nxt ? Math.min(100, Math.round((exp / nxt.exp) * 100)) : 100;
+          var c = el('div', 'padding:7px 8px;background:#efe6d2;border-left:4px solid #15803d;border-radius:6px;display:grid;gap:4px;font-size:11px;');
+          c.append(el('div', 'font-weight:700;color:#2b241d;', n.ten + ' · ' + TEN_BAC_NGHE[ngK][bac] + ' (Bậc ' + bac + '/4)'), el('div', 'font-size:10.5px;color:#5c4b37;', 'EXP: ' + exp + (nxt ? ('/' + nxt.exp + ' · Khảo hạch: ' + TEN_CG[nxt.cg] + ' & 2 liệu P' + (bac + 1)) : ' (Đỉnh Phong)') + ' · Đồ phổ: ' + ((stN.daHoc && stN.daHoc.length) || 0)));
+          var bar = el('div', 'height:7px;background:#d6cbb5;border-radius:99px;overflow:hidden;'); bar.append(el('div', 'height:100%;width:' + pct + '%;background:#15803d;', '')); c.append(bar);
+          var capL = dcMap[ngK] ? (dcMap[ngK].pham_cap || 1) : 1;
+          (stN.daHoc || new Array()).forEach(function (dpId) { var dp = dpM && dpM.get(dpId); if (!dp) return; var ck = kiemTraYeuCauDonPhuong(bk, itM, dp, capL); c.append(el('div', 'padding:4px 6px;background:#fffaf0;border-left:3px solid ' + (ck.du ? '#15803d' : '#dc2626') + ';border-radius:4px;font-size:10.5px;', (ck.du ? '✅ Sẵn sàng: ' : '❌ Thiếu: ') + ((ck.raIt && ck.raIt.ten) || dp.ra) + (ck.du ? '' : (' → ' + ck.thieu.join(', '))))); });
+          body.append(c);
+        });
+      } else renderDiaMachSub(body, run, redraw);
+          body.append(el('div', 'padding:6px 8px;background:#fffaf0;border:1px solid #cbbd9f;border-radius:6px;font-size:10.5px;', g[0] + ': ' + (ks.length ? ks.map(function (iid) { var df = itM.get(iid); return ((df && df.ten) || iid) + ' [P' + ((df && df.pham_cap) || 1) + '] ×' + bk.items[iid]; }).join(' · ') : 'Trống')));
+        });
+      } else renderDiaMachSub(body, run, redraw);
     }
          WIN.append(head, statBar, tabBar, body);
     document.body.appendChild(WIN);
@@ -2511,9 +2622,13 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
           lastSnapshotNam = namNay;
           safe(function () { localStorage.setItem('mod:' + MOD_ID + ':backup_run', JSON.stringify(lastValidRunSnapshot)); });
         }
-                xuLyLinhDienVaTuuQuan(r, namNay, d, bk, sn, fac);
+            xuLyLinhDienVaTuuQuan(r, namNay, d, bk, sn, fac);
         xuLyLuyenCheCoSo(r, namNay, bk, sn, 'dan_phong');
         xuLyLuyenCheCoSo(r, namNay, bk, sn, 'khi_cac');
+        xuLyLuyenCheCoSo(r, namNay, bk, sn, 'phu_duong');
+        xuLyLuyenCheCoSo(r, namNay, bk, sn, 'tran_cac');
+        var soChuaXem = capNhatHuyHieuYeuCau(d);
+        if (soChuaXem > 0 && namNay % 2 === 0) toast('🔔 Có ' + soChuaXem + ' yêu cầu vật tư Bách Nghệ chưa xem tại [Bảo Khố → Nghề & YC]!');
 
         if (sn.logs.length > 35) sn.logs.length = 35;
         safe(function () {
