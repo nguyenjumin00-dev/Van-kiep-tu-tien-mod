@@ -1660,11 +1660,33 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
     var cardLt = el('div', 'display:flex;align-items:center;justify-content:space-between;padding:6px 8px;background:#efe6d2;border-left:4px solid #c9a032;border-radius:6px;');
     cardLt.append(el('span', 'font-weight:700;color:#7a1f1a;', '💰 Quỹ Kho: ' + num(bk.lt || 0) + ' LT'), btn('Rút Free', function () { TT.game.modAction(MOD_ID, 'bk_rut', { loai: 'lt' }); redraw(); }, (bk.lt || 0) > 0, (bk.lt || 0) <= 0));
     body.append(boxTb, rAct, cardLt);
-    var tuIds = Object.keys(nv.tuiDo || {}).filter(function (id) { return (nv.tuiDo[id] || 0) > 0; });
+        var tuIds = Object.keys(nv.tuiDo || {}).filter(function (id) { return (nv.tuiDo[id] || 0) > 0; });
     if (tuIds.length) {
-      var rGui = el('div', 'display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px;'), selG = el('select', 'width:100%;min-width:0;padding:4px;border:1px solid #cbbd9f;border-radius:5px;background:#fffbf0;font-size:11.5px;');
+      var moGuiNhieu = function () {
+        var ov = el('div', 'position:fixed;inset:0;z-index:2147483646;background:rgba(20,15,10,.65);display:flex;align-items:center;justify-content:center;padding:12px;');
+        var dlg = el('div', 'width:min(94vw,420px);max-height:82vh;background:#f7f1e3;border:2px solid #8a3b2a;border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:8px;color:#2b241d;');
+        var list = el('div', 'flex:1;overflow-y:auto;display:grid;gap:5px;padding-right:2px;'), cbs = new Array();
+        tuIds.forEach(function (id) {
+          var df = TT.content && TT.content.items && TT.content.items.get(id), mx = nv.tuiDo[id] || 0;
+          var r = el('div', 'display:flex;align-items:center;gap:6px;padding:5px 7px;background:#efe6d2;border-radius:5px;font-size:11.5px;');
+          var cb = el('input', 'width:16px;height:16px;accent-color:#7a1f1a;'); cb.type = 'checkbox';
+          var qInp = el('input', 'width:46px;padding:3px;text-align:center;border:1px solid #8c6239;border-radius:4px;font-weight:700;'); qInp.type = 'number'; qInp.min = 1; qInp.max = mx; qInp.value = mx;
+          cbs.push({ id: id, cb: cb, qInp: qInp, ph: (df && df.pham_cap) || 1 });
+          r.append(cb, el('span', 'flex:1;font-weight:700;', ((df && df.ten) || id) + ' (×' + mx + ')'), qInp); list.append(r);
+        });
+        var rTop = el('div', 'display:grid;grid-template-columns:1fr 1fr;gap:5px;');
+        rTop.append(btn('✔ Chọn Tất Cả', function () { cbs.forEach(function (x) { x.cb.checked = true; }); }, false), btn('🌿 Chọn Phẩm ≤ 2', function () { cbs.forEach(function (x) { x.cb.checked = x.ph <= 2; }); }, false));
+        var rBot = el('div', 'display:grid;grid-template-columns:1fr 1fr;gap:6px;');
+        rBot.append(btn('Thôi', function () { ov.remove(); }, false), btn('🎁 Gửi Đã Chọn', function () {
+          var dem = 0; cbs.forEach(function (x) { if (x.cb.checked) { TT.game.modAction(MOD_ID, 'bk_gui', { itemId: x.id, qty: Number(x.qInp.value) || 1 }); dem++; } });
+          ov.remove(); if (dem) { toast('🎁 Đã gửi hàng loạt ' + dem + ' loại vật phẩm vào Bảo Khố!'); redraw(); }
+        }, true));
+        dlg.append(el('div', 'font-weight:700;color:#7a1f1a;font-size:13.5px;', '📦 Gửi Hàng Loạt Vào Bảo Khố'), rTop, list, rBot);
+        ov.onclick = function (e) { if (e.target === ov) ov.remove(); }; ov.append(dlg); document.body.appendChild(ov);
+      };
+      var rGui = el('div', 'display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px;'), selG = el('select', 'width:100%;min-width:0;padding:4px;border:1px solid #cbbd9f;border-radius:5px;background:#fffbf0;font-size:11.5px;');
       tuIds.slice(0, 60).forEach(function (id) { var df = TT.content && TT.content.items && TT.content.items.get(id), o = el('option', '', ((df && df.ten) || id) + ' (x' + nv.tuiDo[id] + ')'); o.value = id; selG.append(o); });
-      rGui.append(selG, btn('🎁 Gửi Kho', function () { var id = selG.value, mx = (nv.tuiDo && nv.tuiDo[id]) || 0; if (mx > 0) moBangSoLuong('Gửi vào Bảo Khố', mx, 'Gửi', function (q) { TT.game.modAction(MOD_ID, 'bk_gui', { itemId: id, qty: q }); redraw(); }); }, true));
+      rGui.append(selG, btn('🎁 Gửi', function () { var id = selG.value, mx = (nv.tuiDo && nv.tuiDo[id]) || 0; if (mx > 0) moBangSoLuong('Gửi vào Bảo Khố', mx, 'Gửi', function (q) { TT.game.modAction(MOD_ID, 'bk_gui', { itemId: id, qty: q }); redraw(); }); }, true), btn('📦 Gửi Nhiều', moGuiNhieu, false));
       body.append(rGui);
     }
     var itemKeys = Object.keys(bk.items || {}).filter(function (k) { return (bk.items[k] || 0) > 0; });
