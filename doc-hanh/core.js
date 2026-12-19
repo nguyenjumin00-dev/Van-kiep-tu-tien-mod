@@ -1492,16 +1492,16 @@
         var fl = (run && run.flags) || {}, cgNow = Number(nv && nv.canhGioi) || 0, ltNow = Number(nv && nv.linhThach) || 0;
         var csNow = (nv && nv.chiSo) || {}, dtNow = Number(csNow.dao_tam) || 0, ttNow = Number(csNow.than_thuc) || 0, kvNow = Number(csNow.khi_van) || 0, ccNow = Number(csNow.can_cot) || 0, ntNow = Number(csNow.ngo_tinh) || 0;
         var activeIds = new Set(skCache.map(function (x) { return x.id; }));
-                var modKnDefs = [
-          { id: 'ev.doc_hanh_nghich_chau', flag: 'dh_ev_chau_done', ten: '🔮 Hạt Châu Nứt Vỡ Thời Gian', noi: 'Bí Cảnh · Di Tích', cg:, dk: 'Tự do nhận chủ (Chạm mặt tại Bí cảnh/Di tích)' },
-          { id: 'ev.doc_hanh_son_hai_kinh', flag: 'dh_ev_kinh_done', ten: '🪞 Chiếc Gương Đồng Ở Quỷ Thị', noi: 'Thành · Trấn · Phường Thị', cg:, dk: 'Cảnh giới ≥ Kết Đan (CG 2) · Cần 300 LT (' + (ltNow >= 300 ? '✔ Đủ' : 'Thiếu ' + (300 - ltNow) + ' LT') + ')' },
-          { id: 'ev.doc_hanh_nhan_qua_but', flag: 'dh_ev_but_done', ten: '✒ Cây Bút Không Mực Nơi Tịnh Thổ', noi: 'Bí Cảnh · Di Tích', cg:, dk: 'Cảnh giới ≥ Trúc Cơ (CG 1) · Check Đạo Tâm +4 (Hiện: ' + dtNow + ')' },
-          { id: 'ev.doc_hanh_bia_da_co', flag: 'dh_ev_bia_da_done', ten: '🗿 Cổ Bi Vô Tự (Nhận Khí Vận)', noi: 'Bí Cảnh · Di Tích', cg:, dk: 'Check Thần Thức +5 (Hiện: ' + ttNow + ') hoặc Khí Vận +4 (Hiện: ' + kvNow + ')' },
-          { id: 'ev.doc_hanh_tan_hon_ma_ton', flag: 'dh_ev_ma_kiem_done', ten: '⚔ Tàn Hồn Ma Tôn (Ma Kiếm)', noi: 'Bí Cảnh · Di Tích', cg:, dk: 'Đạo Tâm +4 (Hiện: ' + dtNow + '), Đánh Tàn Hồn hoặc Phá Caro 3 ải' },
-          { id: 'ev.doc_hanh_long_cot_ma_uyen', flag: 'dh_ev_ma_giap_done', ten: '🛡 Ma Uyên Long Cốt (Ma Giáp)', noi: 'Bí Cảnh · Di Tích', cg:, dk: 'Căn Cốt +4 (Hiện: ' + ccNow + '), Trảm Yêu Thú hoặc Phá Caro 3 ải' },
-          { id: 'ev.doc_hanh_huyet_ngoc_gian', flag: 'dh_ev_ma_dien_done', ten: '📖 Huyết Ngọc Ma Điển (Ma Điển)', noi: 'Thành · Trấn · Bí Cảnh', cg:, dk: 'Ngộ Tính +4 (Hiện: ' + ntNow + '), Mua 200 LT (' + (ltNow >= 200 ? '✔ Đủ' : 'Thiếu') + ') hoặc Phá Caro 3 ải' },
-          { id: 'ev.doc_hanh_thien_co_lao_nhan', flag: 'dh_ev_thien_co_done', ten: '🍵 Lão Giả Quán Trà Thiên Cơ', noi: 'Thành · Trấn · Kinh Đô', cg:, dk: 'Mời trà 50 LT (' + (ltNow >= 50 ? '✔ Đủ' : 'Thiếu') + ') để nhận 1 Khí Vận Hậu Thiên' }
-        ];
+                        var modKnDefs = new Array(
+          { id: 'ev.doc_hanh_nghich_chau', flag: 'dh_ev_chau_done', ten: '🔮 Hạt Châu Nứt Vỡ Thời Gian', noi: 'Bí Cảnh · Di Tích', cg: new Array(0, 5), dk: 'Tự do nhận chủ (Chạm mặt tại Bí cảnh/Di tích)' },
+          { id: 'ev.doc_hanh_son_hai_kinh', flag: 'dh_ev_kinh_done', ten: '🪞 Chiếc Gương Đồng Ở Quỷ Thị', noi: 'Thành · Trấn · Phường Thị', cg: new Array(2, 5), dk: 'Cảnh giới ≥ Kết Đan (CG 2) · Cần 300 LT (' + (ltNow >= 300 ? '✔ Đủ' : 'Thiếu ' + (300 - ltNow) + ' LT') + ')' },
+          { id: 'ev.doc_hanh_nhan_qua_but', flag: 'dh_ev_but_done', ten: '✒ Cây Bút Không Mực Nơi Tịnh Thổ', noi: 'Bí Cảnh · Di Tích', cg: new Array(1, 5), dk: 'Cảnh giới ≥ Trúc Cơ (CG 1) · Check Đạo Tâm +4 (Hiện: ' + dtNow + ')' },
+          { id: 'ev.doc_hanh_bia_da_co', flag: 'dh_ev_bia_da_done', ten: '🗿 Cổ Bi Vô Tự (Nhận Khí Vận)', noi: 'Bí Cảnh · Di Tích', cg: new Array(0, 5), dk: 'Check Thần Thức +5 (Hiện: ' + ttNow + ') hoặc Khí Vận +4 (Hiện: ' + kvNow + ')' },
+          { id: 'ev.doc_hanh_tan_hon_ma_ton', flag: 'dh_ev_ma_kiem_done', ten: '⚔ Tàn Hồn Ma Tôn (Ma Kiếm)', noi: 'Bí Cảnh · Di Tích', cg: new Array(0, 5), dk: 'Đạo Tâm +4 (Hiện: ' + dtNow + '), Đánh Tàn Hồn hoặc Phá Caro 3 ải' },
+          { id: 'ev.doc_hanh_long_cot_ma_uyen', flag: 'dh_ev_ma_giap_done', ten: '🛡 Ma Uyên Long Cốt (Ma Giáp)', noi: 'Bí Cảnh · Di Tích', cg: new Array(0, 5), dk: 'Căn Cốt +4 (Hiện: ' + ccNow + '), Trảm Yêu Thú hoặc Phá Caro 3 ải' },
+          { id: 'ev.doc_hanh_huyet_ngoc_gian', flag: 'dh_ev_ma_dien_done', ten: '📖 Huyết Ngọc Ma Điển (Ma Điển)', noi: 'Thành · Trấn · Bí Cảnh', cg: new Array(0, 5), dk: 'Ngộ Tính +4 (Hiện: ' + ntNow + '), Mua 200 LT (' + (ltNow >= 200 ? '✔ Đủ' : 'Thiếu') + ') hoặc Phá Caro 3 ải' },
+          { id: 'ev.doc_hanh_thien_co_lao_nhan', flag: 'dh_ev_thien_co_done', ten: '🍵 Lão Giả Quán Trà Thiên Cơ', noi: 'Thành · Trấn · Kinh Đô', cg: new Array(0, 5), dk: 'Mời trà 50 LT (' + (ltNow >= 50 ? '✔ Đủ' : 'Thiếu') + ') để nhận 1 Khí Vận Hậu Thiên' }
+        );
         var chuaMo = modKnDefs.filter(function (k) {
           var daXong = Boolean(fl[k.flag]);
           var dangCo = Array.from(activeIds).some(function (aid) { return aid.indexOf(k.id) !== -1; });
