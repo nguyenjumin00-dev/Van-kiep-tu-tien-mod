@@ -1570,11 +1570,11 @@
       giap: { id: GIAP_ID, icon: '🛡', desc: 'Khảm kinh mạch: Chịu đòn tích Sát Khí (giảm tới ' + Math.round((12 + (d.tb.giap.pham || 1) * 1.5) * 10) / 10 + '% sát thương); Kết liễu mới luyện hóa linh tính.', source: 'Kỳ ngộ [Ma Uyên Long Cốt] (Bí cảnh/Di tích), du phương khi Tâm Ma ≥ 15 / Ma đạo, khí vận [Ma Thần Giáng Thế] hoặc Luân Hồi Ấn.' },
       cp: { id: CP_ID, icon: '📖', desc: 'Khảm kinh mạch: Cộng linh lực, kết liễu sau trận thôn phệ tu vi địch theo chênh lệch cảnh giới & tăng linh tính.', source: 'Kỳ ngộ [Huyết Ngọc Ma Điển] (Thành/Trấn/Bí cảnh), du phương khi Tâm Ma ≥ 15 / Ma đạo, khí vận [Ma Thần Giáng Thế] hoặc Luân Hồi Ấn.' }
     };
-    new Array('kiem', 'giap', 'cp').forEach(function (k) {
+        new Array('kiem', 'giap', 'cp').forEach(function (k) {
       var o = d.tb[k], mt = TB_META[k], owned = hasMaBao(nv, mt.id), eq = isMaBaoEquipped(nv, mt.id), reqTm = reqTamMaTb(o.pham), duTm = tm >= reqTm, daXuatHien = Boolean(d.tbSeen && d.tbSeen[k]);
       var c = el('div', 'padding:8px;background:' + (owned ? '#fff1f2' : '#f8fafc') + ';border:1px solid ' + (owned ? '#fda4af' : '#cbd5e1') + ';border-left:4px solid ' + (owned ? '#be123c' : '#64748b') + ';border-radius:6px;display:grid;gap:4px;');
-      var stTxt = o.lost ? 'Đã tan vỡ (Hết duyên kiếp này)' : (owned ? ('(' + PHAM_NAMES[o.pham] + ' · ' + o.exp + '% · ' + (eq ? 'Đang khảm mạch' : 'Trong túi') + ')') : (daXuatHien ? '(Đã hiển thế kiếp này)' : '(Chưa hữu duyên)'));
-      var phanPheTxt = '• Phản phệ & Khống chế: Tâm Ma ' + tm + '/' + reqTm + (duTm ? ' (Đủ sức áp chế)' : ' (Chưa đủ — phong ấn)') + ' · Khát hồn: ' + (owned ? kgNam : 0) + '/6 năm không kết liễu sẽ phản phệ mất Tâm Ma, trọng thương hoặc Thân Tử Đạo Tiêu · Dễ lộ ma khí bị truy nã (' + truyNaN + ' thế lực).';
+      var stTxt = o.lost ? 'Đã tan vỡ (Hết duyên kiếp này)' : (owned ? ('(' + PHAM_NAMES[o.pham] + ' · ' + o.exp + '% · ' + (eq ? 'Đang khảm mạch' : 'Cất trong túi — Tạm phong ấn') + ')') : (daXuatHien ? '(Đã hiển thế kiếp này)' : '(Chưa hữu duyên)'));
+      var phanPheTxt = '• Phản phệ & Khống chế: Tâm Ma ' + tm + '/' + reqTm + (duTm ? ' (Đủ sức áp chế)' : ' (Chưa đủ — phong ấn)') + ' · Khát hồn (chỉ tính khi khảm mạch): ' + (eq ? kgNam : 0) + '/6 năm không kết liễu sẽ phản phệ mất Tâm Ma, trọng thương hoặc Thân Tử Đạo Tiêu · Dễ lộ ma khí bị truy nã (' + truyNaN + ' thế lực).';
       c.append(el('div', 'font-weight:700;color:' + (owned ? '#9f1239' : '#475569') + ';', mt.icon + ' ' + TB_TEN[k] + ' ' + stTxt),
         el('div', 'font-size:10.5px;color:#334155;', '• Công năng: ' + mt.desc),
         el('div', 'font-size:10.5px;color:#0f766e;', '• Cách thức nhận: ' + mt.source),
@@ -2569,10 +2569,10 @@
       { id: GIAP_ID, ten: 'Huyền U Ma Long Giáp', loai: 'phap_khi', pham_cap: 1, canh_gioi: 0, he: new Array('am'), hinh: new Array('XX', 'XX'), gia: 25, tag: new Array('the', 'ma', 'nghich'), bi_dong: { an_tuc: 8 }, chieu: { ten: 'Ma Long Hộ Thể', phi: 1, hoi: 0, uy: 1, dang: 'thu' }, mo_ta: 'Ma bảo hộ thân: Chịu đòn tích tầng Sát Khí giảm thương & phản kích; Kết liễu mới luyện hóa linh tính.' },
             { id: CP_ID, ten: 'Tử Viêm Ma Điển', loai: 'cong_phap', pham_cap: 1, canh_gioi: 0, he: new Array('am'), hinh: new Array('XX', 'XX', 'XX'), gia: 25, tag: new Array('ma', 'nghich'), linh_luc: 0.46, toc_do: 0.06, bi_dong: { an_tuc: 8 }, mo_ta: 'Thái cổ ma điển: Kết liễu địch sau trận sẽ thôn phệ tu vi địch theo chênh lệch cảnh giới & tích linh tính.' }
     ) });
-            mod.addContent({ 'vat_pham/doc_hanh_tam_dao.yaml': new Array(
-      { id: CHAU_ID, ten: 'Thiên Nghịch Châu', loai: 'phap_khi', pham_cap: 1, canh_gioi: 0, he: new Array('vo_sac'), hinh: new Array('XX', 'XX'), gia: 25, tag: new Array('nghich'), bi_dong: { an_tuc: 14 }, mo_ta: 'Chí bảo nghịch chuyển thời gian (P1–P8): Mỗi năm tăng tu vi & thúc chín đan dược cấp thấp, tích linh tính. Đánh đổi: -1 Khí vận/năm.' },
-      { id: KINH_ID, ten: 'Sơn Hải Đồng Kính', loai: 'phap_khi', pham_cap: 1, canh_gioi: 0, he: new Array('kim'), hinh: new Array('X', 'X'), gia: 25, tag: new Array('nghich'), bi_dong: { an_tuc: 8 }, chieu: { ten: 'Nhân Quả Chiếu Mệnh', phi: 1, hoi: 0, uy: 1, dang: 'cong' }, mo_ta: 'Cổ kính soi chiếu nhân quả (P1–P8): Trong trận kích hoạt để nhân bản đan/phù hoặc phản sát thương chuẩn (Tiêu hao Linh thạch).' },
-      { id: BUT_ID, ten: 'Vô Tự Nhân Quả Bút', loai: 'cong_phap', pham_cap: 1, canh_gioi: 0, he: new Array('vo_sac'), hinh: new Array('X', 'X', 'X'), gia: 25, tag: new Array('nho', 'nghich'), linh_luc: 0.5, toc_do: 0.07, bi_dong: { an_tuc: 8 }, mo_ta: 'Bút khắc nhân quả (P1–P8): Tăng uy lực bí tịch Tự Sáng; tiêu hao Tu vi & Thọ nguyên để gạch sửa Hậu Thiên Khí Vận.' }
+          mod.addContent({ 'vat_pham/doc_hanh_tam_dao.yaml': new Array(
+      { id: CHAU_ID, ten: 'Thiên Nghịch Châu', loai: 'phap_khi', pham_cap: 1, canh_gioi: 0, he: new Array('vo_sac'), hinh: new Array('XX', 'XX'), gia: 25, tag: new Array('di_bao'), bi_dong: { an_tuc: 14 }, mo_ta: 'Chí bảo nghịch chuyển thời gian (P1–P8): Mỗi năm tăng tu vi & thúc chín đan dược cấp thấp, tích linh tính. Đánh đổi: -1 Khí vận/năm.' },
+      { id: KINH_ID, ten: 'Sơn Hải Đồng Kính', loai: 'phap_khi', pham_cap: 1, canh_gioi: 0, he: new Array('kim'), hinh: new Array('X', 'X'), gia: 25, tag: new Array('di_bao'), bi_dong: { an_tuc: 8 }, chieu: { ten: 'Nhân Quả Chiếu Mệnh', phi: 1, hoi: 0, uy: 1, dang: 'cong' }, mo_ta: 'Cổ kính soi chiếu nhân quả (P1–P8): Trong trận kích hoạt để nhân bản đan/phù hoặc phản sát thương chuẩn (Tiêu hao Linh thạch).' },
+      { id: BUT_ID, ten: 'Vô Tự Nhân Quả Bút', loai: 'cong_phap', pham_cap: 1, canh_gioi: 0, he: new Array('vo_sac'), hinh: new Array('X', 'X', 'X'), gia: 25, tag: new Array('nho', 'di_bao'), linh_luc: 0.5, toc_do: 0.07, bi_dong: { an_tuc: 8 }, mo_ta: 'Bút khắc nhân quả (P1–P8): Tăng uy lực bí tịch Tự Sáng; tiêu hao Tu vi & Thọ nguyên để gạch sửa Hậu Thiên Khí Vận.' }
     ) });
         mod.addContent({ 'su_kien/doc_hanh_tam_dao_ev.yaml': new Array(
       { id: 'ev.doc_hanh_nghich_chau', kind: 'su_kien', ten: 'Hạt Châu Nứt Vỡ Thời Gian', tags: { noi: new Array('bi_canh', 'di_tich'), canh_gioi: new Array(0, 5), tinh_chat: new Array('co_duyen') }, weight: 3, limits: { moi_run: 1 }, requires: { not_flag: 'dh_ev_chau_done' }, text: 'Dưới đáy giếng cạn tại {dia_danh}, một hạt châu xám phủ vết nứt Thái Cực xoay ngược dòng thời gian, cỏ dại quanh giếng héo úa rồi đâm chồi trong chớp mắt.\n', choices: [{ text: 'Nhỏ máu nhận chủ Thiên Nghịch Châu', effects: new Array({ flag: 'dh_ev_chau_done' }, { add_item: CHAU_ID }, { log: 'Thiên Nghịch Châu dung nhập đan điền, dòng chảy thời gian quanh thân ngươi bỗng chậm lại!' }) }, { text: 'Tĩnh tâm quan sát rồi đi', effects: new Array({ flag: 'dh_ev_chau_done' }, { tu_vi: 0.25 }, { log: 'Ngươi lĩnh ngộ chút ý cảnh tuế nguyệt rồi rời đi.' }) }] },
@@ -2812,7 +2812,7 @@
         if (!ev || ev.result !== 'win') return;
         var r = r0, nv = r && r.nhanVat, d = d0, kvs = getKvList(r), pCg = Number(nv && nv.canhGioi) || 0, eCg = pCg;
         if (Array.isArray(ev.enemies) && ev.enemies.length) eCg = ev.enemies.reduce(function (m, e) { var def = e && TT.content && TT.content.enemies && TT.content.enemies.get(typeof e === 'string' ? e : e.id); return Math.max(m, Number((def && def.canh_gioi) || (e && e.canhGioi) || 0)); }, 0);
-        var coMaBao = TB_IDS.some(function (id) { return hasMaBao(nv, id); }), tm = Number(nv && nv.chiSo && nv.chiSo.tam_ma) || 0;
+                var coMaBao = TB_IDS.some(function (id) { return isMaBaoEquipped(nv, id); }), tm = Number(nv && nv.chiSo && nv.chiSo.tam_ma) || 0;
         var laKetLieu = !ev.xuTri || ev.xuTri === 'ket_lieu';
         if (coMaBao) {
           if (laKetLieu) {
@@ -2968,7 +2968,7 @@
         }
         if (d.lastMaYear !== yr) {
           var stepY = Math.max(1, yr - (typeof d.lastMaYear === 'number' ? d.lastMaYear : yr - 1)); d.lastMaYear = yr;
-          if (TB_IDS.some(function (id) { return hasMaBao(nv, id); })) {
+          if (TB_IDS.some(function (id) { return isMaBaoEquipped(nv, id); })) {
             d.khongGietNam = (Number(d.khongGietNam) || 0) + stepY;
             if (d.khongGietNam >= 6) {
               nv.lifespanLost = (Number(nv.lifespanLost) || 0) + 99999;
