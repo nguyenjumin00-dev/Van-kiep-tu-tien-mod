@@ -1374,12 +1374,13 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
         var loiBc = '🌌 Bí Cảnh mở 10 năm! Top 3 (' + tenDs.join(', ') + ') vào tu luyện & nộp ' + (vatNop.length ? vatNop.join(', ') : 'kỳ trân') + ' vào Bảo Khố!';
         d.suKien = Array.isArray(d.suKien) ? d.suKien : []; d.suKien.unshift({ nam: namNow, loai: 'bi_canh', text: loiBc }); toast(loiBc);
       }
-      return 'khong_tick';
+            return 'khong_tick';
     });
   }
 
-      function initBaoKho(d) {
+  function initBaoKho(d) {
     if (!d.baoKho) d.baoKho = { lt: 0, items: {}, itemYears: {}, congHien: {}, targetId: '', targetTen: '', logs: [], maxSlots: 100 };
+    if (!Number.isFinite(Number(d.baoKho.lt))) d.baoKho.lt = 0;
     if (!d.baoKho.items) d.baoKho.items = {};
     if (!d.baoKho.itemYears) d.baoKho.itemYears = {};
     if (!d.baoKho.congHien) d.baoKho.congHien = {};
@@ -1440,19 +1441,46 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
       sn.luongGiaToc.push({ item: gid2, chinNam: nowVal + yr2, arrayGrowth: true }); luotGieo--;
     }
   }
-    function xuLyLinhDienVaTuuQuan(run, nam, d, bk, sn, fac) {
+      function xuLyLinhDienVaTuuQuan(run, nam, d, bk, sn, fac) {
+    if (!sn.coSo.tuu_quan) sn.coSo.tuu_quan = 1;
+    if (!Number.isFinite(Number(bk.lt))) bk.lt = 0;
     var npcs = (run && run.npc) || {}, itMap = TT.content && TT.content.items;
     var ldList = Object.keys(sn.phanCong).filter(function (k) { return sn.phanCong[k] === 'linh_dien' && npcs[k] && npcs[k].song !== false && !npcs[k].daChet; });
     if (ldList.length) dongBoLinhDienHopNhat(run, nam, d, bk, sn, ldList);
     var tqList = Object.keys(sn.phanCong).filter(function (k) { return sn.phanCong[k] === 'tuu_quan' && npcs[k] && npcs[k].song !== false && !npcs[k].daChet; });
     if (tqList.length) {
-      var uy = fac ? Number(fac.adm.uyDanh != null ? fac.adm.uyDanh : (fac.adm.prestige || 0)) : 10, lai = 0;
+      var capTq = Math.max(1, Number(sn.coSo.tuu_quan) || 1);
+      var uy = fac ? (Number(fac.adm.uyDanh != null ? fac.adm.uyDanh : fac.adm.prestige) || 10) : 10;
+      var lai = 0, dsBan = [], ruouU = 0;
       tqList.forEach(function (nid) {
-        var n = npcs[nid], cg = Number(n.canhGioi) || 0, banThem = 0;
-        if (itMap) { var mon = Object.keys(bk.items).find(function (iid) { var df = itMap.get(iid); return bk.items[iid] > 0 && df && (df.loai === 'linh_ngu' || df.loai === 'dac_san' || isLinhCoc(df)); }); if (mon) { bk.items[mon]--; if (bk.items[mon] <= 0) delete bk.items[mon]; banThem = Math.round(((itMap.get(mon).gia) || 25) * 2); } }
-        var thuNq = (80 + sn.coSo.tuu_quan * 75) * (cg + 1) + Math.round(uy * 2) + banThem; lai += thuNq; bk.congHien[nid] = (bk.congHien[nid] || 0) + Math.round(thuNq / 12);
+        var n = npcs[nid], cg = Math.max(0, Number(n.canhGioi) || 0), banThem = 0;
+        if (itMap) {
+          var mon = Object.keys(bk.items).find(function (iid) {
+            var df = itMap.get(iid);
+            return (bk.items[iid] || 0) > 0 && df && (df.loai === 'linh_ngu' || df.loai === 'dac_san' || df.loai === 'linh_tuu' || isLinhCoc(df));
+          });
+          if (mon) {
+            var dfM = itMap.get(mon);
+            bk.items[mon]--; if (bk.items[mon] <= 0) { delete bk.items[mon]; delete bk.itemYears[mon]; }
+            banThem = Math.max(40, Math.round((Number(dfM.gia) || 25) * 2.5));
+            dsBan.push(dfM.ten || mon);
+          } else if (Math.random() < 0.35) {
+            var poolTuu = Array.from(itMap.values()).filter(function (x) { return x && x.loai === 'linh_tuu' && (x.pham_cap || 1) <= capTq; });
+            if (poolTuu.length) {
+              var pkT = poolTuu[Math.floor(Math.random() * poolTuu.length)];
+              bk.items[pkT.id] = (bk.items[pkT.id] || 0) + 1;
+              if (!bk.itemYears[pkT.id]) bk.itemYears[pkT.id] = nam;
+              ruouU++;
+            }
+          }
+        }
+        var thuNq = (120 + capTq * 90) * (cg + 1) + Math.round(uy * 3) + banThem;
+        lai += thuNq;
+        bk.congHien[nid] = (Number(bk.congHien[nid]) || 0) + Math.max(10, Math.round(thuNq / 10));
       });
-      bk.lt += lai; sn.logs.unshift('Năm ' + nam + ': 🏮 Tửu Quán bán linh ngư/đặc sản lãi ròng +' + num(lai) + ' LT nhập Quỹ Kho.');
+      bk.lt = Math.max(0, (Number(bk.lt) || 0) + lai);
+      var extTxt = dsBan.length ? (' (tiêu thụ ' + dsBan.join(', ') + ')') : (ruouU ? ' & ủ thành ' + ruouU + ' vò Linh Tửu nhập kho' : '');
+      sn.logs.unshift('Năm ' + nam + ': 🏮 Tửu Quán kinh doanh phát đạt' + extTxt + ', lãi ròng +' + num(lai) + ' LT nhập Quỹ Kho.');
     }
   }
           var RX_DUNG_CU = { luyen_dan: /dan_lo|đan lô|luyện đan/i, luyen_bao: /khi_lo|khi_dinh|khí đỉnh|khí lô|rèn/i, che_phu: /phu_but|hao_but|phù bút|hào bút|bút/i, tran_phap: /tran_but|trận bút|bút trận/i };
