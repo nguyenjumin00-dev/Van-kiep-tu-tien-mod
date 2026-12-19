@@ -2147,7 +2147,11 @@
         });
         brArr.forEach(function (br) {
           if (!br || (fCt !== 'all' && fCt !== 'tuu')) return;
-          var outTen = tenIt(br.output && br.output.item), inpTxt = (br.inputs || []).map(function (i) { return (i.count || 1) + '× ' + (i.kind || 'Linh dược') + (i.herb_element ? (' hệ ' + i.herb_element.toUpperCase()) : '') + (i.herb_grade ? (' (P' + i.herb_grade.join('-') + ')') : ''); }).join(' + ');
+                    var outTen = tenIt(br.output && br.output.item), inpTxt = (br.inputs || []).map(function (i) {
+            var heStr = Array.isArray(i.herb_element) ? i.herb_element.join('/').toUpperCase() : (i.herb_element ? String(i.herb_element).toUpperCase() : '');
+            var grStr = Array.isArray(i.herb_grade) ? i.herb_grade.join('-') : (i.herb_grade || '');
+            return (i.count || 1) + '× ' + (i.kind || 'Linh dược') + (heStr ? (' hệ ' + heStr) : '') + (grStr ? (' (P' + grStr + ')') : '');
+          }).join(' + ');
           if (q && dhBoDau(outTen + ' ' + inpTxt).indexOf(q) === -1) return;
           cards.push({ ok: false, title: '🍶 Tửu Phương: ' + outTen + ' (x' + ((br.output && br.output.count) || 1) + ')', sub: '• Ủ ' + (br.brew_years || 1) + ' năm · Cần: ' + inpTxt, desc: '' });
         });
