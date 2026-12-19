@@ -1,4 +1,4 @@
 {
-  "ver": "3.2.0",
-  "note": "Cập nhật v3.2.0: Đồng bộ toàn diện hệ thống Gia Tộc mới của game gốc (Nhận diện cha mẹ & huynh đệ xuất thân run.birth, chuẩn hóa Chính Thất/Thiếp Đích - Thứ, đồng bộ Thừa tự & mở khóa lập gia tộc từ Phàm Nhân), giữ nguyên 100% tính năng và dữ liệu cũ."
+  "ver": "4.0.0",
+  "note": "Big Update v4.0.0: Giao diện 4 Tab tinh gọn, tách bạch Tông Môn (sơn môn) & Gia Tộc (phủ đệ thành thị), tích hợp Mua/Dời Phủ, Lập Trữ Quân, Tộc Bảo Gia Truyền, Địa Mạch 2 chế độ & Hiệu ứng Dị Tượng Tu Tiên 60fps cho đại sự kiện."
 }
