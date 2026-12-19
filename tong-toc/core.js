@@ -6,7 +6,7 @@
             var TT = null, MOD = null, WIN = null, FAB = null;
   var lastValidRunSnapshot = null, lastSnapshotNam = -1;
                var MOD_ID = 'thien_dao_tong_toc';
-                              var MOD_VER = '4.1.2';
+                var MOD_VER = '4.2.0';
   function chayChuKyNamGlobal() {
     if (!TT || typeof TT.state !== 'function') return;
     var r = safe(function () { return TT.state().run; }, null);
@@ -371,24 +371,26 @@ function taoThePhanToc(run, pt, idx, redraw) {
   return T1[h % 16] + ' ' + T2[(h >>> 4) % 16] + ' ' + (DUOI[lo] || 'Trấn');
 }
 
-    function layDanhSachNPC(run, boLoc) {
-    var list = [], npcs = (run && run.npc) || {}, nv = run && run.nhanVat;
+        function layDanhSachNPC(run, boLoc) {
+    var list = new Array(), npcs = (run && run.npc) || {}, nv = run && run.nhanVat;
     var gioiTim = (nv && nv.gioiTinh === 'nu') ? 'nam' : 'nu', tuDo = Boolean(CFG.tienDuyenTuDo);
-    var members = (run && run.family && Array.isArray(run.family.members)) ? run.family.members : [];
+    var members = (run && run.family && Array.isArray(run.family.members)) ? run.family.members : new Array();
     var fk = TT && TT.core && TT.core['character/family_kin'];
+    var myTmId = (run && run.tongMon && run.tongMon.id) || '';
     Object.keys(npcs).forEach(function (id) {
       var n = npcs[id];
       if (!n || n.song === false || n.daChet || n.chet) return;
       var laConChau = (n.danhPhan === 'con' || n.danhPhan === 'con_cai' || n.danhPhan === 'chau' || n.danhPhan === 'hau_due' || (fk && fk.isPlayerDescendant && fk.isPlayerDescendant(run, id)));
-      var laXuatThan = (['cha_me', 'truong_boi', 'father', 'mother', 'sibling'].indexOf(n.danhPhan) !== -1 || (fk && fk.isBirthKin && fk.isBirthKin(run, id)));
+      var laXuatThan = (new Array('cha_me', 'truong_boi', 'father', 'mother', 'sibling').indexOf(n.danhPhan) !== -1 || (fk && fk.isBirthKin && fk.isBirthKin(run, id)));
       var laGiaDinh = (laConChau || laXuatThan || members.indexOf(id) !== -1 || (fk && fk.isKinOfPlayer && fk.isKinOfPlayer(run, id)));
       var laDaoLu = (n.danhPhan === 'dao_lu' || n.danhPhan === 'concubine' || (fk && fk.isPlayerConsort && fk.isPlayerConsort(n)));
       var laDoDe = (n.danhPhan === 'do_de' || n.danhPhan === 'de_tu');
+      var laDongMonThan = Boolean(myTmId && n.theLuc === myTmId && (Number(n.haoCam) || 0) >= 60);
       if (boLoc === 'ung_vien' && ((!tuDo && n.gioiTinh !== gioiTim) || laGiaDinh || laDaoLu || BAD_DP.indexOf(n.danhPhan) !== -1)) return;
       if (boLoc === 'dao_lu' && !laDaoLu) return;
       if (boLoc === 'con_chau' && !laConChau) return;
       if (boLoc === 'do_de' && !laDoDe) return;
-      if (boLoc === 'gia_toc' && (n._phanTocId || (!laDaoLu && !laConChau && !laDoDe && !laGiaDinh))) return;
+      if (boLoc === 'gia_toc' && (n._phanTocId || (!laDaoLu && !laConChau && !laDoDe && !laGiaDinh && !laDongMonThan))) return;
       list.push({ key: id, npc: n, laConChau: laConChau, laDaoLu: laDaoLu, laDoDe: laDoDe, laGiaDinh: laGiaDinh });
     });
     return list;
@@ -958,19 +960,19 @@ function taoThePhanToc(run, pt, idx, redraw) {
     box.append(btn('✕ Thu Hồi Thần Niệm', function () { ov.remove(); }, false));
     ov.append(box); document.body.appendChild(ov);
   }
-                function checkUpdate(manual) {
+                  function checkUpdate(manual) {
     fetch(GH_BASE + 'ky.json?t=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
-                 .then(function (ky) {
-                var note = (ky && ky.note) || 'Cập nhật v4.1.0: Thế Giới Sống Động & Giang Hồ Tranh Bá — 125+ tu sĩ tự vận hành, Thiên Kiêu xuất thế, Tông Môn tranh đoạt linh mạch & Hộ Quốc, Tin Tức Thiên Hạ có nút tới tận nơi.';
+      .then(function (ky) {
+        var note = (ky && ky.note) || 'Cập nhật v4.2.0: Đồng bộ Bách Nghệ & Bảo Khố qua chu kỳ năm, mở rộng Vân Du Thu Hoạch và tối ưu chu kỳ.';
         if (ky && ky.ver && ky.ver !== MOD_VER) {
           moNgocGianTruyenAm('TÂN PHIÊN BẢN v' + ky.ver, new Array('• Bản mới v' + ky.ver + ' đã giáng lâm: ' + note, '• Bấm tải lại trang để cập nhật ngay.'), true);
         } else if (CFG.seenVer !== MOD_VER) {
           CFG.seenVer = MOD_VER; saveCfg();
           moNgocGianTruyenAm('CẬP NHẬT MỚI · PHIÊN BẢN v' + MOD_VER, new Array(
-            '🌟 Quần Hùng & Thiên Kiêu Xuất Thế: Duy trì 125+ tu sĩ khắp ngũ quốc; định kỳ 3 năm sinh thế hệ Thiên Kiêu mới tự du phương, kết giao hoặc bái nhập tông môn.',
-            '⚔ Tông Môn Tranh Bá Tự Động: Các tông môn NPC thăng phẩm, giao chiến đoạt linh mạch và tranh ngôi Hộ Quốc Tông Môn của 5 nước.',
-            '🌍 Tin Tức Thiên Hạ Trực Quan: Mọi biến cố lớn đều gắn tọa độ thực tế kèm nút [🌀 Tới Nơi] ngay tại tab Thiên Hạ.'
+            '🏭 Bách Nghệ & Bảo Khố Đồng Bộ Chu Kỳ Năm: Tửu Quán sinh lãi hằng năm, Đan Phòng/Khí Các tự nâng bậc & lĩnh ngộ đơn phương.',
+            '🔍 Mở Rộng Vân Du Thu Hoạch: Bao gồm cả đồng môn tâm giao cùng tông môn (hảo cảm ≥ 60) xuất hành lịch luyện & đấu giá.',
+            '⚡ Tối Ưu Chu Kỳ Năm: Gỡ bỏ truyền thừa xung đột, giúp hệ thống vận hành mượt mà không kẹt nhịp qua năm.'
           ), false);
         }
       })
