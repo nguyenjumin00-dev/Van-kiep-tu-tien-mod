@@ -6,7 +6,7 @@
             var TT = null, MOD = null, WIN = null, FAB = null;
   var lastValidRunSnapshot = null, lastSnapshotNam = -1;
                        var MOD_ID = 'thien_dao_tong_toc';
-               var MOD_VER = '4.0.0';
+               var MOD_VER = '4.0.1';
     var TU_CHAT_VAN = {
       thien_kieu: ['[Thiên Kiêu]', 'Tử khí ngàn dặm cuộn trào, rồng phượng giáng thế, thiên địa cộng minh — bậc tuyệt thế Thiên Kiêu vạn năm khó gặp!'],
       thien_tai: ['[Thiên Tài]', 'Linh quang xung tiêu, tinh tú hội tụ — mầm non Thiên Tài đủ sức gánh vác hưng thịnh tông tộc!'],
