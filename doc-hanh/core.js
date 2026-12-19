@@ -1477,7 +1477,7 @@
         listSkBox.innerHTML = '';
         var kw = boDau(skKw).trim();
         var listSk = skCache.filter(function (x) { return (skFilter === 'all' || x.loai === skFilter) && (!kw || boDau(x.ten + ' ' + x.diaDanh + ' ' + x.moTa).indexOf(kw) !== -1); });
-        if (!listSk.length) { listSkBox.append(el('div', 'text-align:center;color:#64748b;padding:12px;border:1px dashed #cbd5e1;border-radius:6px;', 'Không tìm thấy sự kiện đang diễn ra phù hợp.')); return; }
+        if (!listSk.length) listSkBox.append(el('div', 'text-align:center;color:#64748b;padding:12px;border:1px dashed #cbd5e1;border-radius:6px;', 'Không tìm thấy sự kiện đang diễn ra phù hợp.'));
         listSk.slice(0, 30).forEach(function (ev) {
           var kip = ev.conNam == null || ev.yr == null || ev.yr <= ev.conNam;
           var card = el('div', 'padding:7px 8px;background:' + (ev.goiY ? '#f0fdfa' : '#fff') + ';border:1.5px solid ' + (ev.goiY ? '#14b8a6' : '#cbd5e1') + ';border-left:4px solid ' + (kip ? (ev.goiY ? '#0f766e' : '#0284c7') : '#dc2626') + ';border-radius:6px;display:grid;gap:3px;font-size:11px;');
@@ -1492,7 +1492,7 @@
         var fl = (run && run.flags) || {}, cgNow = Number(nv && nv.canhGioi) || 0, ltNow = Number(nv && nv.linhThach) || 0;
         var csNow = (nv && nv.chiSo) || {}, dtNow = Number(csNow.dao_tam) || 0, ttNow = Number(csNow.than_thuc) || 0, kvNow = Number(csNow.khi_van) || 0, ccNow = Number(csNow.can_cot) || 0, ntNow = Number(csNow.ngo_tinh) || 0;
         var activeIds = new Set(skCache.map(function (x) { return x.id; }));
-        var modKnDefs = [
+                var modKnDefs = [
           { id: 'ev.doc_hanh_nghich_chau', flag: 'dh_ev_chau_done', ten: '🔮 Hạt Châu Nứt Vỡ Thời Gian', noi: 'Bí Cảnh · Di Tích', cg:, dk: 'Tự do nhận chủ (Chạm mặt tại Bí cảnh/Di tích)' },
           { id: 'ev.doc_hanh_son_hai_kinh', flag: 'dh_ev_kinh_done', ten: '🪞 Chiếc Gương Đồng Ở Quỷ Thị', noi: 'Thành · Trấn · Phường Thị', cg:, dk: 'Cảnh giới ≥ Kết Đan (CG 2) · Cần 300 LT (' + (ltNow >= 300 ? '✔ Đủ' : 'Thiếu ' + (300 - ltNow) + ' LT') + ')' },
           { id: 'ev.doc_hanh_nhan_qua_but', flag: 'dh_ev_but_done', ten: '✒ Cây Bút Không Mực Nơi Tịnh Thổ', noi: 'Bí Cảnh · Di Tích', cg:, dk: 'Cảnh giới ≥ Trúc Cơ (CG 1) · Check Đạo Tâm +4 (Hiện: ' + dtNow + ')' },
