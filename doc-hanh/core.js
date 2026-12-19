@@ -483,21 +483,40 @@
     var remote = { chau: 'doc_hanh_nghich_chau.png', kinh: 'doc_hanh_son_hai_kinh.png', but: 'doc_hanh_nhan_qua_but.png' };
     return GH_BASE + (remote[key] || 'doc_hanh_nghich_chau.png') + '?v=' + MOD_VER;
   }
-  function fxThangPhamDaoBao(key, pham) {
+    function fxThangPhamDaoBao(key, pham) {
     ensureKvFxCss(); sfxKetQuaDoKiep(true); if (!document.body) return;
     var p = Math.max(2, Math.min(8, Number(pham) || 2)), pal = getPhamColor(p), tenTb = TB_TEN[key] || 'Đạo Bảo', pTen = PHAM_NAMES[p] || '';
     var old = document.getElementById('td-dh-di-tuong'); if (old) old.remove();
-    var ov = el('div', 'position:fixed;inset:0;z-index:2147483647;background:rgba(5,22,26,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;font-family:"Noto Serif",Georgia,serif;'); ov.id = 'td-dh-di-tuong';
-    var stg = el('div', 'position:relative;width:190px;height:190px;display:grid;place-items:center;');
-    stg.innerHTML = taoBatQuaiFlatSvg('#2dd4bf', '#fef08a') + '<img src="' + getBaoImgUrl(key) + '" style="width:94px;height:94px;object-fit:contain;z-index:3;">';
-    var loi = { chau: '“Nghịch thiên giả, thiên đố chi; tuế nguyệt đảo lưu, một hạt châu định càn khôn!”', kinh: '“Thiên địa làm gương, sơn hải làm chứng; một ánh chiếu rọi, vạn vật hiện nguyên hình!”', but: '“Mệnh do trời định, bút do ta cầm; một nét vung lên, viết lại nhân quả vạn cổ!”' }[key] || '';
-    var box = el('div', 'width:min(92vw,410px);background:linear-gradient(155deg,#042f2e,#0f766e 55%,#b45309);border:2px solid #fef08a;border-radius:12px;padding:13px;color:#fff;display:grid;gap:7px;text-align:center;');
-    box.append(el('div', 'font-size:11px;font-weight:700;color:#5eead4;letter-spacing:1px;', p >= 6 ? '☯ THÁI CỰC DỊ TƯỢNG · ĐẠO BẢO THÀNH TIÊN ☯' : '✦ THANH NGỌC LINH QUANG · ĐẠO BẢO THĂNG PHẨM ✦'),
-      el('div', 'font-size:17px;font-weight:700;color:#fef08a;', '【 ' + tenTb + ' · ' + pTen + ' 】'),
-      el('div', 'font-size:12px;font-style:italic;color:#ccfbf1;', loi));
-    var bOk = btn('✦ Thu Liễm Linh Quang', function () { ov.remove(); }, true); box.append(bOk);
-    ov.append(stg, box); document.body.appendChild(ov);
-    if (p < 6) setTimeout(function () { if (ov.parentNode) ov.remove(); }, 1850);
+    if (p < 6) {
+      var ban = el('div', 'position:fixed;inset:0;z-index:2147483647;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(4,24,28,.92);font-family:"Noto Serif",Georgia,serif;overflow:hidden;');
+      ban.id = 'td-dh-di-tuong';
+      var beam = el('div', 'position:absolute;top:0;bottom:0;width:130px;background:linear-gradient(90deg,transparent,rgba(45,212,191,.22),rgba(254,240,138,.48),rgba(45,212,191,.22),transparent);animation:tdFlBeam 1.6s ease-out forwards;');
+      var stg = el('div', 'position:relative;width:210px;height:210px;display:grid;place-items:center;');
+      stg.innerHTML = taoBatQuaiFlatSvg('#2dd4bf', '#fef08a') + '<img src="' + getBaoImgUrl(key) + '" style="width:96px;height:96px;object-fit:contain;z-index:3;"><div style="position:absolute;right:4px;bottom:10px;z-index:4;padding:3px 8px;background:#0f766e;border:2px double #fef08a;color:#fef08a;font-weight:700;font-size:11px;letter-spacing:.8px;animation:tdFlStamp .45s cubic-bezier(.2,1.4,.4,1) forwards;">' + pTen.toUpperCase() + '</div>';
+      var card = el('div', 'z-index:4;padding:8px 16px;border:2px solid #2dd4bf;background:#042f2e;color:#fef08a;font-size:12.5px;font-weight:700;text-align:center;', '☯ ' + tenTb + ' → 【' + pTen + '】 ☯');
+      ban.append(beam, stg, card); document.body.appendChild(ban);
+      setTimeout(function () { if (ban.parentNode) ban.remove(); }, 1650); return;
+    }
+    var loiMap = {
+      chau: ['Tuế nguyệt đảo lưu chín tầng mây, nhật nguyệt xoay ngược giữa tinh hà!', 'Nghịch thiên giả, thiên đố chi — Thiên Nghịch Châu luyện thành Tiên thể, một hạt châu định càn khôn!'],
+      kinh: ['Kim quang vạn trượng chiếu rọi bát hoang, bóng núi biển hiện nguyên hình!', 'Thiên địa làm gương, sơn hải làm chứng — Sơn Hải Đồng Kính khai mở nhân quả pháp tắc!'],
+      but: ['Một nét bạch ngọc xé toạc màn đêm, vạn sợi tơ nhân quả đứt rồi tái sinh!', 'Mệnh do trời định, bút do ta cầm — Vô Tự Nhân Quả Bút khắc lại số mệnh vạn cổ!']
+    };
+    var svgMap = {
+      chau: '<circle cx="100" cy="100" r="86" fill="none" stroke="#2dd4bf" stroke-width="2.5" stroke-dasharray="14 6" style="transform-origin:100px 100px;animation:tdFlCw 7s linear infinite;"/><g style="transform-origin:100px 100px;animation:tdFlCcw 5s linear infinite;"><circle cx="100" cy="100" r="54" fill="#f8fafc" stroke="#fef08a" stroke-width="3"/><path d="M100,46 A54,54 0 0,1 100,154 A27,27 0 0,1 100,100 A27,27 0 0,0 100,46 Z" fill="#090d16"/><circle cx="100" cy="73" r="7.5" fill="#090d16"/><circle cx="100" cy="127" r="7.5" fill="#f8fafc"/></g>',
+      kinh: '<g style="transform-origin:100px 100px;animation:tdFlCw 10s linear infinite;"><circle cx="100" cy="100" r="88" fill="none" stroke="#fbbf24" stroke-width="3" stroke-dasharray="16 6"/><circle cx="100" cy="100" r="74" fill="none" stroke="#2dd4bf" stroke-width="1.5"/><text x="100" y="21" fill="#fef08a" font-size="11" text-anchor="middle">☰</text><text x="100" y="188" fill="#fef08a" font-size="11" text-anchor="middle">☷</text><text x="18" y="104" fill="#fef08a" font-size="11" text-anchor="middle">☲</text><text x="182" y="104" fill="#fef08a" font-size="11" text-anchor="middle">☵</text></g><circle cx="100" cy="100" r="56" fill="#042f2e" stroke="#fbbf24" stroke-width="3.5"/><polygon points="56,118 82,74 102,106 122,68 144,118" fill="#14b8a6" stroke="#fef08a" stroke-width="1.5"/><path d="M50,122 Q75,112 100,122 T150,122 L144,136 Q100,148 56,136 Z" fill="#38bdf8" opacity=".85"/><circle cx="100" cy="54" r="7" fill="#fef08a"/>',
+      but: '<circle cx="100" cy="100" r="86" fill="none" stroke="#fde047" stroke-width="2" stroke-dasharray="12 6" style="transform-origin:100px 100px;animation:tdFlCw 8s linear infinite;"/><path d="M36,120 C20,85 65,65 100,100 C135,135 180,115 164,80 C150,52 118,75 100,100 C82,125 50,148 36,120 Z" fill="none" stroke="#5eead4" stroke-width="2.5" opacity=".85"/><g transform="rotate(38 100 100)"><rect x="94" y="18" width="12" height="92" rx="4" fill="#f8fafc" stroke="#0f766e" stroke-width="2"/><rect x="93" y="106" width="14" height="10" rx="2" fill="#fbbf24" stroke="#92400e" stroke-width="1.5"/><path d="M93,116 Q90,146 100,174 Q110,146 107,116 Z" fill="#fef08a" stroke="#d97706" stroke-width="1.8"/><circle cx="100" cy="176" r="4" fill="#fff"/></g>'
+    };
+    var capTitle = p === 8 ? '👑 NGHỊCH THIÊN DỊ TƯỢNG · VẠN CỔ ĐỘC TÔN 👑' : (p === 7 ? '✨ THẦN ĐẠO DỊ TƯỢNG · CHƯ THIÊN QUY PHỤC ✨' : '☯ THÁI CỰC DỊ TƯỢNG · ĐẠO BẢO THÀNH TIÊN ☯');
+    var loi = loiMap[key] || ['Thanh ngọc thần quang xé toạc cửu tiêu, thiên địa đồng chúc!', tenTb + ' đột phá ' + pTen + ', tự động nhận chủ!'];
+    var ov = el('div', 'position:fixed;inset:0;z-index:2147483647;background:rgba(4,16,20,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;'); ov.id = 'td-dh-di-tuong';
+    var fxBg = el('div', 'width:154px;height:154px;flex-shrink:0;animation:tdDtPulse 1s ease-out forwards;');
+    fxBg.innerHTML = '<svg viewBox="0 0 200 200" style="width:100%;height:100%;">' + (svgMap[key] || svgMap.chau) + '</svg>';
+    var box = el('div', 'width:min(92vw,420px);background:repeating-linear-gradient(45deg,rgba(255,255,255,.05) 0 4px,transparent 4px 10px),linear-gradient(135deg,#042f2e 0%,#0f766e 48%,#b45309 100%);border:' + (p === 8 ? '3px double ' : '2.5px solid ') + '#2dd4bf;border-radius:12px;padding:14px;box-shadow:0 0 38px rgba(45,212,191,.85);color:#fff;font-family:"Noto Serif",Georgia,serif;display:grid;gap:8px;text-align:center;');
+    box.className = p >= 7 ? 'td-dh-plaque td-dh-tier-tien td-dh-shake' : 'td-dh-plaque td-dh-tier-tien';
+    box.append(el('div', 'font-size:11.5px;font-weight:700;letter-spacing:1.1px;color:#5eead4;', capTitle), el('div', 'font-size:18px;font-weight:700;color:#fef08a;text-shadow:0 2px 4px #000;', '【 ' + tenTb + ' · ' + pTen + ' 】'), el('div', 'font-size:12.5px;font-style:italic;line-height:1.5;color:#ccfbf1;', '“' + loi[0] + '”'), el('div', 'font-size:12px;font-weight:600;line-height:1.45;color:#f8fafc;', loi[1]), el('div', 'padding:6px;background:rgba(0,0,0,.45);border:1px solid #2dd4bf;border-radius:6px;font-size:11px;color:#fef08a;', '☯ Đã tự động khắc ấn ký [' + pTen + '] vào Luân Hồi Ấn!'));
+    var bOk = btn('✦ Ngự Khí Nhận Chủ', function () { ov.remove(); }, true); bOk.style.cssText += 'background:#0f766e;border-color:#2dd4bf;color:#fef08a;';
+    box.append(bOk); ov.append(fxBg, box); document.body.appendChild(ov);
   }
   function refreshMeridians(ctx) {
     var nv = ctx.run.nhanVat, ct = ctx.content, km = TT.core['character/kinh_mach'], rngMod = TT.core['kernel/rng'];
