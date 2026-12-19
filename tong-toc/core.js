@@ -6,7 +6,7 @@
             var TT = null, MOD = null, WIN = null, FAB = null;
   var lastValidRunSnapshot = null, lastSnapshotNam = -1;
                var MOD_ID = 'thien_dao_tong_toc';
-               var MOD_VER = '4.1.0';
+               var MOD_VER = '4.1.1';
     var TU_CHAT_VAN = {
       thien_kieu: ['[Thiên Kiêu]', 'Tử khí ngàn dặm cuộn trào, rồng phượng giáng thế, thiên địa cộng minh — bậc tuyệt thế Thiên Kiêu vạn năm khó gặp!'],
       thien_tai: ['[Thiên Tài]', 'Linh quang xung tiêu, tinh tú hội tụ — mầm non Thiên Tài đủ sức gánh vác hưng thịnh tông tộc!'],
@@ -3293,6 +3293,7 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
         }          
                 if (TT.game && typeof TT.game.saveNow === 'function') safe(function () { TT.game.saveNow(r); });
       };
+      window.__TD_TT_TICK_FN = chayChuKyNam;
       if (MOD && typeof MOD.addTickHook === 'function') MOD.addTickHook(function () { chayChuKyNam(); });
       tt.on('timePass', chayChuKyNam);
             mod.addAction('tm_van_tong_dk', function (ctx, p) {
@@ -3795,7 +3796,20 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
           }
         }).observe(document.body, { childList: true, subtree: true });
       }
-
+            if (typeof tt.subscribe === 'function' && !window.__TD_TT_SUB_YEAR) {
+        window.__TD_TT_SUB_YEAR = true;
+        var prevYrSub = -1;
+        tt.subscribe(function () {
+          var rS = safe(function () { return tt.state().run; }, null);
+          if (!rS || rS.ketThuc || !rS.nhanVat) return;
+          var yrS = Math.floor(Number(rS.nam || 1000));
+          if (prevYrSub === -1) { prevYrSub = yrS; return; }
+          if (yrS > prevYrSub) {
+            prevYrSub = yrS;
+            if (typeof window.__TD_TT_TICK_FN === 'function') window.__TD_TT_TICK_FN();
+          }
+        });
+      }
       setTimeout(function () { checkUpdate(false); }, 3000);
     }
   };
