@@ -972,13 +972,28 @@
       toast('👻 Thú Hồn Phụ Thể: [' + tenLinhThu(fam) + '] nhập thể (+15% Công, -12% ST nhận & giữ trạng thái Độc Hành)!');
       return 'khong_tick';
     });
-    mod.addAction('dh_dong_phu', function (ctx, p) {
-      var r = ctx.run, nv = r && r.nhanVat, d = getData(r); if (!nv) return 'khong_tick';
+        mod.addAction('dh_dong_phu', function (ctx, p) {
+      var r = ctx.run, nv = r && r.nhanVat, d = getData(r), dpM = dhGet(TT.core, 'progress/dong_phu');
+      if (!nv) return 'khong_tick';
+      var slCur = typeof r.viTri === 'object' ? (r.viTri.id || r.viTri.slot || '') : String(r.viTri || '');
       if (p.act === 'khai_mo') {
-        if ((nv.linhThach || 0) < 1000) { toast('Cần 1.000 LT để khai mở Động Phủ!'); return 'khong_tick'; }
-        nv.linhThach -= 1000; d.dongPhu = { slot: r.viTri, ten: dhTenDiaDanh(r, r.viTri), cap: 1 };
-        toast('⛰ Đã lập Động Phủ Độc Hành tại [' + d.dongPhu.ten + ']!');
-            } else if (p.act === 'nang_cap' && d.dongPhu && d.dongPhu.cap < 5) {
+        if (!slCur || slCur.indexOf('slot.') !== 0) { toast('🔒 Chưa xác định tọa độ trên bản đồ để lập động phủ!'); return 'khong_tick'; }
+        var daCoGoc = r.noiChon && r.noiChon[slCur] && r.noiChon[slCur].chuNhan === 'nguoi_choi' && r.noiChon[slCur].dongPhu;
+        if (!daCoGoc) {
+          var chan = (dpM && typeof dpM.lyDoKhongLap === 'function') ? safe(function () { return dpM.lyDoKhongLap(ctx, slCur); }, '') : '';
+          if (chan) { toast('🔒 Không thể khai phủ tại đây: ' + chan); return 'khong_tick'; }
+          if ((nv.linhThach || 0) < 1000) { toast('Cần 1.000 LT để khai mở Động Phủ!'); return 'khong_tick'; }
+          nv.linhThach -= 1000;
+          if (dpM && typeof dpM.lapDongPhu === 'function') {
+            var errLap = safe(function () { return dpM.lapDongPhu(ctx, slCur); }, '');
+            if (typeof errLap === 'string' && errLap) { nv.linhThach += 1000; toast('🔒 ' + errLap); return 'khong_tick'; }
+          }
+        }
+        d.dongPhu = { slot: slCur, ten: dhTenDiaDanh(r, slCur), cap: (d.dongPhu && d.dongPhu.cap) || 1 };
+        if (TT.game && TT.game.store && TT.game.store.setState) safe(function () { TT.game.store.setState(function (st) { return Object.assign({}, st, { run: r }); }); });
+        if (TT.game && TT.game.saveNow) safe(function () { TT.game.saveNow(r); });
+        toast('⛰ Đã khai mở Động Phủ tại [' + d.dongPhu.ten + ']!');
+      } else if (p.act === 'nang_cap' && d.dongPhu && d.dongPhu.cap < 5) {
         var phiUp = 1500 * d.dongPhu.cap;
         if ((nv.linhThach || 0) < phiUp) { toast('Cần ' + num(phiUp) + ' LT nâng cấp Tụ Linh Trận!'); return 'khong_tick'; }
         nv.linhThach -= phiUp; d.dongPhu.cap++; toast('🔮 Nâng cấp Tụ Linh Trận lên Cấp ' + d.dongPhu.cap + '/5!');
@@ -1374,7 +1389,9 @@
     var curBag = 50 + Math.min(450, Math.max(0, Number(nv.oTuiThem) || 0)), pend = nv.pendingEnlightenment, cur = nv.obstacle && nv.obstacle.id;
     var chan = Boolean(cur && !pend && safe(function () { return cc.activeObstacle(nv); }, false));
     var rUt = el('div', 'display:grid;grid-template-columns:1fr 1fr;gap:4px;');
-        var dpObj = getData(TT.state().run).dongPhu;
+            var rCurDp = TT.state().run, dCurDp = getData(rCurDp), ncSlots = Object.keys((rCurDp && rCurDp.noiChon) || {}).filter(function (k) { var v = rCurDp.noiChon[k]; return v && v.chuNhan === 'nguoi_choi' && v.dongPhu; });
+    if (!dCurDp.dongPhu && ncSlots.length) dCurDp.dongPhu = { slot: ncSlots[0], ten: dhTenDiaDanh(rCurDp, ncSlots[0]), cap: 1 };
+    var dpObj = dCurDp.dongPhu;
     var dpBox = el('div', 'padding:7px 8px;background:#f0fdfa;border:1.5px solid #0d9488;border-radius:6px;display:grid;gap:4px;font-size:11px;');
     dpBox.append(el('div', 'font-weight:700;color:#0f766e;', '⛰ ĐỘNG PHỦ ĐỘC HÀNH & TỤ LINH TRẬN'),
       el('div', 'color:#134e4a;', dpObj ? ('• Tọa lạc: [' + dpObj.ten + '] · Tụ Linh Trận Cấp ' + dpObj.cap + '/5 (+' + (dpObj.cap * 3) + '% Đột phá)') : '• Chưa lập động phủ riêng (Lập động phủ giúp tăng tỷ lệ đột phá).'),
@@ -2322,8 +2339,13 @@
         todo100.forEach(function (t) { boxTodo.append(el('div', 'color:#1e293b;', t)); });
         b1.append(boxTodo);
       }
-      var havens = TT.content && TT.content.havens ? Array.from(TT.content.havens.values()) : new Array(), hv0 = havens.slice().shift();
-      if (missPct > 0 && hv0 && (hv0.slot || hv0.vi_tri)) b1.append(btn('📍 Chỉ Đường Tới Phúc Địa [' + (hv0.ten || 'Linh Mạch') + '] (Tăng Linh Khí)', function () { if (WIN) { WIN.remove(); WIN = null; } safe(function () { TT.hud.setState(function (s) { return { bayToi: { slot: hv0.slot || hv0.vi_tri, n: ((s && s.bayToi && s.bayToi.n) || 0) + 1 }, guide: { slot: hv0.slot || hv0.vi_tri, label: hv0.ten || 'Phúc Địa' } }; }); }); }, false));
+            var ctxW = safe(function () { return TT.game.readCtx().world; }, null), wSlots = (ctxW && Array.isArray(ctxW.slots)) ? ctxW.slots : new Array();
+      var havens = TT.content && TT.content.havens ? Array.from(TT.content.havens.values()) : new Array(), hv0 = havens.slice().shift(), hvSlot = '';
+      if (hv0 && wSlots.length) {
+        var slFound = wSlots.find(function (s) { return s && (s.dia_danh === hv0.neo || (Array.isArray(hv0.cua) && hv0.cua.indexOf(s.dia_danh) !== -1)); });
+        if (slFound && slFound.id) hvSlot = slFound.id;
+      }
+      if (missPct > 0 && hvSlot && hvSlot.indexOf('slot.') === 0) b1.append(btn('📍 Chỉ Đường Tới Phúc Địa [' + (hv0.ten || 'Linh Mạch') + '] (Tăng Linh Khí)', function () { if (WIN) { WIN.remove(); WIN = null; } safe(function () { TT.hud.setState(function (s) { return { bayToi: { slot: hvSlot, n: ((s && s.bayToi && s.bayToi.n) || 0) + 1 }, guide: { slot: hvSlot, label: hv0.ten || 'Phúc Địa' } }; }); }); }, false));
         var tenBac = { ha: 'Hạ phẩm', trung: 'Trung phẩm', thuong: 'Thượng phẩm', hoan_my: 'Hoàn Mỹ' }, bLow = (cb && cb.pham && cb.pham.slice().shift()) || 'trung', bHigh = (cb && cb.pham && cb.pham.slice().pop()) || 'thuong';
       var bPm = el('div', 'padding:8px;background:#faf5ff;border:1.5px solid #9333ea;border-radius:6px;display:grid;gap:4px;font-size:11px;');
       bPm.append(el('div', 'font-weight:700;color:#6b21a8;', '👑 QUÉT PHẨM CẤP: ' + (tenBac[bLow] || 'Trung') + ' → ' + (tenBac[bHigh] || 'Thượng') + ' (20% +1 bậc · 60% chuẩn · 20% -1 bậc)'));
