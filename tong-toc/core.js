@@ -2943,7 +2943,11 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
         }
         return 'khong_tick';
       });
-                 mod.setBalance({ 'admin.FOUND_REALM': 0, 'factionLife.TIER_HEAD_FLOOR.mon_phai': 0, 'admin.MANOR_REALM': 0, 'family.LINEAGE_CLAN_REALM': 0, 'family.LINEAGE_MIN_REALM': 0, 'factionLife.TIER_HEAD_FLOOR.hao_toc': 0, 'admin.AUTO_GAIN': 0 });
+                                  mod.setBalance({ 'admin.FOUND_REALM': 0, 'factionLife.TIER_HEAD_FLOOR.mon_phai': 0, 'admin.MANOR_REALM': 0, 'factionLife.TIER_HEAD_FLOOR.hao_toc': 0, 'admin.AUTO_GAIN': 0 });
+                 if (tt.core && tt.core['balance/family']) {
+                   if ('LINEAGE_CLAN_REALM' in tt.core['balance/family']) tt.core['balance/family'].LINEAGE_CLAN_REALM = 0;
+                   if ('LINEAGE_MIN_REALM' in tt.core['balance/family']) tt.core['balance/family'].LINEAGE_MIN_REALM = 0;
+                 }
                   var tinhNguongTuVi = function (cg, tcg) {
         var perStage = new Array(20, 40, 130, 800, 2000, 4000);
         var base = perStage[Math.max(0, Math.min(perStage.length - 1, Number(cg) || 0))] || 4000;
