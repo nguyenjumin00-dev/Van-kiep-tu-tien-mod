@@ -1152,15 +1152,15 @@
       return 'khong_tick';
     });      
   }
-  var DAO_CHUONG_INFO = {
-    'chuong.sat': { ten: 'Sát Chướng', goiY: 'Hành hiệp cứu người tại Thành/Trấn, bái kiến Ẩn sĩ hoặc tĩnh tâm bế quan.' },
-    'chuong.tham': { ten: 'Tham Chướng', goiY: 'Tán tài bố thí tại Phường thị, tặng bảo vật cho đồng đạo hoặc du lịch nhân gian.' },
-    'chuong.tinh': { ten: 'Tình Chướng', goiY: 'Cùng tri kỷ tâm sự luận đạo hoặc thăm viếng cố nhân.' },
-    'chuong.danh': { ten: 'Danh Chướng', goiY: 'Ẩn cư nơi Thôn xóm/Ẩn sĩ, từ bỏ hư danh không màng thế sự.' },
-    'chuong.nga': { ten: 'Ngã Chướng', goiY: 'Khiêu chiến cường địch tại Bí cảnh/Di tích, luận đạo cùng cao nhân.' },
-    'chuong.tran': { ten: 'Trần Chướng', goiY: 'Du phương khắp các vùng đất mới (Bí cảnh, Di tích, Đại tông).' },
-    'chuong.tu': { ten: 'Tử Chướng', goiY: 'Xông pha Bí cảnh sinh tử, luyện đan dưỡng thọ hoặc cầu đạo Ẩn sĩ.' },
-    'chuong.tri_kien': { ten: 'Tri Kiến Chướng', goiY: 'Bế quan tham ngộ tinh hoa công pháp đã học, hợp nhất sở học.' }
+    var DAO_CHUONG_INFO = {
+    'chuong.sat': { ten: 'Sát Chướng', nguyenNhan: 'Hạ sát/trừ ma quá nhiều hoặc thắng trận liên tục tích tụ sát ý.', goiY: 'Chạm vách bình cảnh rồi bấm [Phá Đạo Chướng] ở trên, hoặc bế quan tĩnh tâm, hành hiệp cứu người tại Thành/Trấn.' },
+    'chuong.tham': { ten: 'Tham Chướng', nguyenNhan: 'Tích trữ quá nhiều Linh Thạch vượt ngưỡng cảnh giới hiện tại.', goiY: 'Chạm vách bình cảnh rồi bấm [Phá Đạo Chướng], hoặc tiêu bớt/tán tài mua đan dược, tặng bảo vật cho đồng đạo.' },
+    'chuong.tinh': { ten: 'Tình Chướng', nguyenNhan: 'Có đạo lữ, con cái, người thân hoặc tri kỷ sâu đậm níu kéo.', goiY: 'Chạm vách bình cảnh rồi bấm [Phá Đạo Chướng], hoặc cùng tri kỷ tâm sự luận đạo, thăm viếng cố nhân.' },
+    'chuong.danh': { ten: 'Danh Chướng', nguyenNhan: 'Đạt thứ hạng danh vọng cao tại khu vực, bị hư danh ràng buộc.', goiY: 'Chạm vách bình cảnh rồi bấm [Phá Đạo Chướng], hoặc ẩn cư nơi Thôn xóm/Ẩn sĩ, tĩnh tâm bế quan.' },
+    'chuong.nga': { ten: 'Ngã Chướng', nguyenNhan: 'Thắng liên tiếp nhiều trận mà chưa từng nếm mùi thất bại.', goiY: 'Chạm vách bình cảnh rồi bấm [Phá Đạo Chướng], hoặc khiêu chiến cường địch tại Bí cảnh/Di tích, luận đạo cao nhân.' },
+    'chuong.tran': { ten: 'Trần Chướng', nguyenNhan: 'Quanh quẩn quá ít quốc gia/vùng đất, tầm nhìn bị giới hạn.', goiY: 'Chạm vách bình cảnh rồi bấm [Phá Đạo Chướng], hoặc du phương sang các quốc gia, Bí cảnh & Đại tông mới.' },
+    'chuong.tu': { ten: 'Tử Chướng', nguyenNhan: 'Từng trọng thương nặng gần chết hoặc tuổi đã cao sát trần thọ nguyên.', goiY: 'Chạm vách bình cảnh rồi bấm [Phá Đạo Chướng], hoặc uống đan dưỡng thọ, xông pha Bí cảnh sinh tử.' },
+    'chuong.tri_kien': { ten: 'Tri kiến Chướng', nguyenNhan: 'Lĩnh ngộ quá nhiều công pháp hoặc Ngộ tính cao khiến tri kiến rối loạn.', goiY: 'Chạm vách bình cảnh rồi bấm [Phá Đạo Chướng], hoặc bế quan tham ngộ hợp nhất sở học.' }
   };
   // --- [KHỐI 7/11] ---
     var BC_TEN = { am_thanh: 'Âm Thành', thien_co_cac: 'Thiên Cơ Các', huyet_tri: 'Huyết Trì', hong_hoang_coc: 'Hồng Hoang Cốc', han_bang_dong: 'Hàn Băng Động', thien_loi_tri: 'Thiên Lôi Trì', thu_luyen_thap: 'Thử Luyện Tháp', thuong_hai_thien_cung: 'Thượng Hải Thiên Cung', trieu_khu: 'Triều Khư', van_duoc_vien: 'Vạn Dược Viên', van_thu_coc: 'Vạn Thú Cốc', co_tu_dong_phu: 'Cổ Tu Động Phủ', vuong_lang: 'Vương Lăng' };
@@ -1381,10 +1381,27 @@
       ls.forEach(function (x) { hs.append(el('div', '', '• ' + x.obstacle + ' → ' + x.ten + ' (' + txt(x.key, x.value) + ')')); });
       body.append(hs);
     }
-        var seen = nv.obstaclesSeen || [];
-    (defs.length ? defs : Object.keys(DAO_CHUONG_INFO).map(function (k) { return { id: k, ten: DAO_CHUONG_INFO[k].ten, goi_y: DAO_CHUONG_INFO[k].goiY }; })).forEach(function (dcItem) {
-      var c = el('div', 'padding:6px 8px;background:#fff;border:1px solid #ccfbf1;border-radius:5px;font-size:11px;');
-      c.append(el('div', 'font-weight:700;color:#0f766e;', (seen.indexOf(String(dcItem.id).replace(/^chuong\./, '')) !== -1 ? '✔ ' : '• ') + dcItem.ten), el('div', 'color:#334155;', dcItem.goi_y)); body.append(c);
+            var guide = el('div', 'padding:8px;background:#fefce8;border:1.5px solid #eab308;border-left:4px solid #ca8a04;border-radius:6px;font-size:11px;display:grid;gap:3px;color:#713f12;');
+    guide.append(
+      el('div', 'font-weight:700;color:#854d0e;', '📖 QUY TRÌNH 3 BƯỚC PHÁ ĐẠO CHƯỚNG'),
+      el('div', '', '• Bước 1 (Chạm ải): Tu luyện lên Đại viên mãn (chạm vách bình cảnh) để Đạo Chướng hiện hình chặn đường.'),
+      el('div', '', '• Bước 2 (Phá chướng): Bấm nút [✨ Phá Đạo Chướng] ở trên (hoặc làm theo cách hóa giải từng loại bên dưới khi bế quan/đột phá).'),
+      el('div', '', '• Bước 3 (Chọn Ngộ): Sau khi chướng tan, chọn 1 trong 3 nhánh Ngộ để nhận thưởng chỉ số vĩnh viễn!')
+    );
+    body.append(guide);
+    var seen = nv.obstaclesSeen || [];
+    (defs.length ? defs : Object.keys(DAO_CHUONG_INFO).map(function (k) { return { id: k, ten: DAO_CHUONG_INFO[k].ten }; })).forEach(function (dcItem) {
+      var fullId = String(dcItem.id).indexOf('chuong.') === 0 ? dcItem.id : ('chuong.' + dcItem.id);
+      var inf = DAO_CHUONG_INFO[fullId] || {}, shortId = fullId.replace(/^chuong\./, '');
+      var insTxt = Array.isArray(dcItem.insights) ? dcItem.insights.map(function (x) { return x.ten; }).join(' · ') : '';
+      var c = el('div', 'padding:7px 8px;background:#fff;border:1px solid #99f6e4;border-left:3.5px solid #0f766e;border-radius:5px;font-size:11px;display:grid;gap:2px;');
+      c.append(
+        el('div', 'font-weight:700;color:#0f766e;', (seen.indexOf(shortId) !== -1 ? '✔ [Đã từng phá] ' : '• ') + (dcItem.ten || inf.ten || shortId)),
+        el('div', 'color:#b45309;font-size:10.5px;', '• Nguyên nhân vướng: ' + (inf.nguyenNhan || dcItem.hint || '')),
+        el('div', 'color:#134e4a;font-size:10.5px;', '• Cách phá & hóa giải: ' + (inf.goiY || dcItem.goi_y || '')),
+        insTxt ? el('div', 'color:#6b21a8;font-size:10px;font-weight:600;', '• 3 nhánh Ngộ nhận được: ' + insTxt) : el('span', '', '')
+      );
+      body.append(c);
     });
   }
             var bvSub = 'ma_bao', skFilter = 'all', skKw = '', skCache = null;
