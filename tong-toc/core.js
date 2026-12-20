@@ -3126,15 +3126,22 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
         }
         return 'khong_tick';
       });
-                  mod.setBalance({
+                        mod.setBalance({
         'admin.FOUND_REALM': 0, 'factionLife.TIER_HEAD_FLOOR.mon_phai': 0, 'admin.MANOR_REALM': 0, 'factionLife.TIER_HEAD_FLOOR.hao_toc': 0, 'admin.AUTO_GAIN': 0,
         'social.NPC_PAIR_PER_BEAT': 12, 'social.NPC_FORTUNE_CHANCE': 0.12, 'social.NPC_PRUNE_YEARS': 80, 'social.NEWS_MAX': 80,
         'social.NPC_TRIP_CHANCE.drifter': 0.65, 'social.NPC_TRIP_CHANCE.disciple': 0.55, 'social.NPC_TRIP_CHANCE.friend': 0.45
       });
-                 if (tt.core && tt.core['balance/family']) {
-                   if ('LINEAGE_CLAN_REALM' in tt.core['balance/family']) tt.core['balance/family'].LINEAGE_CLAN_REALM = 0;
-                   if ('LINEAGE_MIN_REALM' in tt.core['balance/family']) tt.core['balance/family'].LINEAGE_MIN_REALM = 0;
-                 }
+      if (tt.core && tt.core['balance/admin']) {
+        var ba = tt.core['balance/admin'];
+        ba.FOUND_REALM = 0;
+        ba.MANOR_REALM = 0;
+        ba.HO_TOC_MIN_REALM = 0;
+        ba.CLAN_FOUND_KIN = 0;
+      }
+      if (tt.core && tt.core['balance/family']) {
+        if ('LINEAGE_CLAN_REALM' in tt.core['balance/family']) tt.core['balance/family'].LINEAGE_CLAN_REALM = 0;
+        if ('LINEAGE_MIN_REALM' in tt.core['balance/family']) tt.core['balance/family'].LINEAGE_MIN_REALM = 0;
+      }
                   var tinhNguongTuVi = function (cg, tcg) {
         var perStage = new Array(20, 40, 130, 800, 2000, 4000);
         var base = perStage[Math.max(0, Math.min(perStage.length - 1, Number(cg) || 0))] || 4000;
