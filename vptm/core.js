@@ -4,9 +4,21 @@
   if (G.__VPTM_CORE && typeof G.__VPTM_CORE.destroy === 'function') {
     try { G.__VPTM_CORE.destroy(); } catch (_) {}
   }
-              var VER = '2.5.1', MOD_ID = 'vptm', TT = null, UNSUB = null;
+                var VER = '2.5.2', MOD_ID = 'vptm', TT = null, UNSUB = null;
+    var TEN_CG = new Array('Phàm Nhân', 'Luyện Khí', 'Trúc Cơ', 'Kết Đan', 'Nguyên Anh', 'Hóa Thần');
+  function cgTen(cg) {
+    var i = Math.max(0, Number(cg) || 0), kr = mod('kernel/realms');
+    if (kr && Array.isArray(kr.CANH_GIOI) && kr.CANH_GIOI[i] && kr.CANH_GIOI[i].ten) return kr.CANH_GIOI[i].ten;
+    return TEN_CG[Math.min(i, TEN_CG.length - 1)] || 'Phàm Nhân';
+  }
   var WORK_IDS = new Array('main_hall', 'gather_array', 'library', 'ward_array', 'site', 'teleport_array');
   var OFFICE_IDS = new Array('law', 'alchemy', 'forge', 'outer_affairs', 'teaching', 'defense');
+  function addTreasury(r, v, ms, delta) {
+    var d = Math.round(Number(delta) || 0);
+    if (!d) return;
+    v.sect.treasury = Math.max(0, (Number(v.sect.treasury) || 0) + d);
+    if (ms && ms.adm) ms.adm.treasury = Math.max(0, (Number(ms.adm.treasury) || 0) + d);
+  }
   var FAB_SVG = '<svg viewBox="0 0 64 64" width="38" height="38" style="pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.7));"><defs><linearGradient id="gGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="50%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs><circle cx="32" cy="32" r="28" fill="none" stroke="url(#gGold)" stroke-width="1.5" stroke-dasharray="4 3"/><polygon points="32,6 54,19 54,45 32,58 10,45 10,19" fill="rgba(69,10,10,.65)" stroke="url(#gGold)" stroke-width="2"/><path d="M16 26 L32 15 L48 26 L44 26 L32 18 L20 26 Z" fill="url(#gGold)"/><path d="M21 31 L43 31 L41 34 L23 34 Z" fill="url(#gGold)"/><path d="M32 12 L34 22 L33 48 L32 53 L31 48 L30 22 Z" fill="#fef9c3"/><path d="M26 24 L38 24 L36 26 L28 26 Z" fill="#f59e0b"/><text x="32" y="45" text-anchor="middle" font-size="7.5" font-weight="900" fill="#fde68a" letter-spacing="0.5">VẠN PHÁP</text></svg>';
   function getAlerts(r, v, ms) {
     if (!r || !v || !v.sect.founded) return 0;
@@ -32,7 +44,12 @@
   };
   var TEN_PC = { phe: 'Phế', vo: 'Vô', kem: 'Kém', pham: 'Phàm', thuong: 'Thường', kha: 'Khá', tot: 'Tốt', thien_tai: 'Thiên Tài', thien_kieu: 'Thiên Kiêu', ha: 'Hạ', trung: 'Trung', hoan_my: 'Hoàn Mỹ' };
   function pcText(pc) { var k = Array.isArray(pc) ? pc[0] : (typeof pc === 'object' && pc ? (pc.id || Object.values(pc)[0]) : pc); return TEN_PC[k] || 'Thường'; }
-  function nguongTv(cg, tcg) { var b = new Array(20, 40, 130, 800, 2000, 4000)[Math.max(0, Math.min(5, Number(cg) || 0))] || 4000; return Math.round(b * (1 + 0.35 * (Number(tcg) || 0))); }
+    function nguongTv(cg, tcg) {
+    var c = Math.max(0, Number(cg) || 0), t = Math.max(0, Number(tcg) || 0), kr = mod('kernel/realms');
+    if (kr && typeof kr.tuViCan === 'function') { var tv = Number(kr.tuViCan(c, t)); if (tv > 0) return Math.round(tv); }
+    var b = new Array(20, 40, 130, 800, 2000, 4000)[Math.min(c, 5)] || 4000;
+    return Math.round(b * (1 + 0.35 * t));
+  }
   function itemImg(id) {
     var df = TT && TT.content && TT.content.items && TT.content.items.get(id);
     var slug = String(id || '').replace(/^item\./, ''), loai = (df && df.loai) || 'khac', ph = Number((df && df.pham_cap) || 1);
@@ -111,24 +128,33 @@
     if (v.vaultLogs.length > 30) v.vaultLogs.length = 30;
   }
   function news(v, txt, slot, nid) { v.news.unshift({ t: v.n, txt: txt, slot: slot || '', nid: nid || '' }); if (v.news.length > 60) v.news.length = 60; }
-  function syncSectCore(r, v) {
+    function syncSectCore(r, v) {
     var ms = mySect(r), s = v.sect;
     if (!ms) return null;
     s.founded = true; s.slot = ms.live.slot || ms.adm.slot || s.slot || r.viTri;
     var tenGoc = ms.live.ten || ms.live.name || ms.adm.ten || ms.adm.name;
-    if (tenGoc) s.name = tenGoc; else if (s.name) { ms.adm.ten = s.name; ms.adm.name = s.name; ms.live.ten = s.name; ms.live.name = s.name; }
+    if (!tenGoc && Array.isArray(ms.live.annals)) {
+      var fAn = ms.live.annals.find(function (a) { return Array.isArray(a) && a[1] === 'founded' && a[2]; });
+      if (fAn) tenGoc = String(fAn[2]) + ' Tông';
+    }
+    if (tenGoc) s.name = tenGoc;
+    if (!s.name) s.name = (s.slot ? tenDat(r, s.slot) : 'Vạn Pháp Tông');
+    ms.adm.ten = s.name; ms.adm.name = s.name; ms.live.ten = s.name; ms.live.name = s.name;
     s.treasury = Math.max(0, Number(ms.adm.treasury != null ? ms.adm.treasury : s.treasury) || 0);
     s.power = Math.max(Number(ms.adm.power) || 0, Number(ms.live.p) || 0, s.power);
     s.def = Math.max(Number(ms.adm.defense) || 0, s.def); s.fame = Math.max(Number(ms.adm.prestige) || 0, s.fame);
-    var npcs = r.npc || {};
+    var npcs = r.npc || {}, seats = ms.seats || {};
     v.members = v.members.filter(function (id) { return alive(npcs[id]); });
-    Object.values(ms.seats || {}).forEach(function (id) { if (typeof id === 'string' && id !== 'player' && alive(npcs[id]) && v.members.indexOf(id) === -1) v.members.push(id); });
+    Object.values(seats).forEach(function (id) { if (typeof id === 'string' && id !== 'player' && alive(npcs[id]) && v.members.indexOf(id) === -1) v.members.push(id); });
     Object.keys(npcs).forEach(function (id) { var n = npcs[id]; if (alive(n) && (n.theLuc === ms.key || n.theLuc === s.slot) && v.members.indexOf(id) === -1) v.members.push(id); });
-        if (ms.adm.offices) Object.keys(ms.adm.offices).forEach(function (ok) { if (ms.adm.offices[ok]) v.staff.chapSu[ok] = ms.adm.offices[ok]; });
+    v.staff.truongLao = Object.keys(seats).filter(function (sk) { return sk.indexOf('elder.') === 0 && alive(npcs[seats[sk]]); }).map(function (sk) { return seats[sk]; });
+    if (seats['core_disciple.0'] && alive(npcs[seats['core_disciple.0']])) v.staff.daiDe = seats['core_disciple.0'];
+    else if (!alive(npcs[v.staff.daiDe])) v.staff.daiDe = '';
+    if (ms.adm.offices) Object.keys(ms.adm.offices).forEach(function (ok) { if (ms.adm.offices[ok]) v.staff.chapSu[ok] = ms.adm.offices[ok]; });
     var away = new Set(v.hunts.map(function (x) { return x.nid; }));
     v.members.forEach(function (id) {
       var n = npcs[id]; if (!alive(n) || away.has(id) || n._lapGiaToc) return;
-            if (n.chuaGap) delete n.chuaGap;
+      if (n.chuaGap) delete n.chuaGap;
       n.haoCam = Math.max(20, Number(n.haoCam) || 0);
       if (s.slot) { n.oHienTai = s.slot; n.noiGap = s.slot; n.noiO = s.slot; n.que = s.slot; n.namCapNhat = Number(r.nam) || n.namCapNhat; }
     });
@@ -211,16 +237,16 @@
       v.lawLogs.unshift({ nam: nam, txt: msgL }); if (v.lawLogs.length > 25) v.lawLogs.length = 25; news(v, msgL);
     }
   }
-  function stepWarAndSect(wCtx, r, v, rnd) {
+    function stepWarAndSect(wCtx, r, v, rnd) {
+    var namNow = Math.floor(Number(r.nam) || 1000), ms = syncSectCore(r, v);
     var fKeys = Object.keys(r.factionLive || {}).filter(function (k) { return k.indexOf('royal:') !== 0; });
     if (rnd() < 0.35 && fKeys.length >= 2) {
       var fa = fKeys[Math.floor(rnd() * fKeys.length)], fb = fKeys[Math.floor(rnd() * fKeys.length)];
-            if (fa !== fb && (!ms || (fa !== ms.key && fb !== ms.key))) {
+      if (fa !== fb && (!ms || (fa !== ms.key && fb !== ms.key))) {
         var lvNpc = rnd() < 0.15 ? 4 : (rnd() < 0.35 ? 3 : (rnd() < 0.65 ? 2 : 1));
         runSectWarBo5(wCtx, r, v, fa, fb, lvNpc, rnd);
       }
     }
-            var namNow = Math.floor(Number(r.nam) || 1000), ms = syncSectCore(r, v);
     stepWorldAndProtector(wCtx, r, v, ms, namNow, rnd);
     var s = v.sect; if (!s.founded) return;
     stepAutoWorks(wCtx, r, v, ms);
@@ -488,13 +514,13 @@
     var tWin = atkWin ? tA : tB, tLose = atkWin ? tB : tA;
     var lossTxt = applyLoss(ctx, r, v, loseId, atkWin ? loseB : loseA, cfg, lastWin, rnd);
     var lossWinTxt = applyLoss(ctx, r, v, winId, (atkWin ? loseA : loseB).slice(0, 1), { dead: cfg.dead * 0.3, crip: 0, inj: cfg.inj * 0.5 }, '', rnd);
-    var isMeWin = ms && winId === ms.key, isMeLose = ms && loseId === ms.key;
+        var isMeWin = ms && winId === ms.key, isMeLose = ms && loseId === ms.key;
     var wAdm = r.admin && r.admin[winId], lAdm = r.admin && r.admin[loseId];
     var loot = Math.max(300, Math.round(((lAdm && lAdm.treasury) || (isMeLose ? v.sect.treasury : 2000)) * cfg.loot));
-    if (lAdm) lAdm.treasury = Math.max(0, (lAdm.treasury || 0) - loot);
-    if (wAdm) wAdm.treasury = (wAdm.treasury || 0) + loot;
-    if (isMeLose) { v.sect.treasury = Math.max(0, v.sect.treasury - loot); v.sect.power = Math.max(10, v.sect.power - cfg.stat); v.sect.def = Math.max(5, v.sect.def - Math.round(cfg.stat * 0.6)); v.sect.fame = Math.max(0, v.sect.fame - cfg.stat); if (lv >= 3 && v.sect.tier > 1) v.sect.tier--; }
-    if (isMeWin) { v.sect.treasury += loot; v.sect.power += Math.round(cfg.stat * 0.8); v.sect.fame += cfg.stat; }
+    if (isMeLose) { addTreasury(r, v, ms, -loot); v.sect.power = Math.max(10, v.sect.power - cfg.stat); v.sect.def = Math.max(5, v.sect.def - Math.round(cfg.stat * 0.6)); v.sect.fame = Math.max(0, v.sect.fame - cfg.stat); if (lv >= 3 && v.sect.tier > 1) v.sect.tier--; }
+    else if (lAdm) lAdm.treasury = Math.max(0, (lAdm.treasury || 0) - loot);
+    if (isMeWin) { addTreasury(r, v, ms, loot); v.sect.power += Math.round(cfg.stat * 0.8); v.sect.fame += cfg.stat; }
+    else if (wAdm) wAdm.treasury = (wAdm.treasury || 0) + loot;
     if (fl[loseId]) fl[loseId].p = Math.max(5, (Number(fl[loseId].p) || 50) - cfg.stat);
     if (fl[winId]) fl[winId].p = (Number(fl[winId].p) || 50) + Math.round(cfg.stat * 0.6);
     var snMsg = '';
@@ -544,7 +570,8 @@
       }).filter(Boolean);
       v.msg = 'Soi toàn lục: ' + v.scan.length + ' linh sơn (' + v.scan.filter(function (x) { return x.isTd; }).length + ' Thánh Địa).';
     }
-        else if (op === 'found') {
+            else if (op === 'found') {
+      if (syncSectCore(r, v)) { v.msg = '⛩️ Bạn đã lập tông môn rồi!'; return 'khong_tick'; }
       if (args.slot && r.viTri !== args.slot) {
         r.viTri = args.slot; call(mod('world/suong'), 'moSuongQuanh', r, args.slot, 25);
         v.msg = 'Đã tới ' + tenDat(r, args.slot) + ', bấm Khai Phái lần nữa!'; return 'khong_tick';
@@ -556,7 +583,15 @@
       s.founded = true; s.name = tenT; s.slot = r.viTri; syncSectCore(r, v);
       news(v, '⛩️ [' + tenT + '] chính thức khai sơn lập phái tại ' + tenDat(r, r.viTri) + '!', r.viTri); v.msg = 'Khai sơn lập phái thành công!';
     }
-   else if (op === 'rename' && s.founded && args.name) { s.name = String(args.name).trim().slice(0, 18); v.msg = 'Đã đổi tên thành ' + s.name; }
+    else if (op === 'rename' && s.founded && args.name) {
+      var tenMoi = String(args.name).trim().slice(0, 18);
+      if (tenMoi) {
+        s.name = tenMoi;
+        var msRn = mySect(r);
+        if (msRn) { msRn.adm.ten = tenMoi; msRn.adm.name = tenMoi; msRn.live.ten = tenMoi; msRn.live.name = tenMoi; }
+        v.msg = '✏️ Đã đổi tên tông môn thành ' + tenMoi;
+      }
+    }
         else if (op === 'deposit' && amt > 0 && (nv.linhThach || 0) >= amt) {
       var msD = syncSectCore(r, v); nv.linhThach -= amt; s.treasury += amt; if (msD) msD.adm.treasury = (msD.adm.treasury || 0) + amt; v.msg = 'Đã nạp ' + fmt(amt) + ' LT.';
     } else if (op === 'withdraw' && amt > 0 && s.treasury >= amt) {
@@ -602,13 +637,23 @@
       s.treasury -= phiT; if (msT) msT.adm.treasury = Math.max(0, (msT.adm.treasury || 0) - phiT);
       n._lastTeach = yrT; n.tuVi = (Number(n.tuVi) || 0) + congTv; call(mod('character/npc_life'), 'syncNpc', ctx, args.id);
       v.msg = '⚡ Truyền công cho ' + nm(n) + ' (-' + fmt(phiT) + ' LT, +' + congTv + ' Tu vi)!';
-    } else if (op === 'appoint' && args.id && alive(n)) {
-      var msAp = syncSectCore(r, v); v.staff.truongLao = v.staff.truongLao.filter(function (x) { return x !== args.id; }); if (v.staff.daiDe === args.id) v.staff.daiDe = '';
-      if (args.role === 'truongLao' && v.staff.truongLao.length < 9) {
-        v.staff.truongLao.push(args.id);
-        if (msAp) { var stAp = r.factionSeats[msAp.key] || (r.factionSeats[msAp.key] = {}), iE = 0; while (stAp['elder.' + iE]) iE++; stAp['elder.' + iE] = args.id; n.factionRank = 'elder'; n.seat = 'elder.' + iE; }
-      } else if (args.role === 'daiDe') v.staff.daiDe = args.id;
-      v.msg = '👑 Đã phong Trưởng Lão cho ' + nm(n) + '!';
+        } else if (op === 'appoint' && args.id && alive(n)) {
+      var msAp = syncSectCore(r, v), stAp = msAp ? (r.factionSeats[msAp.key] || (r.factionSeats[msAp.key] = {})) : null;
+      if (args.role === 'truongLao') {
+        if (v.staff.truongLao.length >= 9) { v.msg = '🔒 Đã đủ 9 vị trí Trưởng Lão!'; return 'khong_tick'; }
+        if (stAp) {
+          Object.keys(stAp).forEach(function (sk) { if (stAp[sk] === args.id) delete stAp[sk]; });
+          var iE = 0; while (stAp['elder.' + iE] && iE < 9) iE++;
+          if (iE < 9) { stAp['elder.' + iE] = args.id; n.factionRank = 'elder'; n.seat = 'elder.' + iE; }
+        }
+        syncSectCore(r, v); v.msg = '👑 Đã phong Trưởng Lão cho ' + nm(n) + '!';
+      } else if (args.role === 'daiDe') {
+        if (stAp) {
+          Object.keys(stAp).forEach(function (sk) { if (stAp[sk] === args.id) delete stAp[sk]; });
+          stAp['core_disciple.0'] = args.id; n.factionRank = 'core_disciple'; n.seat = 'core_disciple.0';
+        }
+        v.staff.daiDe = args.id; syncSectCore(r, v); v.msg = '⚔ Đã phong Đại Đệ Tử cho ' + nm(n) + '!';
+      }
     }
      else if (op === 'put' && args.id && nv.tuiDo && nv.tuiDo[args.id] > 0) { nv.tuiDo[args.id]--; if (nv.tuiDo[args.id] <= 0) delete nv.tuiDo[args.id]; vaultAdd(v, args.id, 1, /kiem|giap|bao/i.test(args.id), 60); logVault(r, v, '🎁 Cất 1x [' + tenVat(args.id) + '] vào Bảo Khố.'); v.msg = 'Đã cất vào Bảo Khố.'; }
     else if (op === 'take' && args.id) { var itT = v.vault.find(function (x) { return x.id === args.id && x.qty > 0; }); if (itT) { itT.qty--; call(mod('character/tui_do'), 'nhanVaoTui', ctx, args.id, 1, 'mod'); v.vault = v.vault.filter(function (x) { return x.qty > 0; }); logVault(r, v, '📦 Rút 1x [' + tenVat(args.id) + '] về hành trang.'); v.msg = 'Đã rút 1 món về túi.'; } }
@@ -687,8 +732,7 @@
     } else if (op === 'watch') { v.msg = watchFight(ctx, r); }
     return 'khong_tick';
   }
-      var U = { open: false, tab: 0, cg: 2, sel: {}, mini: false }, root = null, fab = null, miniBar = null, body = null, tabsEl = null, statEl = null;
-  var TEN_CG = new Array('Phàm Nhân', 'Luyện Khí', 'Trúc Cơ', 'Kết Đan', 'Nguyên Anh', 'Hóa Thần', 'Luyện Hư');
+        var U = { open: false, tab: 0, cg: 2, sel: {}, mini: false }, root = null, fab = null, miniBar = null, body = null, tabsEl = null, statEl = null;
   function el(t, css, txt) { var e = document.createElement(t); if (css) e.style.cssText = css; if (txt !== undefined) e.textContent = txt; return e; }
   function b(txt, fn, pri) { var bt = el('button', 'padding:6px 8px;border:1px solid ' + (pri ? '#d4af37' : '#8c6239') + ';border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;touch-action:manipulation;box-shadow:0 1px 3px rgba(0,0,0,.15);background:' + (pri ? 'linear-gradient(180deg,#8a2b1d,#5c160e);color:#fef3c7;' : 'rgba(255,250,240,.92);color:#5c160e;'), txt); bt.onclick = function () { fn(); }; return bt; }
   function card(tit, sub, actEl) {
@@ -738,7 +782,9 @@
         var q = CHAP[v.quest.ch - 1];
                 var hqQuoc = QUOC_5.filter(function (q) { return ms && getProtector(r, q) === ms.key; }).map(function (q) { return TEN_QUOC[q]; });
         var subT = 'Thế lực: ' + fmt(s.power) + ' · Phòng thủ: ' + fmt(s.def) + ' · Uy danh: ' + fmt(s.fame) + (hqQuoc.length ? (' · 👑 Hộ Quốc: ' + hqQuoc.join(', ')) : '');
-        body.appendChild(card('⛩️ ' + s.name + ' (' + '★'.repeat(s.tier) + ')', subT, b(U.mini ? '📊 Mini HUD: BẬT' : '📊 Mini HUD: TẮT', function () { U.mini = !U.mini; render(); }, U.mini)));
+                var rTop = el('div', 'display:flex;flex-direction:column;gap:4px;', '');
+        rTop.append(b(U.mini ? '📊 Mini HUD: BẬT' : '📊 Mini HUD: TẮT', function () { U.mini = !U.mini; render(); }, U.mini), b('✏️ Đổi Tên', function () { var t = prompt('Nhập tên mới cho Tông Môn:', s.name); if (t && t.trim()) act({ op: 'rename', name: t.trim() }); }));
+        body.appendChild(card('⛩️ ' + s.name + ' (' + '★'.repeat(s.tier) + ')', subT, rTop));
         var rAct = el('div', 'display:grid;grid-template-columns:repeat(3,1fr);gap:4px;', '');
         rAct.append(b('💰 Nạp 1k LT', function () { act({ op: 'deposit', amt: 1000 }); }), b('📦 Rút 1k LT', function () { act({ op: 'withdraw', amt: 1000 }); }), b('⬆ Thăng Phẩm', function () { act({ op: 'upgrade' }); }, true));
         body.append(rAct);
