@@ -7,7 +7,7 @@
             var TT = null, MOD = null, WIN = null, FAB = null;
   var lastValidRunSnapshot = null, lastSnapshotNam = -1;
              var MOD_ID = 'thien_dao_tong_toc';
-            var MOD_VER = '4.3.0';
+            var MOD_VER = '4.3.1';
   function chayChuKyNamGlobal() {
     if (!TT || typeof TT.state !== 'function') return;
     var r = safe(function () { return TT.state().run; }, null);
@@ -2164,16 +2164,18 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
       }
     });
   }
-        function layDanhSachSlotHopLe() {
+                function layDanhSachSlotHopLe() {
     var w = safe(function () { return TT.game.readCtx().world; }, null), r = safe(function () { return TT.state().run; }, null);
-    var arr = (w && Array.isArray(w.slots)) ? w.slots : ((TT.map && Array.isArray(TT.map.slots)) ? TT.map.slots : []);
+    var arr = (w && Array.isArray(w.slots)) ? w.slots : ((TT.map && Array.isArray(TT.map.slots)) ? TT.map.slots : new Array());
     var out = arr.map(function (x) { return typeof x === 'string' ? x : (x && x.id); }).filter(function (id) { return typeof id === 'string' && id.indexOf('slot.') === 0; });
     if (!out.length && r && r.noiChon) out = Object.keys(r.noiChon).filter(function (id) { return id.indexOf('slot.') === 0; });
     if (r && out.length) {
       if (!r.viTri || String(r.viTri).indexOf('slot.') !== 0) r.viTri = out[0];
-      Object.keys(r.npc || {}).forEach(function (k) {
-        var n = r.npc[k]; if (!n) return;
-        ['oHienTai', 'noiGap', 'noiO', 'que'].forEach(function (f) { if (n[f] && String(n[f]).indexOf('slot.') !== 0) n[f] = r.viTri; });
+      Object.keys(r.npc || new Object()).forEach(function (k) {
+        var n = r.npc[k]; if (!n || n.song === false) return;
+        if (!n.oHienTai || String(n.oHienTai).indexOf('slot.') !== 0) n.oHienTai = r.viTri;
+        if (!n.noiGap || String(n.noiGap).indexOf('slot.') !== 0) n.noiGap = n.oHienTai;
+        new Array('noiO', 'que').forEach(function (f) { if (n[f] && String(n[f]).indexOf('slot.') !== 0) n[f] = r.viTri; });
       });
     }
     return out;
@@ -3106,7 +3108,7 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
     id: MOD_ID, name: 'Thiên Đạo : Tông Môn & Gia Tộc', version: MOD_VER, author: 'Thiên Đạo', apiVersion: 1,
                         boot: function (tt, mod) {
       TT = tt; MOD = mod;
-      if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype._tdSafeArc) {
+            if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype._tdSafeArc) {
         CanvasRenderingContext2D.prototype._tdSafeArc = true;
         var origArc = CanvasRenderingContext2D.prototype.arc;
         CanvasRenderingContext2D.prototype.arc = function (x, y, r, sAngle, eAngle, ccw) {
@@ -3114,6 +3116,25 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
           return origArc.call(this, x, y, r, sAngle, eAngle, ccw);
         };
       }
+      safe(function () {
+        var w0 = tt.game && tt.game.readCtx && tt.game.readCtx().world, wp = w0 && Object.getPrototypeOf(w0);
+        if (wp && !wp._tdSafeSlot) {
+          wp._tdSafeSlot = true;
+          new Array('slot', 'info').forEach(function (fn) {
+            if (typeof wp[fn] === 'function') {
+              var origW = wp[fn];
+              wp[fn] = function (sid) {
+                if (!sid || typeof sid !== 'string' || sid.indexOf('slot.') !== 0) {
+                  var rW = tt.state && tt.state().run;
+                  sid = (rW && typeof rW.viTri === 'string' && rW.viTri.indexOf('slot.') === 0) ? rW.viTri : 'slot.0001';
+                }
+                return origW.apply(this, new Array(sid));
+              };
+            }
+          });
+        }
+        layDanhSachSlotHopLe();
+      });
       registerTongMonActions(mod); registerGiaTocActions(mod); registerBaoKhoActions(mod);
       if (typeof registerThienHaActions === 'function') registerThienHaActions(mod);
       // [Sửa] registerThienHaActions không được định nghĩa ở đâu trong file nên boot bị ReferenceError ngay dòng này
