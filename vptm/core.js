@@ -4,7 +4,7 @@
   if (G.__VPTM_CORE && typeof G.__VPTM_CORE.destroy === 'function') {
     try { G.__VPTM_CORE.destroy(); } catch (_) {}
   }
-              var VER = '2.5.0', MOD_ID = 'vptm', TT = null, UNSUB = null;
+              var VER = '2.5.1', MOD_ID = 'vptm', TT = null, UNSUB = null;
   var WORK_IDS = new Array('main_hall', 'gather_array', 'library', 'ward_array', 'site', 'teleport_array');
   var OFFICE_IDS = new Array('law', 'alchemy', 'forge', 'outer_affairs', 'teaching', 'defense');
   var FAB_SVG = '<svg viewBox="0 0 64 64" width="38" height="38" style="pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.7));"><defs><linearGradient id="gGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="50%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs><circle cx="32" cy="32" r="28" fill="none" stroke="url(#gGold)" stroke-width="1.5" stroke-dasharray="4 3"/><polygon points="32,6 54,19 54,45 32,58 10,45 10,19" fill="rgba(69,10,10,.65)" stroke="url(#gGold)" stroke-width="2"/><path d="M16 26 L32 15 L48 26 L44 26 L32 18 L20 26 Z" fill="url(#gGold)"/><path d="M21 31 L43 31 L41 34 L23 34 Z" fill="url(#gGold)"/><path d="M32 12 L34 22 L33 48 L32 53 L31 48 L30 22 Z" fill="#fef9c3"/><path d="M26 24 L38 24 L36 26 L28 26 Z" fill="#f59e0b"/><text x="32" y="45" text-anchor="middle" font-size="7.5" font-weight="900" fill="#fde68a" letter-spacing="0.5">VẠN PHÁP</text></svg>';
@@ -910,5 +910,7 @@
         if (!UNSUB && TT.subscribe) UNSUB = TT.subscribe(function () { updateHudBadges(); if (U.open) render(); });
   }
   function destroy() { if (UNSUB) UNSUB(); if (fab) fab.remove(); if (miniBar) miniBar.remove(); if (root) root.remove(); fab = miniBar = root = UNSUB = null; }
-  G.__VPTM_CORE = { version: VER, init: init, destroy: destroy, onTick: onTick, onAction: onAction, btBonus: btBonus };
+    G.__VPTM_CORE = { version: VER, init: init, destroy: destroy, onTick: onTick, onAction: onAction, btBonus: btBonus };
+  var autoBoot = function () { var t = G.tuTien || G.TT || G.tt; if (t && document.body) init(t); else setTimeout(autoBoot, 150); };
+  autoBoot();
 })(typeof globalThis !== 'undefined' ? globalThis : window);
