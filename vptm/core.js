@@ -932,17 +932,22 @@
     fab.addEventListener('pointerup', function (e) { if (!drag || e.pointerId !== drag.id) return; var m = drag.moved; drag = null; if (m) { try { localStorage.setItem('mod:vptm:fab', JSON.stringify(pos)); } catch (_) {} } else { U.open = !U.open; render(); } });
     document.body.appendChild(fab);
   }
-    function init(tt) {
+      var _scalePatched = false;
+  function init(tt) {
     TT = tt || TT; if (!TT || !document.body) return;
     var wf = mod('world/faction');
-    if (wf && typeof wf.computeScale === 'function' && !wf._vptmScale) {
-      wf._vptmScale = true; var origSc = wf.computeScale;
-      wf.computeScale = function (e, n) {
-        var res = origSc.apply(this, arguments), rS = e && e.run, mS = mySect(rS);
-        if (!res || !mS || (n !== mS.key && n !== mS.adm.slot)) return res;
-        return Object.assign({}, res, { elder: Math.max(Number(res.elder) || 0, 9), coreDisciple: Math.max(Number(res.coreDisciple) || 0, 18), inner: Math.max(Number(res.inner) || 0, 16) });
-      };
+    if (wf && typeof wf.computeScale === 'function' && !_scalePatched) {
+      _scalePatched = true;
+      try {
+        var origSc = wf.computeScale;
+        wf.computeScale = function (e, n) {
+          var res = origSc.apply(this, arguments), rS = e && e.run, mS = mySect(rS);
+          if (!res || !mS || (n !== mS.key && n !== mS.adm.slot)) return res;
+          return Object.assign({}, res, { elder: Math.max(Number(res.elder) || 0, 9), coreDisciple: Math.max(Number(res.coreDisciple) || 0, 18), inner: Math.max(Number(res.inner) || 0, 16) });
+        };
+      } catch (_) {}
     }
+
     mountFab();
     if (!root) {
       root = el('div', 'position:fixed;left:8px;right:8px;top:max(54px,env(safe-area-inset-top));bottom:62px;max-width:640px;margin:auto;z-index:2147482300;background:rgba(253,246,231,0.88);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#2b1d12;border:2px solid #b45309;border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.55),inset 0 0 0 1.5px #d4af37;display:none;flex-direction:column;font-family:"Noto Serif",Georgia,serif;overflow:hidden;', '');
