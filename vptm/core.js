@@ -4,7 +4,7 @@
   if (G.__VPTM_CORE && typeof G.__VPTM_CORE.destroy === 'function') {
     try { G.__VPTM_CORE.destroy(); } catch (_) {}
   }
-            var VER = '2.1.0', MOD_ID = 'vptm', TT = null, UNSUB = null;
+            var VER = '2.1.1', MOD_ID = 'vptm', TT = null, UNSUB = null;
   var WORK_IDS = new Array('main_hall', 'gather_array', 'library', 'ward_array', 'site', 'teleport_array');
   var OFFICE_IDS = new Array('law', 'alchemy', 'forge', 'outer_affairs', 'teaching', 'defense');
   var BAC_EXP = new Array(0, 40, 120, 300, 600);
@@ -102,7 +102,13 @@
     v.members = v.members.filter(function (id) { return alive(npcs[id]); });
     Object.values(ms.seats || {}).forEach(function (id) { if (typeof id === 'string' && id !== 'player' && alive(npcs[id]) && v.members.indexOf(id) === -1) v.members.push(id); });
     Object.keys(npcs).forEach(function (id) { var n = npcs[id]; if (alive(n) && (n.theLuc === ms.key || n.theLuc === s.slot) && v.members.indexOf(id) === -1) v.members.push(id); });
-    if (ms.adm.offices) Object.keys(ms.adm.offices).forEach(function (ok) { if (ms.adm.offices[ok]) v.staff.chapSu[ok] = ms.adm.offices[ok]; });
+        if (ms.adm.offices) Object.keys(ms.adm.offices).forEach(function (ok) { if (ms.adm.offices[ok]) v.staff.chapSu[ok] = ms.adm.offices[ok]; });
+    var away = new Set(v.hunts.map(function (x) { return x.nid; }));
+    v.members.forEach(function (id) {
+      var n = npcs[id]; if (!alive(n) || away.has(id) || n._lapGiaToc) return;
+      if (n.chuaGap) delete n.chuaGap;
+      if (s.slot) { n.oHienTai = s.slot; n.noiGap = s.slot; n.noiO = s.slot; }
+    });
     return ms;
   }
   function pushReq(v, nam, npcTen, ngheTen, lyDo, goiYId) {
