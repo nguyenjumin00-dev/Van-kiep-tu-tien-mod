@@ -4,7 +4,7 @@
   if (G.__VPTM_CORE && typeof G.__VPTM_CORE.destroy === 'function') {
     try { G.__VPTM_CORE.destroy(); } catch (_) {}
   }
- var VER = '2.5.3', MOD_ID = 'vptm', TT = null, UNSUB = null;
+  var VER = '2.5.4', MOD_ID = 'vptm', TT = null, UNSUB = null;
     var TEN_CG = new Array('Phàm Nhân', 'Luyện Khí', 'Trúc Cơ', 'Kết Đan', 'Nguyên Anh', 'Hóa Thần');
     var TIEU_CG = new Array('Sơ kỳ', 'Trung kỳ', 'Hậu kỳ', 'Đại viên mãn');
   function cgTen(cg, tcg) {
@@ -1148,9 +1148,12 @@
       }
     }
   }
-  function mountFab() {
-    if (!document.body || fab) return;
-        fab = el('button', 'position:fixed;z-index:2147482200;width:50px;height:50px;padding:0;border-radius:50%;border:2px solid #fbbf24;background:radial-gradient(circle at 30% 30%,#991b1b,#290606);color:#fde68a;display:grid;place-items:center;box-shadow:0 0 14px rgba(251,191,36,.45),0 6px 16px rgba(0,0,0,.75),inset 0 0 0 1.5px #d4af37;touch-action:none;user-select:none;cursor:pointer;', '');
+    function mountFab() {
+    if (!document.body) return;
+    if (fab && !document.body.contains(fab)) fab = null;
+    if (miniBar && !document.body.contains(miniBar)) miniBar = null;
+    if (fab) return;
+    fab = el('button', 'position:fixed;z-index:2147482200;width:50px;height:50px;padding:0;border-radius:50%;border:2px solid #fbbf24;background:radial-gradient(circle at 30% 30%,#991b1b,#290606);color:#fde68a;display:grid;place-items:center;box-shadow:0 0 14px rgba(251,191,36,.45),0 6px 16px rgba(0,0,0,.75),inset 0 0 0 1.5px #d4af37;touch-action:none;user-select:none;cursor:pointer;', '');
     fab.innerHTML = FAB_SVG;
     if (!miniBar) {
       miniBar = el('div', 'position:fixed;z-index:2147482190;left:50%;transform:translateX(-50%);top:max(6px,env(safe-area-inset-top));padding:4px 10px;border-radius:99px;border:1.5px solid #d4af37;background:rgba(41,29,22,0.88);backdrop-filter:blur(6px);color:#fef3c7;font-size:10.5px;display:none;align-items:center;gap:8px;box-shadow:0 3px 10px rgba(0,0,0,.45);cursor:pointer;', '');
@@ -1166,9 +1169,10 @@
     fab.addEventListener('pointerup', function (e) { if (!drag || e.pointerId !== drag.id) return; var m = drag.moved; drag = null; if (m) { try { localStorage.setItem('mod:vptm:fab', JSON.stringify(pos)); } catch (_) {} } else { U.open = !U.open; render(); } });
     document.body.appendChild(fab);
   }
-      var _scalePatched = false;
+  var _scalePatched = false;
   function init(tt) {
-    TT = tt || TT; if (!TT || !document.body) return;
+    TT = tt || TT || G.__VPTM_TT; if (!TT || !document.body) return;
+    G.__VPTM_TT = TT;
     var wf = mod('world/faction');
     if (wf && typeof wf.computeScale === 'function' && !_scalePatched) {
       _scalePatched = true;
@@ -1196,6 +1200,10 @@
   }
   function destroy() { if (UNSUB) UNSUB(); if (fab) fab.remove(); if (miniBar) miniBar.remove(); if (root) root.remove(); fab = miniBar = root = UNSUB = null; }
     G.__VPTM_CORE = { version: VER, init: init, destroy: destroy, onTick: onTick, onAction: onAction, btBonus: btBonus };
-  var autoBoot = function () { var t = G.tuTien || G.TT || G.tt; if (t && document.body) init(t); else setTimeout(autoBoot, 150); };
+    var autoBoot = function () {
+    if (document.body && !fab) mountFab();
+    var t = G.tuTien || G.TT || G.tt || G.__VPTM_TT;
+    if (t && document.body) init(t); else setTimeout(autoBoot, 200);
+  };
   autoBoot();
 })(typeof globalThis !== 'undefined' ? globalThis : window);
