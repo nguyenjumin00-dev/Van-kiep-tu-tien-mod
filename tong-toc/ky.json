@@ -1,4 +1,4 @@
 {
-  "ver": "4.3.1",
-  "note": "Vá lỗi Không có slot undefined khi trò chuyện với NPC ngẫu nhiên & đồng bộ vị trí toàn bộ NPC."
+  "ver": "4.3.2",
+  "note": "Bản v4.3.2: Vá tận gốc lỗi Không có slot bằng cách kiểm tra trực tiếp World.prototype.slotById, hợp nhất chu kỳ năm về 1 luồng chuẩn và tối ưu phản hồi nút bấm trên Mobile."
 }
