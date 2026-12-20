@@ -1,4 +1,4 @@
 {
-  "ver": "4.3.0",
-  "note": "Cập nhật v4.3.0: Mở rộng 27 ghế Hoàng Triều & chặn NPC ảo, sắc phong Vương Gia/Quận Chúa, đổi Quốc Hiệu, hệ thống Nuôi Binh & Xuất Chinh đánh chiếm thành thị thống nhất thiên hạ."
+  "ver": "4.3.1",
+  "note": "Vá lỗi Không có slot undefined khi trò chuyện với NPC ngẫu nhiên & đồng bộ vị trí toàn bộ NPC."
 }
