@@ -44,9 +44,26 @@
     if (namNay - d.lastDhToc >= 10) safe(function () { chayDaiHoiTongToc(r, d, true); });
     safe(function () { tuDongNoiDoiDaDoi(r, namNay, d); });
     safe(function () { xuLyLinhHonAnKy(r, namNay, d, fac); });
-        safe(function () { xuLyTheGioiSong(r, namNay, d, fac); });
+            safe(function () { xuLyTheGioiSong(r, namNay, d, fac); });
     safe(function () { xuLyTranhBaTongMonNpc(r, namNay, d); });
     safe(function () { xuLyNuoiBinhVaHanhQuan(r, namNay, d, fac); });
+    safe(function () {
+      var ry = TT.core && TT.core['world/royal'];
+      if (ry && !ry._tdRoyalPatched) {
+        ry._tdRoyalPatched = true;
+        new Array('royalStep', 'ensureHeir', 'succeed', 'startConspiracy', 'startSuccessionStory').forEach(function (fn) {
+          if (typeof ry[fn] === 'function') {
+            var origRy = ry[fn];
+            ry[fn] = function (e, a1) {
+              var fid = typeof a1 === 'string' ? a1 : (a1 && a1.key), q = String(fid || '').replace(/^royal:/, '');
+              var rR = (e && e.run) || safe(function () { return TT.state().run; }, null), dR = rR ? getData(rR) : null;
+              if (dR && dR.trieuDinh && dR.trieuDinh[q] && dR.trieuDinh[q].laMainDe) return false;
+              return origRy.apply(this, arguments);
+            };
+          }
+        });
+      }
+    });
     if (TT.game && TT.game.store && typeof TT.game.store.setState === 'function') safe(function () { TT.game.store.setState(function (p) { return Object.assign({}, p, { run: r }); }); });
     if (TT.game && typeof TT.game.saveNow === 'function') safe(function () { TT.game.saveNow(r); });
   }
@@ -3045,8 +3062,8 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
 
    window.__TD_TT_CORE_DEF = {
     id: MOD_ID, name: 'Thiên Đạo : Tông Môn & Gia Tộc', version: MOD_VER, author: 'Thiên Đạo', apiVersion: 1,
-            boot: function (tt, mod) {
-      TT = tt; MOD = mod; registerTongMonActions(mod); registerGiaTocActions(mod); registerBaoKhoActions(mod);
+                    boot: function (tt, mod) {
+      TT = tt; MOD = mod; registerTongMonActions(mod); registerGiaTocActions(mod); registerBaoKhoActions(mod); registerThienHaActions(mod);
             mod.addAction('vctct_nhan_thuong', function (ctx, p) {
         var r = ctx.run, d = getData(r), st = getVctctState(d), fac = getMyFaction(r);
         var ch = VCTCT_CHUONG.find(function (c) { return c.id === p.chapId; });
@@ -3302,11 +3319,12 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
             }
           });
         }          
-                if (TT.game && typeof TT.game.saveNow === 'function') safe(function () { TT.game.saveNow(r); });
+                                if (TT.game && typeof TT.game.saveNow === 'function') safe(function () { TT.game.saveNow(r); });
       };
-      window.__TD_TT_TICK_FN = chayChuKyNam;
       if (MOD && typeof MOD.addTickHook === 'function') MOD.addTickHook(function () { chayChuKyNam(); });
       tt.on('timePass', chayChuKyNam);
+      }
+      function registerThienHaActions(mod) {
             mod.addAction('tm_van_tong_dk', function (ctx, p) {
         var r = ctx.run, d = getData(r), npc = p.npcKey && r && r.npc && r.npc[p.npcKey];
         if (!r || !npc || npc.song === false || npc.daChet) { toast('Thành viên không hợp lệ!'); return 'khong_tick'; }
