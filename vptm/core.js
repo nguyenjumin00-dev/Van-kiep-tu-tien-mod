@@ -4,7 +4,7 @@
   if (G.__VPTM_CORE && typeof G.__VPTM_CORE.destroy === 'function') {
     try { G.__VPTM_CORE.destroy(); } catch (_) {}
   }
-                var VER = '2.5.2', MOD_ID = 'vptm', TT = null, UNSUB = null;
+ var VER = '2.5.3', MOD_ID = 'vptm', TT = null, UNSUB = null;
     var TEN_CG = new Array('Phàm Nhân', 'Luyện Khí', 'Trúc Cơ', 'Kết Đan', 'Nguyên Anh', 'Hóa Thần');
     var TIEU_CG = new Array('Sơ kỳ', 'Trung kỳ', 'Hậu kỳ', 'Đại viên mãn');
   function cgTen(cg, tcg) {
@@ -284,10 +284,22 @@
     }
     v.cur.f = (v.cur.f + 8) % fKeys.length;
   }
-    function stepSync(wCtx, r, v) {
-    var npcs = r.npc || {}, ns = mod('character/npc_life');
+        function stepSync(wCtx, r, v) {
+    var npcs = r.npc || {}, ns = mod('character/npc_life'), kr = mod('kernel/realms'), ms = mySect(r);
+    var seats = (ms && r.factionSeats && r.factionSeats[ms.key]) || {}, offs = (ms && ms.adm && ms.adm.offices) || {};
+    var yr = Number(r.nam) || 1000;
     v.members.slice().forEach(function (id) {
-      if (!alive(npcs[id])) return;
+      var n = npcs[id]; if (!alive(n)) return;
+      var tuoi = yr - (Number(n.namSinh) || 1000);
+      var tho = ((kr && kr.CANH_GIOI && kr.CANH_GIOI[n.canhGioi] && kr.CANH_GIOI[n.canhGioi].thoNguyen) || 70) + (Number(n.thoThem) || 0);
+      if (n.namSinh && tuoi >= tho) {
+        Object.keys(seats).forEach(function (sk) { if (seats[sk] === id) delete seats[sk]; });
+        Object.keys(offs).forEach(function (ok) { if (offs[ok] === id) delete offs[ok]; });
+        delete n.seat; n.song = false; n.daChet = true;
+        call(ns, 'die', wCtx, id, n, 'het_tho', yr, v.sect.slot || '', { news: true });
+        news(v, '🕯️ Đệ tử [' + nm(n) + '] hưởng thọ ' + Math.floor(tuoi) + ' tuổi, thọ nguyên đã tận, tọa hóa tại sơn môn.', v.sect.slot || '', id);
+        return;
+      }
       var resM = call(ns, 'syncNpc', wCtx, id);
       if (resM === 'het_tho' || !alive(npcs[id])) news(v, '🕯️ Đệ tử [' + nm(npcs[id]) + '] thọ nguyên đã tận, tọa hóa tại sơn môn.');
       else advanceNpcCult(wCtx, r, v, id, Math.random);
