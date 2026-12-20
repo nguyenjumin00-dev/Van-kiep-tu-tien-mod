@@ -7,7 +7,7 @@
             var TT = null, MOD = null, WIN = null, FAB = null;
   var lastValidRunSnapshot = null, lastSnapshotNam = -1;
              var MOD_ID = 'thien_dao_tong_toc';
-                        var MOD_VER = '4.3.2';
+                        var MOD_VER = '4.3.3';
   function chayChuKyNamGlobal() {
     if (typeof _tdExt.chayChuKyNam === 'function') _tdExt.chayChuKyNam();
   }
@@ -217,8 +217,9 @@ function taoThePhanToc(run, pt, idx, redraw) {
     if (!r) return;
     var curSeed = String(r.seed || ''), fl = r.factionLive || (r.factionLive = {}), fo = r.factionOverlay || {}, adms = r.admin || {};
     if (r.noiChon) Object.keys(r.noiChon).forEach(function (k) { var nc = r.noiChon[k]; if (nc && nc.tenMoi && nc.tenSeed && nc.tenSeed !== curSeed) { delete nc.tenMoi; delete nc.tenSeed; } });
-    var ids = Array.from(new Set(Object.keys(fl).concat(Object.keys(adms))));
+        var ids = Array.from(new Set(Object.keys(fl).concat(Object.keys(adms))));
     ids.forEach(function (fid) {
+      if (String(fid).indexOf('royal:') === 0) return;
       var adm = adms[fid] || {}, f = fl[fid], isMe = adm && (adm.role === 'head' || adm.role === 'ancestor' || adm.isPlayer);
       var sl = (f && f.slot) || adm.slot || (isMe && ((r.tongMon && r.tongMon.slot) || r.viTri)) || '';
       if (!sl) return;
@@ -616,25 +617,39 @@ function taoThePhanToc(run, pt, idx, redraw) {
     });
     return d.trieuDinh;
   }
-                  function dongBoHoangTocCuaMain(run, rid) {
+                    function dongBoHoangTocCuaMain(run, rid) {
     if (!run || !rid) return;
     var seats = (run.factionSeats || (run.factionSeats = {}))[rid] = (run.factionSeats[rid] || {});
-    var npcs = run.npc || {};
+    var npcs = run.npc || {}, clan = getMyClan(run), heirId = clan && clan.adm && clan.adm.heir;
     Object.keys(seats).forEach(function (sk) {
       var nid = seats[sk], n = npcs[nid];
       if (nid === 'player') return;
       if (!n || n.song === false || n.daChet || !n._tuocViHoangGia) delete seats[sk];
     });
     Object.keys(npcs).forEach(function (nid) {
-      var n = npcs[nid];
-      if (!n) return;
+      var n = npcs[nid]; if (!n) return;
       var inSeat = Object.keys(seats).some(function (sk) { return seats[sk] === nid; });
       if ((n.theLuc === rid || n.faction === rid) && !inSeat) {
         delete n.theLuc; delete n.faction; delete n.seat; delete n.factionRank; delete n._tuocViHoangGia;
         if (String(nid).indexOf('npc.thanh_vien') === 0 || String(nid).indexOf('v:') === 0) delete npcs[nid];
       }
     });
-    seats['leader.0'] = 'player';
+    delete seats['leader.0']; seats['ancestor.0'] = 'player';
+    var conIds = layDanhSachNPC(run, 'con_chau').map(function (x) { return x.key; }).filter(function (id) { return !npcs[id]._phanTocId; });
+    conIds.sort(function (a, b) { return (a === heirId ? -9999 : 0) - (b === heirId ? -9999 : 0) || ((Number(npcs[a].namSinh) || 9999) - (Number(npcs[b].namSinh) || 9999)); });
+    var datGhe = function (sk, rk, nid, tv) {
+      var n = npcs[nid]; if (!n) return;
+      Object.keys(seats).forEach(function (k) { if (seats[k] === nid) delete seats[k]; });
+      seats[sk] = nid; n.theLuc = rid; n.faction = rid; n.seat = sk; n.factionRank = rk; n._tuocViHoangGia = tv;
+    };
+    if (conIds.length) {
+      datGhe('leader.0', 'leader', conIds[0], 'Hoàng Đế');
+      if (conIds[1]) datGhe('vice_leader.0', 'vice_leader', conIds[1], 'Thái Tử');
+      conIds.slice(2, 18).forEach(function (cid, idx) { datGhe('core_disciple.' + idx, 'core_disciple', cid, laNu(npcs[cid].gioiTinh) ? 'Công Chúa' : 'Hoàng Tử'); });
+    } else seats['leader.0'] = 'player';
+    layDanhSachNPC(run, 'dao_lu').slice(0, 8).forEach(function (dl, idx) {
+      if (!dl.npc.seat) datGhe('elder.' + idx, 'elder', dl.key, laNu(dl.npc.gioiTinh) ? (idx === 0 ? 'Hoàng Hậu' : 'Hoàng Quý Phi') : 'Hoàng Phu');
+    });
   }
   function boNhiemGheHoangTri(run, rid, nhom, npcKey) {
     var seats = (run.factionSeats || (run.factionSeats = {}))[rid] = (run.factionSeats[rid] || {});
@@ -668,14 +683,19 @@ function taoThePhanToc(run, pt, idx, redraw) {
       var keepIds = Object.keys(run.npc || {}).filter(function (k) { return run.npc[k] && run.npc[k]._tuocViHoangGia; });
       safe(function () { ry.changeDynasty(TT.game.readCtx(), rid, { emperor: 'player', surname: hoMain, keep: keepIds }); });
     }
-    var rf = fl[rid] || (fl[rid] = { id: rid, slot: nc.slot, p: 90, tier: 'hoang_toc' });
-    rf.name = nc.quocHieu; rf.ten = nc.quocHieu; rf.head = 'player'; rf.tier = 'hoang_toc'; rf.p = Math.max(85, Number(rf.p) || 85);
+        var rf = fl[rid] || (fl[rid] = { id: rid, slot: nc.slot, p: 90, tier: 'hoang_toc' });
+    delete rf.manorEvent; delete rf.story; delete rf.tang;
+    rf.name = nc.quocHieu; rf.ten = nc.quocHieu; rf.tier = 'hoang_toc'; rf.p = Math.max(85, Number(rf.p) || 85);
     rf.dynasty = { surname: hoMain, since: namLap, name: nc.quocHieu };
     rf.annals = new Array(new Array(namLap, 'dynasty', ':' + hoMain));
-    fo[rid] = Object.assign({}, fo[rid] || {}, { kind: 'royal', name: 'Hoàng tộc ' + hoMain, surname: hoMain, slot: nc.slot || rf.slot || '', origin: 'royal', year: namLap });
-    adms[rid] = Object.assign({}, adms[rid] || {}, { id: rid, kind: 'royal', role: 'head', isPlayer: true, ten: nc.quocHieu, name: nc.quocHieu, slot: nc.slot || rf.slot || '', tier: 'hoang_toc', prestige: Math.max(80, Number((adms[rid] && adms[rid].prestige) || 80)), treasury: Number((adms[rid] && adms[rid].treasury) || 5000) });
+    fo[rid] = Object.assign({}, fo[rid] || {}, { kind: 'royal', name: nc.quocHieu, ten: nc.quocHieu, surname: hoMain, slot: nc.slot || rf.slot || '', origin: 'royal', year: namLap });
+    delete fo[rid].tier;
+    adms[rid] = Object.assign({}, adms[rid] || {}, { id: rid, kind: 'royal', role: 'ancestor', isPlayer: true, ten: nc.quocHieu, name: nc.quocHieu, slot: nc.slot || rf.slot || '', tier: 'hoang_toc', prestige: Math.max(80, Number((adms[rid] && adms[rid].prestige) || 80)), treasury: Number((adms[rid] && adms[rid].treasury) || 5000) });
     delete run.royalBirth;
     dongBoHoangTocCuaMain(run, rid);
+    var empId = (run.factionSeats && run.factionSeats[rid] && run.factionSeats[rid]['leader.0']) || 'player';
+    rf.head = empId;
+    nc.hoangDe = empId === 'player' ? ('Thánh Đế ' + (nv.ten || 'Bản Tôn')) : ('Hoàng Đế ' + ((run.npc[empId] && run.npc[empId].ten) || 'Kế Vị'));
     if (fac) {
       var rels = run.factionRel || (run.factionRel = {});
       Object.keys(rels).forEach(function (rk) { if (rk.indexOf(rid) !== -1) delete rels[rk]; });
@@ -3375,7 +3395,8 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
         if (document.body) mountFab();
         else setTimeout(damBaoNutNoi, 150);
       };
-      damBaoNutNoi();
+                  damBaoNutNoi();
+      if (!MOD) MOD = { addAction: function (k, fn) { if (tt.game && tt.game.registerModAction) tt.game.registerModAction(MOD_ID, k, fn); }, setBalance: function () {}, modify: function () {}, addTickHook: function () {} };
       var mod = MOD;
       mod.addAction('tm_van_tong_dk', function (ctx, p) {
       var r = ctx.run, d = getData(r), npc = p.npcKey && r && r.npc && r.npc[p.npcKey];
@@ -3787,15 +3808,19 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
        donCaySo(r0, 0);
               if (r0._tdThaiEscape !== void 0) { delete r0._tdThaiEscape; needSave = true; }
        if (r0.tongMon && (!sv0 || !sv0.validRun(r0))) { delete r0.tongMon; needSave = true; }
-       var fixTierMap = { ho_quoc_tong: ['dai_tong_mon', 4], tien_tong: ['dai_tong_mon', 5], dai_tong: ['dai_tong_mon', 3], hoang_toc: ['the_gia', 5] };
+              var fixTierMap = { ho_quoc_tong: ['dai_tong_mon', 4], tien_tong: ['dai_tong_mon', 5], dai_tong: ['dai_tong_mon', 3], hoang_toc: ['the_gia', 5] };
        Object.keys(r0.admin || {}).forEach(function (fk) {
-         var ad = r0.admin[fk]; if (!ad) return;
+         var ad = r0.admin[fk]; if (!ad || fk.indexOf('royal:') === 0) return;
          if (fixTierMap[ad.tier]) { ad._modLv = ad._modLv || fixTierMap[ad.tier][1]; ad.tier = fixTierMap[ad.tier][0]; needSave = true; }
        });
        Object.keys(r0.factionLive || {}).forEach(function (fk) {
          var fl = r0.factionLive[fk]; if (!fl) return;
+         if (fk.indexOf('royal:') === 0) { if (fl.tier === 'dai_tong_mon') { fl.tier = 'hoang_toc'; delete fl.tang; delete fl.manorEvent; delete fl.story; needSave = true; } return; }
          if (fixTierMap[fl.tier]) { fl._modLv = fl._modLv || fixTierMap[fl.tier][1]; fl.tier = fixTierMap[fl.tier][0]; fl.tang = fl.tier; needSave = true; }
          if (fixTierMap[fl.tang]) { fl.tang = fixTierMap[fl.tang][0]; needSave = true; }
+       });
+       Object.keys(r0.factionOverlay || {}).forEach(function (fk) {
+         var fo = r0.factionOverlay[fk]; if (fo && fk.indexOf('royal:') === 0 && fo.tier) { delete fo.tier; needSave = true; }
        });
        Object.keys(r0.noiChon || {}).forEach(function (sk) {
          var nc = r0.noiChon[sk]; if (!nc) return;
@@ -3880,12 +3905,12 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
             var q = String(fid || '').replace(/^royal:/, '');
             return Boolean(dR && dR.trieuDinh && dR.trieuDinh[q] && dR.trieuDinh[q].laMainDe);
           };
-          new Array('royalStep', 'ensureHeir', 'succeed', 'startConspiracy', 'startSuccessionStory').forEach(function (fn) {
+                    new Array('royalStep', 'ensureHeir', 'succeed', 'startConspiracy', 'startSuccessionStory', 'startProtectorStory', 'crown', 'enthrone', 'seatPlayerInRoyal', 'resolveSuccession', 'resolveConspiracy', 'resolveLongevity', 'resolveProtector', 'resolveRestore', 'outlivedReign').forEach(function (fn) {
             if (typeof ry[fn] === 'function') {
               var origRy = ry[fn];
               ry[fn] = function (e, a1) {
-                var fid = typeof a1 === 'string' ? a1 : (a1 && a1.key);
-                if (laNuocCuaMain(e, fid)) return false;
+                var fid = typeof a1 === 'string' ? a1 : (a1 && (a1.key || a1.faction));
+                if (laNuocCuaMain(e, fid) || (fn === 'seatPlayerInRoyal' && e && e.run && QUOC_GIA_5.some(function (q) { var dX = getData(e.run); return dX && dX.trieuDinh && dX.trieuDinh[q] && dX.trieuDinh[q].laMainDe; }))) return false;
                 return origRy.apply(this, arguments);
               };
             }

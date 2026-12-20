@@ -1,4 +1,4 @@
 {
-  "ver": "4.3.2",
-  "note": "Bản v4.3.2: Vá tận gốc lỗi Không có slot bằng cách kiểm tra trực tiếp World.prototype.slotById, hợp nhất chu kỳ năm về 1 luồng chuẩn và tối ưu phản hồi nút bấm trên Mobile."
+  "ver": "4.3.3",
+  "note": "Bản v4.3.3: Vá lỗi teleport_array khi Xưng Đế, đưa người chơi lên ghế Lão Tổ (ancestor.0), tự động sắc phong con cái & hậu cung vào ghế Hoàng Triều và chặn toàn bộ biến cố cung đình gốc."
 }
