@@ -4,7 +4,7 @@
   if (G.__VPTM_CORE && typeof G.__VPTM_CORE.destroy === 'function') {
     try { G.__VPTM_CORE.destroy(); } catch (_) {}
   }
-            var VER = '2.1.1', MOD_ID = 'vptm', TT = null, UNSUB = null;
+            var VER = '2.1.2', MOD_ID = 'vptm', TT = null, UNSUB = null;
   var WORK_IDS = new Array('main_hall', 'gather_array', 'library', 'ward_array', 'site', 'teleport_array');
   var OFFICE_IDS = new Array('law', 'alchemy', 'forge', 'outer_affairs', 'teaching', 'defense');
   var BAC_EXP = new Array(0, 40, 120, 300, 600);
@@ -106,8 +106,9 @@
     var away = new Set(v.hunts.map(function (x) { return x.nid; }));
     v.members.forEach(function (id) {
       var n = npcs[id]; if (!alive(n) || away.has(id) || n._lapGiaToc) return;
-      if (n.chuaGap) delete n.chuaGap;
-      if (s.slot) { n.oHienTai = s.slot; n.noiGap = s.slot; n.noiO = s.slot; }
+            if (n.chuaGap) delete n.chuaGap;
+      n.haoCam = Math.max(20, Number(n.haoCam) || 0);
+      if (s.slot) { n.oHienTai = s.slot; n.noiGap = s.slot; n.noiO = s.slot; n.que = s.slot; n.namCapNhat = Number(r.nam) || n.namCapNhat; }
     });
     return ms;
   }
