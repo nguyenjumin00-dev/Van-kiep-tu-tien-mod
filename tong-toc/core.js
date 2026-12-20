@@ -3321,12 +3321,18 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
         }          
                                 if (TT.game && typeof TT.game.saveNow === 'function') safe(function () { TT.game.saveNow(r); });
       };
-                    if (MOD && typeof MOD.addTickHook === 'function') MOD.addTickHook(function () { chayChuKyNam(); });
+                          if (MOD && typeof MOD.addTickHook === 'function') MOD.addTickHook(function () { chayChuKyNam(); });
       tt.on('timePass', chayChuKyNam);
-    }
-  };
-  function registerThienHaActions(mod) {
-    mod.addAction('tm_van_tong_dk', function (ctx, p) {
+    },
+        ready: function (tt) {
+      TT = tt;
+      var damBaoNutNoi = function () {
+        if (document.body) mountFab();
+        else setTimeout(damBaoNutNoi, 150);
+      };
+      damBaoNutNoi();
+      var mod = MOD;
+      mod.addAction('tm_van_tong_dk', function (ctx, p) {
       var r = ctx.run, d = getData(r), npc = p.npcKey && r && r.npc && r.npc[p.npcKey];
         if (!r || !npc || npc.song === false || npc.daChet) { toast('Thành viên không hợp lệ!'); return 'khong_tick'; }
         var bang = quetVanTongDaiHoi(r).find(function (b) { return b.cg === Number(p.cg); });
@@ -3726,14 +3732,6 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
         ov.append(box); document.body.appendChild(ov);
       }
         window.__TD_TT_API = { el: el, btn: btn, toast: toast, safe: safe, getData: getData, layDanhSachNPC: layDanhSachNPC };
-  }
-    window.__TD_TT_CORE_DEF.ready = function (tt) {
-    TT = tt;
-    var damBaoNutNoi = function () {
-      if (document.body) mountFab();
-      else setTimeout(damBaoNutNoi, 150);
-    };
-    damBaoNutNoi();
                           safe(function () {
         var st0 = tt.state && tt.state(), r0 = st0 && st0.run, nv0 = r0 && r0.nhanVat, ok0 = ['ha', 'trung', 'thuong', 'hoan_my'], map0 = { phe: 'ha', kem: 'ha', vo: 'ha', pham: 'trung', kha: 'thuong', tot: 'thuong', thien_tai: 'thuong', thien_kieu: 'thuong', cuc: 'hoan_my' };
         if (r0 && nv0) {
