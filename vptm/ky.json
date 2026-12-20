@@ -1,1 +1,5 @@
-aa
+{
+  "ver": "1.0.0",
+  "core": "vptm/core.js",
+  "note": "Khởi tạo Vạn Pháp Tông Môn v1.0.0: Động cơ thế giới tự vận hành toàn lục & Hệ thống Tông Môn."
+}
