@@ -4,9 +4,19 @@
   if (G.__VPTM_CORE && typeof G.__VPTM_CORE.destroy === 'function') {
     try { G.__VPTM_CORE.destroy(); } catch (_) {}
   }
-            var VER = '2.4.0', MOD_ID = 'vptm', TT = null, UNSUB = null;
+              var VER = '2.5.0', MOD_ID = 'vptm', TT = null, UNSUB = null;
   var WORK_IDS = new Array('main_hall', 'gather_array', 'library', 'ward_array', 'site', 'teleport_array');
   var OFFICE_IDS = new Array('law', 'alchemy', 'forge', 'outer_affairs', 'teaching', 'defense');
+  var FAB_SVG = '<svg viewBox="0 0 64 64" width="38" height="38" style="pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.7));"><defs><linearGradient id="gGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="50%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs><circle cx="32" cy="32" r="28" fill="none" stroke="url(#gGold)" stroke-width="1.5" stroke-dasharray="4 3"/><polygon points="32,6 54,19 54,45 32,58 10,45 10,19" fill="rgba(69,10,10,.65)" stroke="url(#gGold)" stroke-width="2"/><path d="M16 26 L32 15 L48 26 L44 26 L32 18 L20 26 Z" fill="url(#gGold)"/><path d="M21 31 L43 31 L41 34 L23 34 Z" fill="url(#gGold)"/><path d="M32 12 L34 22 L33 48 L32 53 L31 48 L30 22 Z" fill="#fef9c3"/><path d="M26 24 L38 24 L36 26 L28 26 Z" fill="#f59e0b"/><text x="32" y="45" text-anchor="middle" font-size="7.5" font-weight="900" fill="#fde68a" letter-spacing="0.5">VẠN PHÁP</text></svg>';
+  function getAlerts(r, v, ms) {
+    if (!r || !v || !v.sect.founded) return 0;
+    var cnt = v.reqs.filter(function (x) { return x && x.chuaXem; }).length;
+    if (CHAP[v.quest.ch - 1] && questOk(v)) cnt++;
+    if (ms) { var cv = call(mod('admin/council'), 'councilView', TT.game.readCtx(), ms.key); if (Array.isArray(cv)) cnt += cv.length; }
+    var lv = call(mod('progress/sect_law'), 'sectLawView', TT.game.readCtx());
+    if (lv && lv.trial) cnt++;
+    return cnt;
+  }
   var WAR_LV = {
     1: { ten: 'Tranh Chấp Nhỏ', dead: 0, crip: 0, inj: 0.2, loot: 0.1, stat: 8, pool: 'low' },
     2: { ten: 'Khiêu Chiến Đoạt Sản', dead: 0.18, crip: 0.1, inj: 0.35, loot: 0.22, stat: 18, pool: 'mid' },
@@ -677,7 +687,7 @@
     } else if (op === 'watch') { v.msg = watchFight(ctx, r); }
     return 'khong_tick';
   }
-    var U = { open: false, tab: 0, cg: 2, sel: {} }, root = null, fab = null, body = null, tabsEl = null, statEl = null;
+      var U = { open: false, tab: 0, cg: 2, sel: {}, mini: false }, root = null, fab = null, miniBar = null, body = null, tabsEl = null, statEl = null;
   var TEN_CG = new Array('Phàm Nhân', 'Luyện Khí', 'Trúc Cơ', 'Kết Đan', 'Nguyên Anh', 'Hóa Thần', 'Luyện Hư');
   function el(t, css, txt) { var e = document.createElement(t); if (css) e.style.cssText = css; if (txt !== undefined) e.textContent = txt; return e; }
   function b(txt, fn, pri) { var bt = el('button', 'padding:6px 8px;border:1px solid ' + (pri ? '#d4af37' : '#8c6239') + ';border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;touch-action:manipulation;box-shadow:0 1px 3px rgba(0,0,0,.15);background:' + (pri ? 'linear-gradient(180deg,#8a2b1d,#5c160e);color:#fef3c7;' : 'rgba(255,250,240,.92);color:#5c160e;'), txt); bt.onclick = function () { fn(); }; return bt; }
@@ -688,9 +698,18 @@
     if (sub) inf.append(el('div', 'color:#5c4b37;font-size:10.5px;line-height:1.35;', sub));
     c.append(inf); if (actEl) c.append(actEl); return c;
   }
+  function updateHudBadges() {
+    var r = TT && TT.state && TT.state().run; if (!r || !r.nhanVat) return;
+    var v = V(r), ms = mySect(r), al = getAlerts(r, v, ms);
+    if (fab) fab.innerHTML = FAB_SVG + (al ? ('<span style="position:absolute;top:-4px;right:-4px;min-width:16px;height:16px;padding:0 4px;border-radius:99px;background:#dc2626;color:#fff;font-size:10px;font-weight:800;border:1.5px solid #fef3c7;display:grid;place-items:center;">' + al + '</span>') : '');
+    if (miniBar) {
+      miniBar.style.display = (U.mini && v.sect.founded) ? 'flex' : 'none';
+      if (U.mini && v.sect.founded) miniBar.innerHTML = '<span style="font-weight:700;color:#fde68a;">⛩️ ' + v.sect.name + ' (' + '★'.repeat(v.sect.tier) + ')</span><span>💰 ' + fmt(v.sect.treasury) + '</span><span>⚔ ' + fmt(v.sect.power) + '</span>' + (al ? ('<span style="color:#fca5a5;font-weight:700;">🔔 ' + al + '</span>') : '');
+    }
+  }
   function act(args) { if (TT && TT.game && TT.game.modAction) TT.game.modAction(MOD_ID, 'vptm_act', args); render(); }
   function render() {
-    if (!root) return; root.style.display = U.open ? 'flex' : 'none'; if (!U.open) return;
+    if (!root) return; updateHudBadges(); root.style.display = U.open ? 'flex' : 'none'; if (!U.open) return;
     tabsEl.innerHTML = ''; statEl.innerHTML = ''; body.innerHTML = '';
         var r = TT && TT.state && TT.state().run; if (!r || !r.nhanVat) { body.appendChild(el('div', 'text-align:center;padding:12px;color:#5c4b37;', 'Hãy vào kiếp tu luyện trước.')); return; }
     var v = V(r), ms = syncSectCore(r, v), s = v.sect, nv = r.nhanVat, soYc = v.reqs.filter(function (x) { return x && x.chuaXem; }).length;
@@ -717,7 +736,9 @@
         });
       } else {
         var q = CHAP[v.quest.ch - 1];
-        body.appendChild(card('⛩️ ' + s.name + ' (' + '★'.repeat(s.tier) + ')', 'Thế lực: ' + fmt(s.power) + ' · Phòng thủ: ' + fmt(s.def) + ' · Uy danh: ' + fmt(s.fame) + ' · ' + tenDat(r, s.slot), null));
+                var hqQuoc = QUOC_5.filter(function (q) { return ms && getProtector(r, q) === ms.key; }).map(function (q) { return TEN_QUOC[q]; });
+        var subT = 'Thế lực: ' + fmt(s.power) + ' · Phòng thủ: ' + fmt(s.def) + ' · Uy danh: ' + fmt(s.fame) + (hqQuoc.length ? (' · 👑 Hộ Quốc: ' + hqQuoc.join(', ')) : '');
+        body.appendChild(card('⛩️ ' + s.name + ' (' + '★'.repeat(s.tier) + ')', subT, b(U.mini ? '📊 Mini HUD: BẬT' : '📊 Mini HUD: TẮT', function () { U.mini = !U.mini; render(); }, U.mini)));
         var rAct = el('div', 'display:grid;grid-template-columns:repeat(3,1fr);gap:4px;', '');
         rAct.append(b('💰 Nạp 1k LT', function () { act({ op: 'deposit', amt: 1000 }); }), b('📦 Rút 1k LT', function () { act({ op: 'withdraw', amt: 1000 }); }), b('⬆ Thăng Phẩm', function () { act({ op: 'upgrade' }); }, true));
         body.append(rAct);
@@ -788,9 +809,23 @@
       rH.append(b('🔍 Phái Lịch Luyện (300 LT)', function () { act({ op: 'hunt', kind: 'luyen' }); }, true), b('🔨 Phái Đấu Giá (300 LT)', function () { act({ op: 'hunt', kind: 'dau' }); }));
       body.append(rTb, rH);
       if (v.hunts.length) body.appendChild(card('🌀 Đang Xuất Hành (' + v.hunts.length + ')', v.hunts.map(function (h) { return nm(r.npc && r.npc[h.nid]) + ' (' + h.left + 'n)'; }).join(', '), null));
+            var mkGrid = function (list, isV) {
+        var g = el('div', 'display:grid;grid-template-columns:repeat(auto-fill,minmax(50px,1fr));gap:4px;padding:6px;background:rgba(232,220,192,.75);border:1px solid #cbbd9f;border-radius:7px;', '');
+        var P_CLR = new Array('#8b8b8b', '#8b8b8b', '#2e7d32', '#1565c0', '#6a1b9a', '#ef6c00', '#c62828');
+        list.forEach(function (it) {
+          var df = TT && TT.content && TT.content.items && TT.content.items.get(it.id), ph = (df && df.pham_cap) || 1, sel = (isV ? U.vSel : U.bSel) === it.id;
+          var cell = el('div', 'position:relative;height:50px;border:2px solid ' + (sel ? '#fbbf24' : (P_CLR[ph] || '#8b8b8b')) + ';border-radius:6px;background:#fffbf0;display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;', '');
+          var img = el('img', 'width:80%;height:80%;object-fit:contain;pointer-events:none;', ''); img.src = itemImg(it.id);
+          img.onerror = function () { this.remove(); cell.append(el('span', 'font-size:8.5px;font-weight:700;text-align:center;color:#4a2511;padding:2px;', tenVat(it.id).slice(0, 7))); };
+          cell.append(img, el('span', 'position:absolute;right:2px;bottom:1px;font-size:8.5px;font-weight:700;color:#fff;background:rgba(0,0,0,.72);padding:0 3px;border-radius:3px;', '×' + it.qty));
+          cell.onclick = function () { if (isV) U.vSel = it.id; else U.bSel = it.id; render(); }; g.appendChild(cell);
+        });
+        return g;
+      };
       if (!v.vault.length) body.appendChild(card('📦 Bảo Khố Trống', 'Cất bảo vật từ hành trang hoặc đợi Đan/Khí Đường luyện chế.', null));
-      else v.vault.forEach(function (it) { body.appendChild(card(tenVat(it.id) + ' (×' + it.qty + ')', 'Lưu trữ trong Bảo Khố Tông Môn', b('📦 Rút 1', function () { act({ op: 'take', id: it.id }); }, true))); });
-      Object.keys(nv.tuiDo || {}).filter(function (k) { return (nv.tuiDo[k] || 0) > 0; }).slice(0, 12).forEach(function (k) { body.appendChild(card(tenVat(k) + ' (×' + nv.tuiDo[k] + ')', 'Hành trang cá nhân', b('🎁 Cất 1', function () { act({ op: 'put', id: k }); }))); });
+      else { if (!v.vault.some(function (x) { return x.id === U.vSel; })) U.vSel = v.vault[0].id; var cV = v.vault.find(function (x) { return x.id === U.vSel; }); body.append(mkGrid(v.vault, true), card(tenVat(cV.id) + ' (×' + cV.qty + ')', 'Bảo Khố Tông Môn', b('📦 Rút 1', function () { act({ op: 'take', id: cV.id }); }, true))); }
+      var bag = Object.keys(nv.tuiDo || {}).filter(function (k) { return (nv.tuiDo[k] || 0) > 0; }).map(function (k) { return { id: k, qty: nv.tuiDo[k] }; });
+      if (bag.length) { if (!bag.some(function (x) { return x.id === U.bSel; })) U.bSel = bag[0].id; var cB = bag.find(function (x) { return x.id === U.bSel; }); body.append(mkGrid(bag, false), card(tenVat(cB.id) + ' (×' + cB.qty + ')', 'Hành trang cá nhân', b('🎁 Cất 1', function () { act({ op: 'put', id: cB.id }); }))); }
       if (v.vaultLogs.length) body.appendChild(card('📜 Nhật Ký Bảo Khố & Nghề Nghiệp (' + v.vaultLogs.length + ')', v.vaultLogs.slice(0, 10).join('\n'), null));
     } else {
                   var sub4 = el('div', 'display:grid;grid-template-columns:repeat(4,1fr);gap:3px;', '');
@@ -835,8 +870,13 @@
   }
   function mountFab() {
     if (!document.body || fab) return;
-    fab = el('button', 'position:fixed;z-index:2147482200;width:46px;height:46px;padding:0;border-radius:14px;border:2px solid #fbbf24;background:linear-gradient(145deg,#8a2b1d,#450a0a);color:#fde68a;display:grid;place-items:center;box-shadow:0 4px 14px rgba(0,0,0,.6),inset 0 0 0 1.5px #d4af37;touch-action:none;user-select:none;cursor:pointer;', '');
-    fab.innerHTML = '<div style="display:flex;flex-direction:column;align-items:center;line-height:1;pointer-events:none;"><span style="font-size:17px;">⛩️</span><span style="font-size:7.5px;font-weight:800;margin-top:2px;">VẠN PHÁP</span></div>';
+        fab = el('button', 'position:fixed;z-index:2147482200;width:50px;height:50px;padding:0;border-radius:50%;border:2px solid #fbbf24;background:radial-gradient(circle at 30% 30%,#991b1b,#290606);color:#fde68a;display:grid;place-items:center;box-shadow:0 0 14px rgba(251,191,36,.45),0 6px 16px rgba(0,0,0,.75),inset 0 0 0 1.5px #d4af37;touch-action:none;user-select:none;cursor:pointer;', '');
+    fab.innerHTML = FAB_SVG;
+    if (!miniBar) {
+      miniBar = el('div', 'position:fixed;z-index:2147482190;left:50%;transform:translateX(-50%);top:max(6px,env(safe-area-inset-top));padding:4px 10px;border-radius:99px;border:1.5px solid #d4af37;background:rgba(41,29,22,0.88);backdrop-filter:blur(6px);color:#fef3c7;font-size:10.5px;display:none;align-items:center;gap:8px;box-shadow:0 3px 10px rgba(0,0,0,.45);cursor:pointer;', '');
+      miniBar.onclick = function () { U.open = true; render(); }; document.body.appendChild(miniBar);
+    }
+    updateHudBadges();
     var saved = null; try { saved = JSON.parse(localStorage.getItem('mod:vptm:fab')); } catch (_) {}
     var pos = saved || { x: window.innerWidth - 56, y: Math.round(window.innerHeight * 0.24) }, drag = null;
     var apply = function () { fab.style.left = Math.min(Math.max(4, pos.x), window.innerWidth - 50) + 'px'; fab.style.top = Math.min(Math.max(4, pos.y), window.innerHeight - 50) + 'px'; };
@@ -867,8 +907,8 @@
       body = el('div', 'flex:1;overflow-y:auto;padding:8px;display:grid;align-content:start;gap:6px;font-size:12px;-webkit-overflow-scrolling:touch;', '');
       root.append(hd, statEl, tabsEl, body); document.body.appendChild(root);
     }
-    if (!UNSUB && TT.subscribe) UNSUB = TT.subscribe(function () { if (U.open) render(); });
+        if (!UNSUB && TT.subscribe) UNSUB = TT.subscribe(function () { updateHudBadges(); if (U.open) render(); });
   }
-  function destroy() { if (UNSUB) UNSUB(); if (fab) fab.remove(); if (root) root.remove(); fab = root = UNSUB = null; }
+  function destroy() { if (UNSUB) UNSUB(); if (fab) fab.remove(); if (miniBar) miniBar.remove(); if (root) root.remove(); fab = miniBar = root = UNSUB = null; }
   G.__VPTM_CORE = { version: VER, init: init, destroy: destroy, onTick: onTick, onAction: onAction, btBonus: btBonus };
 })(typeof globalThis !== 'undefined' ? globalThis : window);
