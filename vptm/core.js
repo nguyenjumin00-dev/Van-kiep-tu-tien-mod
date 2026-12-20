@@ -4,9 +4,15 @@
   if (G.__VPTM_CORE && typeof G.__VPTM_CORE.destroy === 'function') {
     try { G.__VPTM_CORE.destroy(); } catch (_) {}
   }
-          var VER = '2.3.0', MOD_ID = 'vptm', TT = null, UNSUB = null;
+            var VER = '2.4.0', MOD_ID = 'vptm', TT = null, UNSUB = null;
   var WORK_IDS = new Array('main_hall', 'gather_array', 'library', 'ward_array', 'site', 'teleport_array');
   var OFFICE_IDS = new Array('law', 'alchemy', 'forge', 'outer_affairs', 'teaching', 'defense');
+  var WAR_LV = {
+    1: { ten: 'Tranh Chấp Nhỏ', dead: 0, crip: 0, inj: 0.2, loot: 0.1, stat: 8, pool: 'low' },
+    2: { ten: 'Khiêu Chiến Đoạt Sản', dead: 0.18, crip: 0.1, inj: 0.35, loot: 0.22, stat: 18, pool: 'mid' },
+    3: { ten: 'Chiến Tranh Toàn Diện', dead: 0.38, crip: 0.22, inj: 0.4, loot: 0.38, stat: 35, pool: 'high' },
+    4: { ten: 'Huyết Thù Diệt Tông', dead: 0.65, crip: 0.25, inj: 0.3, loot: 0.7, stat: 60, pool: 'all' }
+  };
   var QUOC_5 = new Array('ung', 'thinh', 'luong', 'viem', 'minh');
   var TEN_QUOC = { ung: 'Đại Ung', thinh: 'Thịnh Quốc', luong: 'Lương Quốc', viem: 'Viêm Quốc', minh: 'Bắc Minh' };
   var BAC_EXP = new Array(0, 40, 120, 300, 600);
@@ -85,7 +91,8 @@
     if (!Array.isArray(v.clans)) v.clans = new Array();
     if (!Array.isArray(v.lawLogs)) v.lawLogs = new Array();
         if (!v.craftNghe) v.craftNghe = {};
-    if (!Array.isArray(v.vaultLogs)) v.vaultLogs = new Array();
+        if (!Array.isArray(v.vaultLogs)) v.vaultLogs = new Array();
+    if (!Array.isArray(v.warLogs)) v.warLogs = new Array();
     r.modData[MOD_ID] = v; return v;
   }
   function logVault(r, v, txt) {
@@ -198,7 +205,10 @@
     var fKeys = Object.keys(r.factionLive || {}).filter(function (k) { return k.indexOf('royal:') !== 0; });
     if (rnd() < 0.35 && fKeys.length >= 2) {
       var fa = fKeys[Math.floor(rnd() * fKeys.length)], fb = fKeys[Math.floor(rnd() * fKeys.length)];
-      if (fa !== fb && call(mod('world/sect_war'), 'startSiege', wCtx, fa, fb)) news(v, '⚔ [' + tenDat(r, fa) + '] phát động vây núi tranh đoạt sản nghiệp của [' + tenDat(r, fb) + ']!', fb);
+            if (fa !== fb && (!ms || (fa !== ms.key && fb !== ms.key))) {
+        var lvNpc = rnd() < 0.15 ? 4 : (rnd() < 0.35 ? 3 : (rnd() < 0.65 ? 2 : 1));
+        runSectWarBo5(wCtx, r, v, fa, fb, lvNpc, rnd);
+      }
     }
             var namNow = Math.floor(Number(r.nam) || 1000), ms = syncSectCore(r, v);
     stepWorldAndProtector(wCtx, r, v, ms, namNow, rnd);
@@ -419,6 +429,75 @@
     if (added) { v.reg.done[doneKey] = 1; v.sect.fame += 20 * added; news(v, '🏆 ' + (auto ? '[Tự động] ' : '') + v.sect.name + ' cử ' + added + ' đệ tử dự Vạn Tông Đại Hội (CG ' + cg + ')!'); if (auto) v.reg.pre[cg] = new Array(); }
     return added;
   }
+    function pickWarSquad(r, fid, lv, ms, rnd) {
+    var npcs = r.npc || {}, nam = Math.floor(Number(r.nam) || 1000), seats = (r.factionSeats && r.factionSeats[fid]) || {};
+    var pool = Object.keys(npcs).filter(function (id) { var n = npcs[id]; return alive(n) && (n.theLuc === fid || Object.values(seats).indexOf(id) !== -1) && (!n._trongThuong || n._trongThuong <= nam); });
+    pool.sort(function (a, b) { return ((npcs[b].canhGioi || 0) * 1000 + (npcs[b].tuVi || 0)) - ((npcs[a].canhGioi || 0) * 1000 + (npcs[a].tuVi || 0)); });
+    if (lv === 1) pool = pool.slice(Math.floor(pool.length * 0.4));
+    else if (lv === 2) pool = pool.slice(Math.floor(pool.length * 0.2));
+    var out = new Array();
+    while (pool.length && out.length < 5) out.push(pool.splice(Math.floor(rnd() * Math.min(pool.length, lv >= 3 ? 6 : pool.length)), 1)[0]);
+    return out;
+  }
+  function applyLoss(ctx, r, v, fid, losers, cfg, killerId, rnd) {
+    var wf = mod('world/faction'), nam = Math.floor(Number(r.nam) || 1000), res = new Array();
+    losers.forEach(function (id) {
+      var n = r.npc && r.npc[id]; if (!alive(n)) return;
+      var roll = rnd();
+      if (roll < cfg.dead) {
+        n.song = false; n.daChet = true; call(wf, 'afterMemberKilled', ctx, id, killerId || '');
+        if (r.factionSeats && r.factionSeats[fid]) Object.keys(r.factionSeats[fid]).forEach(function (sk) { if (r.factionSeats[fid][sk] === id) delete r.factionSeats[fid][sk]; });
+        res.push('💀 ' + nm(n) + ' tử trận');
+      } else if (roll < cfg.dead + cfg.crip) {
+        call(wf, 'crippleNpc', ctx, id); res.push('💔 ' + nm(n) + ' phế tu vi');
+      } else if (roll < cfg.dead + cfg.crip + cfg.inj) {
+        n._trongThuong = nam + 3; res.push('🩸 ' + nm(n) + ' trọng thương (nghỉ 3n)');
+      }
+    });
+    return res;
+  }
+  function runSectWarBo5(ctx, r, v, atkId, defId, lv, rnd) {
+    var cfg = WAR_LV[lv] || WAR_LV[2], pf = mod('combat/pupilFight'), fl = r.factionLive || {}, ms = mySect(r);
+    var sqA = pickWarSquad(r, atkId, lv, ms, rnd), sqB = pickWarSquad(r, defId, lv, ms, rnd);
+    var tA = (ms && atkId === ms.key) ? v.sect.name : ((fl[atkId] && (fl[atkId].ten || fl[atkId].name)) || tenDat(r, atkId));
+    var tB = (ms && defId === ms.key) ? v.sect.name : ((fl[defId] && (fl[defId].ten || fl[defId].name)) || tenDat(r, defId));
+    var wA = 0, wB = 0, loseA = new Array(), loseB = new Array(), lines = new Array(), lastWin = '';
+    for (var i = 0; i < 5 && wA < 3 && wB < 3; i++) {
+      var a = sqA[i], b = sqB[i], nA = a && r.npc[a], nB = b && r.npc[b];
+      if (!nA && !nB) { wA++; lines.push('Hiệp ' + (i + 1) + ': Vắng mặt → ' + tA + ' thắng'); continue; }
+      if (!nA) { wB++; lines.push('Hiệp ' + (i + 1) + ': Khuyết người → ' + nm(nB) + ' thắng'); continue; }
+      if (!nB) { wA++; lines.push('Hiệp ' + (i + 1) + ': Khuyết người → ' + nm(nA) + ' thắng'); continue; }
+      var tr = call(pf, 'buildPupilFight', ctx, a, { npcId: b, muc: lv >= 3 ? 'sinh_tu' : 'thuong' }, 'war_' + Date.now() + '_' + i);
+      var wonA = false;
+      if (tr) { call(pf, 'runPupilFight', TT.content, tr); var o = call(pf, 'fightOutcome', tr); wonA = Boolean(o && o.won); }
+      else wonA = ((nA.canhGioi || 0) * 1000 + (nA.tuVi || 0)) >= ((nB.canhGioi || 0) * 1000 + (nB.tuVi || 0));
+      if (wonA) { wA++; loseB.push(b); lastWin = a; lines.push('Hiệp ' + (i + 1) + ': ' + nm(nA) + ' (' + (TEN_CG[nA.canhGioi || 0] || 'Phàm') + ') thắng ' + nm(nB)); }
+      else { wB++; loseA.push(a); lastWin = b; lines.push('Hiệp ' + (i + 1) + ': ' + nm(nB) + ' (' + (TEN_CG[nB.canhGioi || 0] || 'Phàm') + ') thắng ' + nm(nA)); }
+    }
+    var atkWin = wA >= wB, winId = atkWin ? atkId : defId, loseId = atkWin ? defId : atkId;
+    var tWin = atkWin ? tA : tB, tLose = atkWin ? tB : tA;
+    var lossTxt = applyLoss(ctx, r, v, loseId, atkWin ? loseB : loseA, cfg, lastWin, rnd);
+    var lossWinTxt = applyLoss(ctx, r, v, winId, (atkWin ? loseA : loseB).slice(0, 1), { dead: cfg.dead * 0.3, crip: 0, inj: cfg.inj * 0.5 }, '', rnd);
+    var isMeWin = ms && winId === ms.key, isMeLose = ms && loseId === ms.key;
+    var wAdm = r.admin && r.admin[winId], lAdm = r.admin && r.admin[loseId];
+    var loot = Math.max(300, Math.round(((lAdm && lAdm.treasury) || (isMeLose ? v.sect.treasury : 2000)) * cfg.loot));
+    if (lAdm) lAdm.treasury = Math.max(0, (lAdm.treasury || 0) - loot);
+    if (wAdm) wAdm.treasury = (wAdm.treasury || 0) + loot;
+    if (isMeLose) { v.sect.treasury = Math.max(0, v.sect.treasury - loot); v.sect.power = Math.max(10, v.sect.power - cfg.stat); v.sect.def = Math.max(5, v.sect.def - Math.round(cfg.stat * 0.6)); v.sect.fame = Math.max(0, v.sect.fame - cfg.stat); if (lv >= 3 && v.sect.tier > 1) v.sect.tier--; }
+    if (isMeWin) { v.sect.treasury += loot; v.sect.power += Math.round(cfg.stat * 0.8); v.sect.fame += cfg.stat; }
+    if (fl[loseId]) fl[loseId].p = Math.max(5, (Number(fl[loseId].p) || 50) - cfg.stat);
+    if (fl[winId]) fl[winId].p = (Number(fl[winId].p) || 50) + Math.round(cfg.stat * 0.6);
+    var snMsg = '';
+    if (lv >= 2 && r.noiChon) {
+      var snSlot = Object.keys(r.noiChon).find(function (sk) { return r.noiChon[sk] && r.noiChon[sk].chuNhan === loseId && sk !== (fl[loseId] && fl[loseId].slot); });
+      if (snSlot) { r.noiChon[snSlot].chuNhan = winId; snMsg = ' · Đoạt sản nghiệp [' + tenDat(r, snSlot) + ']'; }
+    }
+    if (lv === 4 && !isMeLose) { call(mod('world/faction_life'), 'destroyFaction', ctx, loseId); snMsg += ' · 🔥 TÔNG MÔN BỊ DIỆT VONG!'; }
+    var sum = '⚔ [' + cfg.ten + '] ' + tA + ' (' + wA + '-' + wB + ') ' + tB + ' → ' + tWin + ' thắng! Đoạt ' + fmt(loot) + ' LT' + snMsg + (lossTxt.length ? (' | Tổn thất ' + tLose + ': ' + lossTxt.join(', ')) : '') + (lossWinTxt.length ? (' | ' + tWin + ': ' + lossWinTxt.join(', ')) : '');
+    v.warLogs.unshift({ nam: Math.floor(Number(r.nam) || 1000), tit: sum, detail: lines.join('\n') });
+    if (v.warLogs.length > 20) v.warLogs.length = 20;
+    news(v, sum, (fl[loseId] && fl[loseId].slot) || ''); return sum;
+  }
   function watchFight(ctx, r) {
     var ids = Object.keys(r.npc || {}).filter(function (k) { return alive(r.npc[k]); }), pf = mod('combat/pupilFight');
     if (ids.length < 2) return 'Chưa đủ tu sĩ để quan chiến.';
@@ -578,7 +657,13 @@
       var tGt = (r.factionLive && r.factionLive[nFid] && (r.factionLive[nFid].ten || r.factionLive[nFid].name)) || (nm(n) + ' Gia Tộc');
       v.clans.push({ fid: nFid, ten: tGt, headId: args.id, power: 45, nam: Math.floor(Number(r.nam) || 1000) });
       v.msg = '🏯 Đã cử ' + nm(n) + ' khai chi lập [' + tGt + ']!';
-      } else if (op === 'tranh_ho_quoc' && args.q) {
+          } else if (op === 'sect_war' && args.fid) {
+      var msW5 = syncSectCore(r, v), lvW = Math.min(4, Math.max(1, Number(args.lv) || 2));
+      if (!msW5 || !v.members.length) { v.msg = '🔒 Cần lập tông môn và có đệ tử mới có thể xuất chiến!'; return 'khong_tick'; }
+      var wCtx5 = Object.assign({}, ctx, { readOnly: false });
+      v.msg = runSectWarBo5(wCtx5, r, v, msW5.key, args.fid, lvW, (h && h.random) ? h.random : Math.random);
+      syncSectCore(r, v);
+    } else if (op === 'tranh_ho_quoc' && args.q) {
       var msHq = syncSectCore(r, v), qId = args.q;
       if (!msHq || s.tier < 2 || s.power < 80) { v.msg = '🔒 Tông môn cần đạt tối thiểu 2★ & Thế lực ≥ 80 mới đủ tư cách tranh ngôi Hộ Quốc!'; return 'khong_tick'; }
       var curHq = getProtector(r, qId);
@@ -708,10 +793,22 @@
       Object.keys(nv.tuiDo || {}).filter(function (k) { return (nv.tuiDo[k] || 0) > 0; }).slice(0, 12).forEach(function (k) { body.appendChild(card(tenVat(k) + ' (×' + nv.tuiDo[k] + ')', 'Hành trang cá nhân', b('🎁 Cất 1', function () { act({ op: 'put', id: k }); }))); });
       if (v.vaultLogs.length) body.appendChild(card('📜 Nhật Ký Bảo Khố & Nghề Nghiệp (' + v.vaultLogs.length + ')', v.vaultLogs.slice(0, 10).join('\n'), null));
     } else {
-            var sub4 = el('div', 'display:grid;grid-template-columns:repeat(3,1fr);gap:4px;', '');
-      sub4.append(b('🏯 Khai Tộc (' + v.clans.length + ')', function () { U.s4 = 0; render(); }, !U.s4), b('🏆 Vạn Tông', function () { U.s4 = 1; render(); }, U.s4 === 1), b('📰 Thiên Cơ', function () { U.s4 = 2; render(); }, U.s4 === 2));
+                  var sub4 = el('div', 'display:grid;grid-template-columns:repeat(4,1fr);gap:3px;', '');
+      sub4.append(b('🏯 Khai Tộc', function () { U.s4 = 0; render(); }, !U.s4), b('⚔ Chinh Chiến', function () { U.s4 = 3; render(); }, U.s4 === 3), b('🏆 Đại Hội', function () { U.s4 = 1; render(); }, U.s4 === 1), b('📰 Thiên Cơ', function () { U.s4 = 2; render(); }, U.s4 === 2));
       body.append(sub4);
-      if (!U.s4) {
+      if (U.s4 === 3) {
+        U.wLv = U.wLv || 2; var cfgUi = WAR_LV[U.wLv];
+        var rLv = el('div', 'display:grid;grid-template-columns:repeat(2,1fr);gap:4px;', '');
+        new Array(1, 2, 3, 4).forEach(function (k) { rLv.append(b('Cấp ' + k + ': ' + WAR_LV[k].ten, function () { U.wLv = k; render(); }, U.wLv === k)); });
+        body.append(card('⚔ Thể Thức 5 Slot Bo5 (Thắng 3 Thắng)', 'Mức đã chọn: [' + cfgUi.ten + '] · Tỷ lệ tử trận: ' + Math.round(cfgUi.dead * 100) + '% · Phế tu vi: ' + Math.round(cfgUi.crip * 100) + '% · Cướp/Mất ngân khố: ' + Math.round(cfgUi.loot * 100) + '%.', null), rLv);
+        var flW = r.factionLive || {}, myK = ms ? ms.key : '';
+        Object.keys(flW).filter(function (k) { return k !== myK && k.indexOf('royal:') !== 0 && flW[k] && !flW[k].clan; }).slice(0, 10).forEach(function (fid) {
+          var f = flW[fid], tF = f.ten || f.name || tenDat(r, f.slot || fid);
+          body.appendChild(card('⛩️ ' + tF, 'Thực lực: ' + Math.round(Number(f.p) || 50) + ' · Tọa lạc: ' + tenDat(r, f.slot || fid), b('⚔ Khai Chiến', function () { act({ op: 'sect_war', fid: fid, lv: U.wLv }); }, true)));
+        });
+        v.warLogs.slice(0, 8).forEach(function (wl) { body.appendChild(card('📜 Chiến Báo Năm ' + wl.nam, wl.tit + '\n' + wl.detail, null)); });
+      }
+      else if (!U.s4) {
         body.append(card('🏯 Bành Trướng Thế Lực · Đệ Tử Khai Tộc', 'Đệ tử đạt Kết Đan (CG3+) xuất sơn khai chi lập gia tộc phụ thuộc, định kỳ 5 năm cống nạp về Chủ Tông.', null));
         v.members.filter(function (id) { var n = r.npc && r.npc[id]; return alive(n) && (n.canhGioi || 0) >= 3 && !n._lapGiaToc; }).forEach(function (id) { body.appendChild(card('🌟 ' + nm(r.npc[id]), TEN_CG[r.npc[id].canhGioi || 0] + ' · Đủ tư cách lập tộc', b('🏯 Cử Lập Gia Tộc', function () { act({ op: 'found_clan', id: id }); }, true))); });
                 if (!v.clans.length) body.appendChild(card('📜 Chưa Có Gia Tộc Chư Hầu', 'Khi đệ tử đạt Kết Đan (CG3+) sẽ có thể cử xuất sơn lập gia tộc.', null));
