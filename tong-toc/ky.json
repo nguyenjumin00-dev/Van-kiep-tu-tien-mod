@@ -1,4 +1,4 @@
 {
-  "ver": "4.3.3",
-  "note": "Bản v4.3.3: Vá lỗi teleport_array khi Xưng Đế, đưa người chơi lên ghế Lão Tổ (ancestor.0), tự động sắc phong con cái & hậu cung vào ghế Hoàng Triều và chặn toàn bộ biến cố cung đình gốc."
+  "ver": "4.3.9",
+  "note": "Bản v4.3.9: Đồng bộ Hộ Quốc Tông Môn chính xác 100% theo world/royal.royalSummary, dịch sạch tên thế lực trong Chiến Báo, nâng cấp thẻ 5 nước và làm đẹp giao diện Thiết Triều."
 }
