@@ -6,8 +6,42 @@
 
             var TT = null, MOD = null, WIN = null, FAB = null;
   var lastValidRunSnapshot = null, lastSnapshotNam = -1;
-             var MOD_ID = 'thien_dao_tong_toc';
-             var MOD_VER = '4.4.0';
+                          var MOD_ID = 'thien_dao_tong_toc';
+             var MOD_VER = '4.4.1';
+  var DOCK_OPEN = false, DOCK_DIM_TM = null;
+  var DOCK_IDS = new Array('td-tt-fab', 'td-dh-fab', 'td-lh-fab', 'td-dev-fab');
+  function syncModDock() {
+    var dock = document.getElementById('td-mod-dock');
+    if (!dock) return;
+    var r = dock.getBoundingClientRect(), list = new Array();
+    DOCK_IDS.forEach(function (id) { var n = document.getElementById(id); if (n) list.push(n); });
+    var goUp = r.top > window.innerHeight * 0.58;
+    list.forEach(function (n, i) {
+      if (!DOCK_OPEN) { n.style.display = 'none'; return; }
+      n.style.display = n.id === 'td-dev-fab' ? 'block' : 'grid';
+      n.style.left = Math.max(4, Math.min(window.innerWidth - 54, Math.round(r.left))) + 'px';
+      var step = (i + 1) * 54;
+      n.style.top = (goUp ? Math.max(6, Math.round(r.top - step)) : Math.min(window.innerHeight - 54, Math.round(r.top + step))) + 'px';
+    });
+    dock.style.opacity = DOCK_OPEN ? '1' : '0.45';
+  }
+  function initModDock() {
+    if (!document.body || document.getElementById('td-mod-dock')) return;
+    var d = el('button', 'position:fixed;z-index:2147482195;width:44px;height:44px;border-radius:12px;border:2px solid #fbbf24;background:linear-gradient(145deg,#3b0764,#1e1b4b);color:#fef08a;font-weight:800;font-size:10.5px;box-shadow:0 4px 12px rgba(0,0,0,.65);touch-action:none;user-select:none;cursor:pointer;transition:opacity .25s;', '❖MOD');
+    d.id = 'td-mod-dock'; d.type = 'button';
+    var pos = safe(function () { return JSON.parse(localStorage.getItem('mod:td_dock:pos')); }, null) || { x: window.innerWidth - 48, y: Math.round(window.innerHeight * 0.36) };
+    var clamp = function (x, y) { return { x: Math.min(Math.max(4, x), window.innerWidth - 48), y: Math.min(Math.max(6, y), window.innerHeight - 50) }; };
+    pos = clamp(pos.x, pos.y);
+    var apply = function () { d.style.left = pos.x + 'px'; d.style.top = pos.y + 'px'; syncModDock(); };
+    var wake = function () { d.style.opacity = '1'; clearTimeout(DOCK_DIM_TM); if (!DOCK_OPEN) DOCK_DIM_TM = setTimeout(function () { d.style.opacity = '0.45'; }, 3000); };
+    var drag = null;
+    d.addEventListener('pointerdown', function (e) { e.stopPropagation(); wake(); drag = { id: e.pointerId, x: e.clientX, y: e.clientY, px: pos.x, py: pos.y, moved: false }; safe(function () { d.setPointerCapture(e.pointerId); }); });
+    d.addEventListener('pointermove', function (e) { if (!drag || e.pointerId !== drag.id) return; var dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (!drag.moved && Math.hypot(dx, dy) > 8) drag.moved = true; if (drag.moved) { pos = clamp(drag.px + dx, drag.py + dy); apply(); } });
+    d.addEventListener('pointerup', function (e) { if (!drag || e.pointerId !== drag.id) return; e.preventDefault(); e.stopPropagation(); var m = drag.moved; drag = null; if (m) safe(function () { localStorage.setItem('mod:td_dock:pos', JSON.stringify(pos)); }); else { DOCK_OPEN = !DOCK_OPEN; syncModDock(); wake(); } });
+    document.addEventListener('pointerdown', function (e) { if (DOCK_OPEN && e.target !== d && DOCK_IDS.indexOf(e.target && e.target.id) === -1) { DOCK_OPEN = false; syncModDock(); } }, true);
+    window.addEventListener('resize', function () { pos = clamp(pos.x, pos.y); apply(); });
+    document.body.appendChild(d); apply(); wake();
+  }
   function chayChuKyNamGlobal() {
     if (typeof _tdExt.chayChuKyNam === 'function') _tdExt.chayChuKyNam();
   }
@@ -3488,8 +3522,8 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
         ready: function (tt) {
       TT = tt;
       _tdExt.moModalDoatDich = moModalDoatDich; _tdExt.moModalThietTrieu = moModalThietTrieu; _tdExt.moModalXuatChinh = moModalXuatChinh;
-      var damBaoNutNoi = function () {
-        if (document.body) mountFab();
+            var damBaoNutNoi = function () {
+        if (document.body) { mountFab(); initModDock(); syncModDock(); }
         else setTimeout(damBaoNutNoi, 150);
       };
       damBaoNutNoi();
@@ -4199,7 +4233,8 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
           if ((WIN && document.body.contains(WIN)) || document.getElementById('td-dh-win')) return;
           for (var i = 0; i < muts.length; i++) {
             var nd = muts[i].addedNodes && muts[i].addedNodes[0];
-            if (nd && (!nd.id || (nd.id.indexOf('td-tt-') !== 0 && nd.id.indexOf('td-dh-') !== 0))) { chayQuetDom(); break; }
+                        if (nd && nd.id && DOCK_IDS.indexOf(nd.id) !== -1) syncModDock();
+            if (nd && (!nd.id || (nd.id.indexOf('td-tt-') !== 0 && nd.id.indexOf('td-dh-') !== 0 && nd.id !== 'td-mod-dock'))) { chayQuetDom(); break; }
           }
         }).observe(document.body, { childList: true, subtree: true });
       }
