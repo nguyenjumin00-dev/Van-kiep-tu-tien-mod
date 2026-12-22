@@ -9,7 +9,7 @@
                           var MOD_ID = 'thien_dao_tong_toc';
              var MOD_VER = '4.4.1';
   var DOCK_OPEN = false, DOCK_DIM_TM = null;
-  var DOCK_IDS = new Array('td-tt-fab', 'td-dh-fab', 'td-lh-fab', 'td-dev-fab');
+  var DOCK_IDS = new Array('td-tt-fab', 'td-dh-fab', 'td-lh-fab', 'td-kd-fab', 'td-dev-fab');
   function syncModDock() {
     var dock = document.getElementById('td-mod-dock');
     if (!dock) return;
