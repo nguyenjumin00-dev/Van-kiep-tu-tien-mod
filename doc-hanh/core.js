@@ -4,7 +4,7 @@
   window.__TD_DOC_HANH_CORE_LOADED = true;
           var TT = null, MOD = null, WIN = null, FAB = null;
   var MOD_ID = 'doc_hanh';
-                var MOD_VER = '2.6.3';
+                var MOD_VER = '2.6.4';
     var PLUS_PCT = new Array(0, 3, 6, 9, 12, 15, 19, 23, 27, 32, 37);
   var TA_TAGS = new Set(new Array('ma', 'huyet', 'thi', 'quy', 'doc', 'hop_hoan', 'am_sat', 'am_phap', 'nghich'));
   var CHINH_TAGS = new Set(new Array('phat', 'nho'));
@@ -1191,11 +1191,12 @@
       toast('👻 Thú Hồn Phụ Thể: [' + tenLinhThu(fam) + '] nhập thể (+15% Công, -12% ST nhận & giữ trạng thái Độc Hành)!');
       return 'khong_tick';
     });
-            mod.addAction('dh_luan_dao', function (ctx, p) {
-      var r = ctx.run, nv = r && r.nhanVat, d = getData(r), k = p && p.npcKey;
+                mod.addAction('dh_luan_dao', function (ctx, p) {
+      var ctxReal = safe(function () { return TT.game.readCtx(); }, null) || ctx;
+      var r = (ctxReal && ctxReal.run) || ctx.run, nv = r && r.nhanVat, d = getData(r), k = p && p.npcKey;
       var n = k && r.npc && Reflect.get(r.npc, k), encM = TT.core && dhGet(TT.core, 'encounter/encounter');
       if (!nv || !n) return 'khong_tick';
-      if (r.tran || r.active) { toast('Đang bận trận chiến hoặc sự kiện khác!'); return 'khong_tick'; }
+      if (r.tran || (r.active && r.active.id)) { toast('Đang bận trận chiến hoặc sự kiện khác!'); return 'khong_tick'; }
       if (!d.luanDaoYear) d.luanDaoYear = {};
       var yr = Math.floor(r.nam || 1000);
       if (d.luanDaoYear[k] === yr) { toast('Năm nay đã luận đạo cùng [' + n.ten + '] rồi!'); return 'khong_tick'; }
@@ -1203,7 +1204,7 @@
       nv.linhThach -= 50; d.luanDaoYear[k] = yr;
       var opened = null, hasSetP = Boolean(encM && typeof encM.setEncounterPerson === 'function');
       if (encM && typeof encM.startEncounter === 'function') {
-        try { if (hasSetP) encM.setEncounterPerson(k); opened = encM.startEncounter(ctx, 'ev.ban_luan_dao', r.viTri, { doi_tuong: k }); }
+        try { if (hasSetP) encM.setEncounterPerson(k); opened = encM.startEncounter(ctxReal, 'ev.ban_luan_dao', r.viTri, { doi_tuong: k }); }
         catch (_) { opened = null; } finally { if (hasSetP) encM.setEncounterPerson(null); }
       }
       if (!opened) {
@@ -1214,19 +1215,20 @@
       return 'khong_tick';
     });
     mod.addAction('dh_thach_dau', function (ctx, p) {
-      var r = ctx.run, k = p && p.npcKey, n = k && r && r.npc && Reflect.get(r.npc, k);
+      var ctxReal = safe(function () { return TT.game.readCtx(); }, null) || ctx;
+      var r = (ctxReal && ctxReal.run) || ctx.run, k = p && p.npcKey, n = k && r && r.npc && Reflect.get(r.npc, k);
       var stp = TT.core && dhGet(TT.core, 'combat/setup'), encM = TT.core && dhGet(TT.core, 'encounter/encounter');
       if (!r || !n) return 'khong_tick';
-      if (r.tran || r.active) { toast('Đang trong trận chiến hoặc sự kiện khác!'); return 'khong_tick'; }
+      if (r.tran || (r.active && r.active.id)) { toast('Đang trong trận chiến hoặc sự kiện khác!'); return 'khong_tick'; }
       getData(r).challengingNpc = { key: k, ten: n.ten, cg: Number(n.canhGioi) || 0 };
       var opened = null, hasSetP = Boolean(encM && typeof encM.setEncounterPerson === 'function');
       if (encM && typeof encM.startEncounter === 'function') {
-        try { if (hasSetP) encM.setEncounterPerson(k); opened = encM.startEncounter(ctx, 'ev.thach_dau', r.viTri, { doi_tuong: k }); }
+        try { if (hasSetP) encM.setEncounterPerson(k); opened = encM.startEncounter(ctxReal, 'ev.thach_dau', r.viTri, { doi_tuong: k }); }
         catch (_) { opened = null; } finally { if (hasSetP) encM.setEncounterPerson(null); }
       }
       if (opened) { if (WIN) { WIN.remove(); WIN = null; } return 'khong_tick'; }
-      if (!stp || typeof stp.batDauTran !== 'function') { toast('Không thể khởi tạo trận đấu!'); return 'khong_tick'; }
-      r.tran = stp.batDauTran(ctx, { enemyId: k, muc: 'boss', title: 'Thách Đấu Đoạt Vị: ' + n.ten, peerFight: true });
+      if (!stp || typeof stp.batDauTran !== 'function') { delete getData(r).challengingNpc; toast('Không thể khởi tạo trận đấu!'); return 'khong_tick'; }
+      r.tran = stp.batDauTran(ctxReal, { enemyId: k, muc: 'boss', title: 'Thách Đấu Đoạt Vị: ' + n.ten, peerFight: true });
       if (typeof stp.giaoChien === 'function') stp.giaoChien(r.tran);
       return 'khong_tick';
     });
@@ -3125,7 +3127,12 @@
           if (ev.realm === 5) { nv.yCanh = isVc ? 'Vô Cấu Quy Chân' : 'Hỗn Độn Khai Thiên'; toast('🌌 Ngộ đạo Hóa Thần! Chứng đắc [' + nv.yCanh + ' Hóa Thần]!'); }
         }
       });
-            tt.on('combatEnd', function (ev) {
+                  tt.on('encounterEnd', function (ev) {
+        if (!ev || ev.id !== 'ev.thach_dau') return;
+        var rE = safe(function () { return TT.state().run; }, null), dE = getData(rE);
+        if (dE && dE.challengingNpc && !(rE && rE.tran)) delete dE.challengingNpc;
+      });
+      tt.on('combatEnd', function (ev) {
         var r0 = safe(function () { return TT.state().run; }, null), d0 = getData(r0);
         if (d0.challengingNpc) {
           var ch = d0.challengingNpc; delete d0.challengingNpc;
