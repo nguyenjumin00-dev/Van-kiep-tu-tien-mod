@@ -4,7 +4,7 @@
   window.__TD_DOC_HANH_CORE_LOADED = true;
           var TT = null, MOD = null, WIN = null, FAB = null;
   var MOD_ID = 'doc_hanh';
-                var MOD_VER = '2.6.4';
+                var MOD_VER = '2.6.5';
     var PLUS_PCT = new Array(0, 3, 6, 9, 12, 15, 19, 23, 27, 32, 37);
   var TA_TAGS = new Set(new Array('ma', 'huyet', 'thi', 'quy', 'doc', 'hop_hoan', 'am_sat', 'am_phap', 'nghich'));
   var CHINH_TAGS = new Set(new Array('phat', 'nho'));
@@ -1191,9 +1191,8 @@
       toast('👻 Thú Hồn Phụ Thể: [' + tenLinhThu(fam) + '] nhập thể (+15% Công, -12% ST nhận & giữ trạng thái Độc Hành)!');
       return 'khong_tick';
     });
-                mod.addAction('dh_luan_dao', function (ctx, p) {
-      var ctxReal = safe(function () { return TT.game.readCtx(); }, null) || ctx;
-      var r = (ctxReal && ctxReal.run) || ctx.run, nv = r && r.nhanVat, d = getData(r), k = p && p.npcKey;
+       mod.addAction('dh_luan_dao', function (ctx, p) {
+      var r = ctx && ctx.run, nv = r && r.nhanVat, d = getData(r), k = p && p.npcKey;
       var n = k && r.npc && Reflect.get(r.npc, k), encM = TT.core && dhGet(TT.core, 'encounter/encounter');
       if (!nv || !n) return 'khong_tick';
       if (r.tran || (r.active && r.active.id)) { toast('Đang bận trận chiến hoặc sự kiện khác!'); return 'khong_tick'; }
@@ -1203,8 +1202,10 @@
       if ((nv.linhThach || 0) < 50) { toast('Cần 50 LT trà nước mời cao thủ luận đạo!'); return 'khong_tick'; }
       nv.linhThach -= 50; d.luanDaoYear[k] = yr;
       var opened = null, hasSetP = Boolean(encM && typeof encM.setEncounterPerson === 'function');
-      if (encM && typeof encM.startEncounter === 'function') {
-        try { if (hasSetP) encM.setEncounterPerson(k); opened = encM.startEncounter(ctxReal, 'ev.ban_luan_dao', r.viTri, { doi_tuong: k }); }
+            if (encM && typeof encM.startEncounter === 'function') {
+        if (typeof ctx.rngFor !== 'function') { var rc = safe(function () { return TT.game.readCtx(); }, null); if (rc && rc.rngFor) ctx.rngFor = rc.rngFor; }
+        var slLd = n.oHienTai || n.noiGap || n.que || r.viTri;
+        try { if (hasSetP) encM.setEncounterPerson(k); opened = encM.startEncounter(ctx, 'ev.ban_luan_dao', slLd, { doi_tuong: k }); }
         catch (_) { opened = null; } finally { if (hasSetP) encM.setEncounterPerson(null); }
       }
       if (!opened) {
@@ -1215,20 +1216,24 @@
       return 'khong_tick';
     });
     mod.addAction('dh_thach_dau', function (ctx, p) {
-      var ctxReal = safe(function () { return TT.game.readCtx(); }, null) || ctx;
-      var r = (ctxReal && ctxReal.run) || ctx.run, k = p && p.npcKey, n = k && r && r.npc && Reflect.get(r.npc, k);
+      var r = ctx && ctx.run, k = p && p.npcKey, n = k && r && r.npc && Reflect.get(r.npc, k);
       var stp = TT.core && dhGet(TT.core, 'combat/setup'), encM = TT.core && dhGet(TT.core, 'encounter/encounter');
       if (!r || !n) return 'khong_tick';
       if (r.tran || (r.active && r.active.id)) { toast('Đang trong trận chiến hoặc sự kiện khác!'); return 'khong_tick'; }
-      getData(r).challengingNpc = { key: k, ten: n.ten, cg: Number(n.canhGioi) || 0 };
+            var npMod2 = TT.core && dhGet(TT.core, 'character/npc_place');
+      var slTd = (npMod2 && typeof npMod2.npcLocation === 'function' ? safe(function () { return npMod2.npcLocation(TT.game.readCtx(), n); }, '') : '') || n.oHienTai || n.noiGap || n.que || '';
+      if (slTd && slTd.indexOf('slot.') === 0 && slTd !== r.viTri) { toast('📍 [' + n.ten + '] đang ở ' + dhTenDiaDanh(r, slTd) + ', hãy tới cùng địa danh mới có thể thách đấu trực tiếp!'); return 'khong_tick'; }
+      var curWin = getCachedWinners(r).find(function (w) { return w && w.id === k; });
+      getData(r).challengingNpc = { key: k, ten: n.ten, cg: Number(n.canhGioi) || 0, titles: (curWin && curWin.titles) ? curWin.titles.slice() : new Array() };
       var opened = null, hasSetP = Boolean(encM && typeof encM.setEncounterPerson === 'function');
       if (encM && typeof encM.startEncounter === 'function') {
-        try { if (hasSetP) encM.setEncounterPerson(k); opened = encM.startEncounter(ctxReal, 'ev.thach_dau', r.viTri, { doi_tuong: k }); }
+        if (typeof ctx.rngFor !== 'function') { var rc = safe(function () { return TT.game.readCtx(); }, null); if (rc && rc.rngFor) ctx.rngFor = rc.rngFor; }
+        try { if (hasSetP) encM.setEncounterPerson(k); opened = encM.startEncounter(ctx, 'ev.thach_dau', r.viTri, { doi_tuong: k }); }
         catch (_) { opened = null; } finally { if (hasSetP) encM.setEncounterPerson(null); }
       }
       if (opened) { if (WIN) { WIN.remove(); WIN = null; } return 'khong_tick'; }
       if (!stp || typeof stp.batDauTran !== 'function') { delete getData(r).challengingNpc; toast('Không thể khởi tạo trận đấu!'); return 'khong_tick'; }
-      r.tran = stp.batDauTran(ctxReal, { enemyId: k, muc: 'boss', title: 'Thách Đấu Đoạt Vị: ' + n.ten, peerFight: true });
+      r.tran = stp.batDauTran(ctx, { enemyId: k, muc: 'boss', title: 'Thách Đấu Đoạt Vị: ' + n.ten, peerFight: true });
       if (typeof stp.giaoChien === 'function') stp.giaoChien(r.tran);
       return 'khong_tick';
     });
@@ -1291,15 +1296,18 @@
       if (!it1.chieu) patchObj.linh_luc = llMoi;
       if (tdMoi !== undefined) patchObj.toc_do = tdMoi;
       var cSrc = (it1.chieu && it2.chieu) ? ((Number(it1.chieu.uy) || 1) >= (Number(it2.chieu.uy) || 1) ? it1.chieu : it2.chieu) : (it1.chieu || it2.chieu);
-      if (cSrc) {
-        var chPool = cpPool.filter(function (it) { return it && it.chieu; });
-        var mauC = chPool.find(function (it) { return it.chieu.dang === cSrc.dang && (it.chieu.scope || 'single') === (cSrc.scope || 'single'); })
-          || chPool.find(function (it) { return it.chieu.dang === cSrc.dang; }) || chPool[0] || mau;
-        var refC = (mauC && mauC.chieu) || cSrc;
+            if (cSrc) {
+        var allCh = allIt.filter(function (it) { return it && it.loai === 'cong_phap' && it.chieu && !it.ngu_linh && Number(it.pham_cap) === pmMoi && String(it.id).indexOf('~') === -1; });
+        var mauC = allCh.find(function (it) { return it.chieu.dang === cSrc.dang && (it.chieu.scope || 'single') === (cSrc.scope || 'single'); })
+          || allCh.find(function (it) { return it.chieu.dang === cSrc.dang; }) || allCh[0] || null;
+        var phiStd = (new Array(0, 1, 1, 2, 5, 9, 16, 26, 13))[pmMoi] || 5;
+        var uyStd = (cSrc.scope === 'all' ? 0.55 : (cSrc.scope === 'spread' ? 0.65 : 0.85));
+        var refUy = (mauC && mauC.chieu) ? (Number(mauC.chieu.uy) || uyStd) : uyStd;
+        var refPhi = (mauC && mauC.chieu) ? (Number(mauC.chieu.phi) || phiStd) : phiStd;
         var mulUy = lk === 'chieu' ? 1.08 : (0.94 + Math.random() * 0.14);
         var cNew = Object.assign({}, cSrc, {
-          uy: Math.max(0.2, Math.round((Number(refC.uy) || 0.8) * mulUy * 100) / 100),
-          phi: Math.max(1, Math.round(Number(refC.phi) || 1))
+          uy: Math.max(0.2, Math.round(refUy * mulUy * 100) / 100),
+          phi: Math.max(1, Math.round(refPhi))
         });
         if (cNew.he) cNew.he = Array.isArray(cNew.he) ? heMoi.slice() : heMoi[0];
         patchObj.chieu = cNew;
@@ -2010,7 +2018,13 @@
       if (!n || n.chet || n.daChet || n.ketThuc || beaten[nk]) return;
       pool.push({ id: nk, ten: n.ten || ('Tu Sĩ #' + idx), cg: Number(n.canhGioi) || 0, tcg: Number(n.tieuCanhGioi) || 0, huong: xacDinhHuongTuSi(n), quoc: xacDinhQuocGia(n, run), diem: tinhThucLucTuSi(n, false), isMe: false });
     });
-    var mapWinner = {}, regWin = function (u, title, loai) { if (!u) return; if (!mapWinner[u.id]) mapWinner[u.id] = Object.assign({}, u, { titles: new Array() }); mapWinner[u.id].titles.push({ label: title, loai: loai }); };
+        var claimed = getData(run).claimedTitles || {}, meObj = pool.find(function (u) { return u && u.isMe; });
+    var mapWinner = {}, regWin = function (u, title, loai) {
+      var owner = (claimed[title] && meObj) ? meObj : u;
+      if (!owner) return;
+      if (!mapWinner[owner.id]) mapWinner[owner.id] = Object.assign({}, owner, { titles: new Array() });
+      if (!mapWinner[owner.id].titles.some(function (x) { return x.label === title; })) mapWinner[owner.id].titles.push({ label: title, loai: loai });
+    };
     HUONG_TU_27.forEach(function (h) { var top = pool.filter(function (u) { return u.huong === h.id; }).sort(function (a, b) { return b.diem - a.diem; }).shift(); if (top) regWin(top, 'Đệ Nhất ' + h.ten.replace(/^[✦★]\s*/, ''), 'huong'); });
     new Array('ung', 'thinh', 'luong', 'viem', 'minh').forEach(function (qk) { var topQ = pool.filter(function (u) { return u.quoc === qk; }).sort(function (a, b) { return b.diem - a.diem; }).shift(); if (topQ) regWin(topQ, 'Đệ Nhất ' + TEN_NUOC[qk], 'quoc'); });
     return Object.values(mapWinner).sort(function (a, b) { return b.titles.length - a.titles.length || b.diem - a.diem; });
@@ -2181,12 +2195,27 @@
             tagWrap.append(el('span', 'padding:2px 6px;border-radius:4px;font-size:10px;font-weight:700;' + bg, '🏅 ' + t.label));
           });
           card.append(topR, tagWrap);
-          if (!u.isMe && run.npc && Reflect.get(run.npc, u.id)) {
-            var actRow = el('div', 'display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:2px;');
-            actRow.append(
-              btn('🤝 Luận Đạo (50 LT)', function () { TT.game.modAction(MOD_ID, 'dh_luan_dao', { npcKey: u.id }); redraw(); }, false),
-              btn('⚔ Thách Đấu Đoạt Vị', function () { if (WIN) { WIN.remove(); WIN = null; } TT.game.modAction(MOD_ID, 'dh_thach_dau', { npcKey: u.id }); }, true)
-            );
+                    if (!u.isMe && run.npc && Reflect.get(run.npc, u.id)) {
+            var npcObj = Reflect.get(run.npc, u.id), npMod = TT.core && dhGet(TT.core, 'character/npc_place');
+            var slNpc = (npMod && typeof npMod.npcLocation === 'function' ? safe(function () { return npMod.npcLocation(TT.game.readCtx(), npcObj); }, '') : '') || npcObj.oHienTai || npcObj.noiGap || npcObj.que || '';
+            var khacCho = Boolean(slNpc && slNpc.indexOf('slot.') === 0 && slNpc !== run.viTri);
+            if (slNpc) card.append(el('div', 'font-size:10px;font-weight:600;color:' + (khacCho ? '#0369a1' : '#047857') + ';', '📍 Vị trí: ' + dhTenDiaDanh(run, slNpc) + (khacCho ? '' : ' (Cùng địa danh)')));
+                        var actRow = el('div', 'display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:2px;');
+            actRow.append(btn('🤝 Luận Đạo (50 LT)', function () { TT.game.modAction(MOD_ID, 'dh_luan_dao', { npcKey: u.id }); redraw(); }, false));
+            if (khacCho) {
+              actRow.append(btn('📍 Chỉ Đường Tới Đấu', function () {
+                if (npcObj.chuaGap) npcObj.chuaGap = false;
+                if (WIN) { WIN.remove(); WIN = null; }
+                safe(function () {
+                  TT.hud.setState(function (s) {
+                    return { focusNpc: u.id, bayToi: { slot: slNpc, n: ((s && s.bayToi && s.bayToi.n) || 0) + 1 }, guide: { slot: slNpc, label: u.ten } };
+                  });
+                });
+                toast('📍 Đã ghim chỉ đường tới [' + u.ten + '] tại ' + dhTenDiaDanh(run, slNpc) + ' — tới nơi mới có thể khiêu chiến!');
+              }, false));
+            } else {
+              actRow.append(btn('⚔ Thách Đấu Đoạt Vị', function () { if (WIN) { WIN.remove(); WIN = null; } TT.game.modAction(MOD_ID, 'dh_thach_dau', { npcKey: u.id }); }, true));
+            }
             card.append(actRow);
           }
           listCtBox.append(card);
