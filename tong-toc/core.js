@@ -611,17 +611,17 @@ function taoThePhanToc(run, pt, idx, redraw) {
     var dist = Math.hypot((p2.x || 0) - (p1.x || 0), (p2.y || 0) - (p1.y || 0));
     return Math.max(2, Math.min(15, Math.round(dist / 65)));
   }
-  function xuLyNuoiBinhVaHanhQuan(run, namNay, d, fac) {
+    function xuLyNuoiBinhVaHanhQuan(run, namNay, d, fac) {
     var td = initTrieuDinh5Nuoc(run, d), nv = run.nhanVat || {}, bk = initBaoKho(d);
     QUOC_GIA_5.forEach(function (q) {
       var nc = td[q]; if (!nc || !nc.laMainDe) return;
       if (typeof nc.binhSo !== 'number') nc.binhSo = 2000;
       if (typeof nc.siKhi !== 'number') nc.siKhi = 80;
       if (typeof nc.capQuan !== 'number') nc.capQuan = 1;
-      var luong = Math.max(100, Math.round(nc.binhSo * 0.2));
+      var luong = Math.max(1500, Math.round(nc.binhSo * 0.8) + 1500);
       if ((nv.linhThach || 0) >= luong) { nv.linhThach -= luong; nc.siKhi = Math.min(100, nc.siKhi + 3); }
       else if ((bk.lt || 0) >= luong) { bk.lt -= luong; nc.siKhi = Math.min(100, nc.siKhi + 3); }
-      else { nc.siKhi = Math.max(20, nc.siKhi - 15); nc.binhSo = Math.max(200, Math.round(nc.binhSo * 0.88)); toast('⚠ Thiếu quân lương nuôi binh tại [' + nc.quocHieu + '], sĩ khí giảm & binh sĩ đào ngũ!'); }
+      else { nc.siKhi = Math.max(20, nc.siKhi - 15); nc.binhSo = Math.max(200, Math.round(nc.binhSo * 0.85)); toast('⚠ Thiếu ' + num(luong) + ' LT quân lương tại [' + nc.quocHieu + '], sĩ khí giảm & binh sĩ đào ngũ!'); }
     });
     if (!Array.isArray(d.chienDichList)) d.chienDichList = new Array();
     d.chienDichList.forEach(function (cd) {
@@ -2365,7 +2365,16 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
       });
       return;
     }
-    var td = initTrieuDinh5Nuoc(run, d), daXungDe = QUOC_GIA_5.some(function (q) { return td[q] && td[q].laMainDe; });
+        var td = initTrieuDinh5Nuoc(run, d), daXungDe = QUOC_GIA_5.some(function (q) { return td[q] && td[q].laMainDe; });
+    if (d.dauGiaThienPham) {
+      var dg = d.dauGiaThienPham, boxDg = el('div', 'padding:8px;background:linear-gradient(90deg,#fef3c7,#fde68a);border:1.5px solid #d97706;border-left:4px solid #b45309;border-radius:7px;display:grid;gap:5px;font-size:11px;');
+      boxDg.append(el('div', 'font-weight:700;color:#92400e;', '🔨 HỘI ĐẤU GIÁ THIÊN CƠ (Kết thúc năm ' + dg.hetHan + ')'),
+        el('div', 'color:#2b241d;', '• Bảo vật: <b>' + dg.ten + ' (Phẩm ' + dg.pham + ')</b> · Giá chốt: <b>' + num(dg.gia) + ' LT</b>'));
+      var rDg = el('div', 'display:grid;grid-template-columns:1fr 1fr;gap:4px;');
+      rDg.append(btn('💰 Mua Bằng Túi', function () { TT.game.modAction(MOD_ID, 'tm_thien_ha', { act: 'dau_gia_tp', nguon: 'tui' }); redraw(); }, true),
+        btn('🏛 Trích Quỹ Bảo Khố', function () { TT.game.modAction(MOD_ID, 'tm_thien_ha', { act: 'dau_gia_tp', nguon: 'kho' }); redraw(); }, false));
+      boxDg.append(rDg); body.append(boxDg);
+    }
     if (d.doatDichPending) body.append(btn('👑 XỬ LÝ BIẾN CỐ HOÀNG ĐẾ BĂNG HÀ (' + d.doatDichPending.quocHieu + ')', function () { _tdExt.moModalDoatDich(run, d.doatDichPending, redraw); }, true));
     (d.chienDichList || new Array()).forEach(function (cd, idx) {
       var conTh = Math.max(0, Math.ceil((cd.namToi - Number(run.nam || 1000)) * 12));
@@ -3404,10 +3413,44 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
         xuLyPhanTocChuKy(r, namNay, d, bk, fac);
         xuLyPhanDaChuKy(r, namNay, d, bk, fac);
         if (namNay - d.lastDhToc >= 10) chayDaiHoiTongToc(r, d, true);
-               tuDongNoiDoiDaDoi(r, namNay, d);
+              tuDongNoiDoiDaDoi(r, namNay, d);
         xuLyLinhHonAnKy(r, namNay, d, fac);
         xuLyTheGioiSong(r, namNay, d, fac);
         xuLyTranhBaTongMonNpc(r, namNay, d);
+        xuLyNuoiBinhVaHanhQuan(r, namNay, d, fac);
+        if (fac) {
+          var lvF = getTierInfo(fac.adm, fac.live).lv || 1, seatsF = (r.factionSeats && r.factionSeats[fac.id]) || {};
+          var eldIds = Object.keys(seatsF).filter(function (k) { return k.indexOf('elder.') === 0 && seatsF[k] && r.npc && r.npc[seatsF[k]] && r.npc[seatsF[k]].song !== false; });
+          var phiTran = lvF >= 2 ? (lvF * 600) : 0;
+          var bongLoc = eldIds.reduce(function (s, k) { var e = r.npc[seatsF[k]]; return s + 300 * ((Number(e && e.canhGioi) || 0) + 1); }, 0);
+          var tongChi = phiTran + bongLoc;
+          if (tongChi > 0) {
+            var khoTm = Number(fac.adm.treasury != null ? fac.adm.treasury : (fac.adm.nganKho || 0));
+            if (khoTm >= tongChi) syncTongMon(r, fac, -tongChi, 0, 0, 0);
+            else if ((bk.lt || 0) >= tongChi) bk.lt -= tongChi;
+            else { syncTongMon(r, fac, -khoTm, -3, 0, -2); toast('⚠ Thiếu ' + num(tongChi) + ' LT duy trì Hộ Tông Đại Trận & Bổng lộc Trưởng lão!'); }
+          }
+        }
+                if (typeof d.lastDauGiaNam !== 'number') d.lastDauGiaNam = namNay - 4;
+        if (d.dauGiaThienPham && namNay >= d.dauGiaThienPham.hetHan) {
+          ghiThienHaSu(d, namNay, 'the_cuc', '🔨 Kỳ trân [' + d.dauGiaThienPham.ten + '] tại Hội Đấu Giá Thiên Cơ đã bị một vị lão quái ẩn thế mua mất.');
+          delete d.dauGiaThienPham;
+        }
+        if (!d.dauGiaThienPham && namNay - d.lastDauGiaNam >= 8) {
+          d.lastDauGiaNam = namNay;
+          var loaiHop = new Array('cong_phap', 'phap_khi', 'dan_duoc', 'tran_ban', 'di_hoa', 'trung_thu', 'don_phuong');
+          var itsDg = TT.content && TT.content.items ? Array.from(TT.content.items.values()).filter(function (x) {
+            var tgs = Array.isArray(x && x.tag) ? x.tag : new Array(), pm = Number(x && x.pham_cap) || 1;
+            return x && loaiHop.indexOf(x.loai) !== -1 && pm >= 5 && pm <= 7 && tgs.indexOf('chi_khai_bao') === -1 && tgs.indexOf('rieng_bi_canh') === -1;
+          }) : new Array();
+          if (itsDg.length) {
+            var pkDg = itsDg[Math.floor(Math.random() * itsDg.length)], pmDg = Number(pkDg.pham_cap) || 5;
+            var giaKhoi = Math.max(12000, Math.round((Number(pkDg.gia) || 2000) * 4.5));
+            d.dauGiaThienPham = { id: pkDg.id, ten: pkDg.ten, pham: pmDg, gia: giaKhoi, hetHan: namNay + 3 };
+            ghiThienHaSu(d, namNay, 'the_cuc', '🔨 [Hội Đấu Giá Thiên Cơ] Khai mở đấu giá kỳ trân [' + pkDg.ten + ' · P' + pmDg + '], giá chốt ' + num(giaKhoi) + ' LT!');
+            toast('🔨 [Hội Đấu Giá Thiên Cơ] Xuất hiện kỳ trân [' + pkDg.ten + ' · P' + pmDg + '] giá ' + num(giaKhoi) + ' LT! Vào [🌍 Thiên Hạ] để mua!');
+          }
+        }
               if (!window.__TD_VT_TRAN_HOOKED && MOD && typeof MOD.addAction === 'function') {
           window.__TD_VT_TRAN_HOOKED = true;
           MOD.addAction('tm_van_tong_tran', function (ctx, p) {
@@ -3693,6 +3736,20 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
             ta: { ngoai: cd.binhSo, ngoai0: cd.binhSo, noiAo: Math.round(cd.binhSo * 0.25), noiAo0: Math.round(cd.binhSo * 0.25), noiThat: cd.tuongIds.length, nongCot: cd.tuongIds.length, npcIds: cd.tuongIds, tuongHp: 450 + capC * 150, tuongAtk: 75 + capC * 35 },
             dich: { ngoai: capC * 260, noiAo: capC * 60, noiThat: capC * 2, nongCot: capC * 3, tuongHp: 350 + capC * 160, tuongAtk: 55 + capC * 32 }
           }, window.__TD_TT_REDRAW);
+                        } else if (p.act === 'dau_gia_tp' && d.dauGiaThienPham) {
+          var dg = d.dauGiaThienPham, bkDg = initBaoKho(d), bmDg = TT.core && TT.core['character/tui_do'];
+          if (p.nguon === 'kho') {
+            if ((bkDg.lt || 0) < dg.gia) { toast('Quỹ Bảo Khố không đủ ' + num(dg.gia) + ' LT!'); return 'khong_tick'; }
+            bkDg.lt -= dg.gia; bkDg.items[dg.id] = (bkDg.items[dg.id] || 0) + 1; if (!bkDg.itemYears[dg.id]) bkDg.itemYears[dg.id] = nam;
+            bkDg.logs.unshift('Năm ' + nam + ': 🔨 Trích ' + num(dg.gia) + ' LT đấu giá thành công [' + dg.ten + '] nhập Bảo Khố.');
+          } else {
+            if ((nv.linhThach || 0) < dg.gia) { toast('Túi đồ không đủ ' + num(dg.gia) + ' LT!'); return 'khong_tick'; }
+            nv.linhThach -= dg.gia;
+            if (bmDg && bmDg.nhanVaoTui) bmDg.nhanVaoTui(ctx, dg.id, 1, 'mod'); else nv.tuiDo[dg.id] = (nv.tuiDo[dg.id] || 0) + 1;
+          }
+          ghiThienHaSu(d, nam, 'the_cuc', '🔨 ' + tenTa + ' vung ' + num(dg.gia) + ' LT tại Hội Đấu Giá Thiên Cơ, áp đảo quần hùng đoạt lấy [' + dg.ten + ']!');
+          toast('🔨 Đấu giá thành công! Thu về [' + dg.ten + '] (-' + num(dg.gia) + ' LT)!');
+          delete d.dauGiaThienPham;
         } else if (p.act === 'giai_hoa' && p.fid) {
           if ((nv.linhThach || 0) < 2000) { toast('Cần 2.000 LT lễ vật cầu hòa!'); return 'khong_tick'; }
           nv.linhThach -= 2000; if (toM && typeof toM.giaiThu === 'function') safe(function () { toM.giaiThu(ctx, p.fid, 0); }); else if (r.thuOan) delete r.thuOan[p.fid];
