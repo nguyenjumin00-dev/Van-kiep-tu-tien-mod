@@ -27,20 +27,36 @@
   var PLUS_RATE = new Array(0, 95, 85, 75, 65, 55, 45, 35, 25, 18, 15);
   function maxPlusOf(pham) { return Math.min(10, (Math.max(1, Number(pham) || 1)) + 2); }
   function plusBonusOf(o) { var p = Math.max(0, Math.min(10, Number(o && o.plus) || 0)); return (PLUS_PCT[p] || 0) / 100; }
-  function getCuongHoaReq(nv, key, o) {
-    var mp = TT && TT.content && TT.content.items, bag = (nv && nv.tuiDo) || {};
+    function getBaoKhoTt(run) {
+    var r = run || safe(function () { return TT.state().run; }, null);
+    var bk = r && r.modData && r.modData.thien_dao_tong_toc && r.modData.thien_dao_tong_toc.baoKho;
+    return (bk && bk.items) ? bk : null;
+  }
+  function getTongBag(run, nv) {
+    var out = Object.assign({}, (nv && nv.tuiDo) || {}), bk = getBaoKhoTt(run);
+    if (bk) Object.keys(bk.items).forEach(function (id) { if ((bk.items[id] || 0) > 0) out[id] = (out[id] || 0) + bk.items[id]; });
+    return out;
+  }
+  function truVatPhamLienThong(run, nv, id, qty) {
+    var need = Math.max(1, Math.floor(Number(qty) || 1)), bag = (nv && nv.tuiDo) || {}, bk = getBaoKhoTt(run);
+    if ((bag[id] || 0) > 0) { var subB = Math.min(bag[id], need); bag[id] -= subB; if (bag[id] <= 0) delete bag[id]; need -= subB; }
+    if (need > 0 && bk && (bk.items[id] || 0) > 0) {
+      var subK = Math.min(bk.items[id], need); bk.items[id] -= subK;
+      if (bk.items[id] <= 0) { delete bk.items[id]; if (bk.itemYears) delete bk.itemYears[id]; }
+    }
+  }
+  function getCuongHoaReq(nv, key, o, run) {
+    var mp = TT && TT.content && TT.content.items, bag = getTongBag(run, nv), bk = getBaoKhoTt(run);
     var pham = Math.max(1, Number(o && o.pham) || 1), nxt = (Number(o && o.plus) || 0) + 1;
     var defBv = mp && mp.get(TB_ID_MAP[key]), needLoai = (defBv && defBv.loai) || 'phap_khi';
     var phois = Object.keys(bag).filter(function (id) {
       var it = (bag[id] || 0) > 0 && mp && mp.get(id);
       return it && !TB_SET.has(id) && it.loai === needLoai && Number(it.pham_cap || 1) === pham;
-    }).map(function (id) { return { id: id, ten: mp.get(id).ten, qty: bag[id], eq: isMaBaoEquipped(nv, id) }; });
-    var reqNlPham = nxt <= 3 ? 1 : (nxt <= 6 ? 2 : (nxt <= 8 ? 4 : 5));
-    var needNlQty = nxt <= 3 ? 1 : (nxt <= 8 ? 2 : 3);
+    }).map(function (id) { return { id: id, ten: mp.get(id).ten, qty: bag[id], inKho: Boolean(bk && (bk.items[id] || 0) > 0), eq: isMaBaoEquipped(nv, id) }; });
+    var reqNlPham = nxt <= 3 ? 1 : (nxt <= 6 ? 2 : (nxt <= 8 ? 4 : 5)), needNlQty = nxt <= 3 ? 1 : (nxt <= 8 ? 2 : 3);
     var allNl = mp ? Array.from(mp.values()).filter(function (x) { return x && (x.loai === 'nguyen_lieu' || x.loai === 'yeu_tai') && !TB_SET.has(x.id); }) : new Array();
     var pickNl = allNl.find(function (x) { return Number(x.pham_cap || 1) === reqNlPham && (bag[x.id] || 0) >= needNlQty; })
-      || allNl.find(function (x) { return Number(x.pham_cap || 1) === reqNlPham; })
-      || allNl.find(function (x) { return Number(x.pham_cap || 1) >= reqNlPham; }) || allNl[0] || null;
+      || allNl.find(function (x) { return Number(x.pham_cap || 1) === reqNlPham; }) || allNl.find(function (x) { return Number(x.pham_cap || 1) >= reqNlPham; }) || allNl[0] || null;
     var phuId = Object.keys(bag).find(function (id) { var it = (bag[id] || 0) > 0 && mp && mp.get(id); return it && it.loai === 'phu_luc'; }) || '';
     var ltCost = nxt <= 3 ? 300 * nxt : (nxt <= 6 ? 800 * nxt : (nxt <= 8 ? 2000 * nxt : 5000 * nxt));
     return {
@@ -1139,21 +1155,20 @@
       toast('🔥 Chân Hỏa ôn dưỡng [' + TB_TEN[p.key] + ']: +20% linh tính (' + o.exp + '%) & hóa giải Khát Hồn!');
       return 'khong_tick';
     });
-    mod.addAction('dh_cuong_hoa_tb', function (ctx, p) {
+        mod.addAction('dh_cuong_hoa_tb', function (ctx, p) {
       var r = ctx.run, nv = r && r.nhanVat, d = getData(r), key = p && p.key, o = key && d.tb[key];
       if (!nv || !o || o.lost || !hasMaBao(nv, TB_ID_MAP[key])) { toast('⚠ Bảo vật chưa sở hữu hoặc đã vỡ!'); return 'khong_tick'; }
-      var req = getCuongHoaReq(nv, key, o), curP = Number(o.plus) || 0, bag = nv.tuiDo || {};
+      var req = getCuongHoaReq(nv, key, o, r), curP = Number(o.plus) || 0;
       if (curP >= req.maxP) { toast('🔒 Đã đạt trần +' + req.maxP + ' của ' + PHAM_NAMES[req.pham] + '! Hãy Độ kiếp thăng phẩm để mở trần cao hơn.'); return 'khong_tick'; }
       var phoiId = p && p.phoiId;
-      if (!phoiId || !req.phois.some(function (x) { return x.id === phoiId && x.qty >= 1; })) { toast('⚠ Hãy chọn 1 phôi ' + (req.needLoai === 'cong_phap' ? 'Công pháp' : 'Pháp khí') + ' ' + PHAM_NAMES[req.pham] + ' trong túi!'); return 'khong_tick'; }
+      if (!phoiId || !req.phois.some(function (x) { return x.id === phoiId && x.qty >= 1; })) { toast('⚠ Hãy chọn 1 phôi ' + (req.needLoai === 'cong_phap' ? 'Công pháp' : 'Pháp khí') + ' ' + PHAM_NAMES[req.pham] + '!'); return 'khong_tick'; }
       if (!req.nlId || req.nlHave < req.nlNeed) { toast('⚠ Thiếu phụ liệu: ' + req.nlTen + ' (' + req.nlHave + '/' + req.nlNeed + ')!'); return 'khong_tick'; }
       if ((nv.linhThach || 0) < req.ltCost) { toast('⚠ Cần ' + num(req.ltCost) + ' Linh Thạch để cường hóa!'); return 'khong_tick'; }
       var usePhu = Boolean(p && p.usePhu && req.phuId && req.phuHave >= 1);
       nv.linhThach -= req.ltCost;
-      bag[phoiId]--; if (bag[phoiId] <= 0) delete bag[phoiId];
-      bag[req.nlId]--; if (bag[req.nlId] <= 0) delete bag[req.nlId];
-      if (req.nlNeed > 1 && bag[req.nlId] > 0) { var subN = Math.min(bag[req.nlId], req.nlNeed - 1); bag[req.nlId] -= subN; if (bag[req.nlId] <= 0) delete bag[req.nlId]; }
-      if (usePhu) { bag[req.phuId]--; if (bag[req.phuId] <= 0) delete bag[req.phuId]; }
+      truVatPhamLienThong(r, nv, phoiId, 1);
+      truVatPhamLienThong(r, nv, req.nlId, req.nlNeed);
+      if (usePhu) truVatPhamLienThong(r, nv, req.phuId, 1);
       var pity = Number(o.pity) || 0, rate = Math.min(100, req.baseRate + pity);
       if (Math.random() * 100 < rate) {
         o.plus = curP + 1; o.pity = 0; sfxKetQuaDoKiep(true);
@@ -1213,7 +1228,7 @@
       if (!nv || !mp || !p) return 'khong_tick';
       if (!Array.isArray(d.tuSangList)) d.tuSangList = new Array();
       if (d.tuSangList.length >= 15) { toast('⚠ Đã đạt giới hạn 15 cuốn Tự Sáng trong kiếp này để bảo vệ Save!'); return 'khong_tick'; }
-      var id1 = String(p.id1 || ''), id2 = String(p.id2 || ''), tenMoi = String(p.ten || '').trim().slice(0, 32), bag = nv.tuiDo || {};
+            var id1 = String(p.id1 || ''), id2 = String(p.id2 || ''), tenMoi = String(p.ten || '').trim().slice(0, 32), bag = getTongBag(run, nv);
       if (!id1 || !id2 || !tenMoi || (id1 === id2 ? (bag[id1] || 0) < 2 : ((bag[id1] || 0) < 1 || (bag[id2] || 0) < 1))) { toast('⚠ Không đủ công pháp hoặc chưa nhập tên bí tịch!'); return 'khong_tick'; }
       var it1 = mp.get(id1), it2 = mp.get(id2), pm1 = Number(it1 && it1.pham_cap) || 1;
       if (!it1 || !it2 || it1.loai !== 'cong_phap' || it2.loai !== 'cong_phap' || it1.ngu_linh || it2.ngu_linh || TB_SET.has(id1) || TB_SET.has(id2) || !isCpCompatible(it1, it2)) { toast('⚠ Chỉ dung hợp 2 cuốn CÙNG PHẨM, CÙNG NHÓM (Tâm Pháp/Chiêu) và không xung khắc Chính–Tà!'); return 'khong_tick'; }
@@ -1262,8 +1277,8 @@
       });
       if (netAll.length) patchObj.net = netAll; if (hinhVe) patchObj.hinh = hinhVe;
       var newId = ''; try { newId = h.addItemVariant(baseId, patchObj); } catch (err) { toast('⚠ Khai lò thất bại: ' + (err && err.message ? err.message : 'Lỗi biến thể!')); return 'khong_tick'; }
-      nv.linhThach -= phi; bag[id1]--; if (bag[id1] <= 0) delete bag[id1]; bag[id2]--; if (bag[id2] <= 0) delete bag[id2];
-      var bm = TT.core && TT.core['character/tui_do']; if (bm && bm.nhanVaoTui) bm.nhanVaoTui(ctx, newId, 1, 'mod'); else bag[newId] = (bag[newId] || 0) + 1;
+            nv.linhThach -= phi; truVatPhamLienThong(run, nv, id1, 1); truVatPhamLienThong(run, nv, id2, 1);
+      var bm = TT.core && TT.core['character/tui_do']; if (bm && bm.nhanVaoTui) bm.nhanVaoTui(ctx, newId, 1, 'mod'); else nv.tuiDo[newId] = (nv.tuiDo[newId] || 0) + 1;
       run.nam = (Number(run.nam) || 1000) + namTon; if (typeof nv.tuoi === 'number') nv.tuoi += namTon;
       d.tuSangList.unshift({ id: newId, ten: tenMoi, pham: pmMoi, goc1: it1.ten, goc2: it2.ten });
       if (TT && typeof TT.emit === 'function') safe(function () { TT.emit('timePass'); });
@@ -1598,10 +1613,10 @@
       var selBv = el('select', 'width:100%;padding:6px;border:1.5px solid #0f766e;border-radius:5px;background:#fff;font-weight:700;font-size:11.5px;color:#134e4a;');
       ownedKeys.forEach(function (k) { var oB = d.tb[k], pB = Number(oB.plus) || 0, o = el('option', '', TB_TEN[k] + ' [' + PHAM_NAMES[oB.pham] + ' · +' + pB + '/' + maxPlusOf(oB.pham) + ']'); o.value = k; selBv.append(o); });
       selBv.value = window.__TD_CH_KEY; selBv.onchange = function () { window.__TD_CH_KEY = selBv.value; window.__TD_CH_PHOI = ''; redraw(); };
-      var curK = selBv.value, curO = d.tb[curK], curP = Number(curO.plus) || 0, req = getCuongHoaReq(nv, curK, curO);
+            var curK = selBv.value, curO = d.tb[curK], curP = Number(curO.plus) || 0, req = getCuongHoaReq(nv, curK, curO, run);
       var selPhoi = el('select', 'width:100%;padding:6px;border:1.5px solid #d97706;border-radius:5px;background:#fffbeb;font-weight:700;font-size:11.5px;color:#92400e;');
-      if (!req.phois.length) selPhoi.append(el('option', '', '⚠ Không có ' + (req.needLoai === 'cong_phap' ? 'Công pháp' : 'Pháp khí') + ' ' + PHAM_NAMES[req.pham] + ' làm phôi'));
-      else req.phois.forEach(function (ph) { var o = el('option', '', 'Phôi: ' + ph.ten + ' (x' + ph.qty + ')' + (ph.eq ? ' [Đang khảm]' : '')); o.value = ph.id; selPhoi.append(o); });
+      if (!req.phois.length) selPhoi.append(el('option', '', '⚠ Không có ' + (req.needLoai === 'cong_phap' ? 'Công pháp' : 'Pháp khí') + ' ' + PHAM_NAMES[req.pham] + ' trong Túi/Kho'));
+      else req.phois.forEach(function (ph) { var o = el('option', '', 'Phôi: ' + ph.ten + ' (x' + ph.qty + ')' + (ph.inKho ? ' [🏛 Kho]' : '') + (ph.eq ? ' [Đang khảm]' : '')); o.value = ph.id; selPhoi.append(o); });
       if (req.phois.some(function (x) { return x.id === window.__TD_CH_PHOI; })) selPhoi.value = window.__TD_CH_PHOI;
       else window.__TD_CH_PHOI = selPhoi.value;
       selPhoi.onchange = function () { window.__TD_CH_PHOI = selPhoi.value; };
@@ -2373,10 +2388,10 @@
       };
       inpCt.placeholder = '🔍 Tìm công thức, nguyên liệu (không dấu)...'; inpCt.value = kwCt; inpCt.oninput = function () { window.__TD_CT_KW = inpCt.value; veListRecipe(); };
       body.append(fRow, inpCt, listRecipeBox); veListRecipe();
-                } else if (CFG.cnSub === 'tu_sang') {
-      var mp = TT.content && TT.content.items, bag = (nv && nv.tuiDo) || {}, lsTs = getData(run).tuSangList || new Array();
+                                } else if (CFG.cnSub === 'tu_sang') {
+      var mp = TT.content && TT.content.items, bag = getTongBag(run, nv), bkTs = getBaoKhoTt(run), lsTs = getData(run).tuSangList || new Array();
       var daoLbl = { chinh: 'Chính Đạo', ta: 'Tà Đạo', trung: 'Trung Lập' };
-      var cpTag = function (it) { return (it.chieu ? 'Chiêu' : 'Tâm Pháp') + ' · ' + daoLbl[getCpDaoType(it)]; };
+      var cpTag = function (it, id) { return (it.chieu ? 'Chiêu' : 'Tâm Pháp') + ' · ' + daoLbl[getCpDaoType(it)] + (bkTs && (bkTs.items[id] || 0) > 0 ? ' · 🏛Kho' : ''); };
       var cpList = Object.keys(bag).filter(function (id) { var it = bag[id] > 0 && mp && mp.get(id); return it && it.loai === 'cong_phap' && !it.ngu_linh && !TB_SET.has(id); }).map(function (id) { return { id: id, qty: bag[id], it: mp.get(id), pm: Number(mp.get(id).pham_cap) || 1 }; });
       body.append(tipBox('Tự Sáng (' + lsTs.length + '/15): Ghép 2 cuốn CÙNG PHẨM, CÙNG NHÓM (Tâm Pháp/Chiêu) và không xung khắc Chính–Tà (Trung Lập ghép được cả hai).'));
       if (!cpList.length) { body.append(el('div', 'text-align:center;color:#64748b;padding:12px;border:1px dashed #cbd5e1;border-radius:6px;', 'Trong túi chưa có Công pháp thông thường nào.')); }
@@ -2387,11 +2402,11 @@
         if (!subList.some(function (c) { return c.id === window.__TD_DH_CP2; })) window.__TD_DH_CP2 = (subList[0] && subList[0].id) || '';
         var boxDh = el('div', 'padding:8px;background:#f0fdfa;border:1.5px solid #0f766e;border-radius:6px;display:grid;gap:6px;font-size:11px;');
         var sel1 = el('select', 'width:100%;padding:6px;border:1px solid #0f766e;border-radius:4px;background:#fff;font-weight:700;font-size:11px;');
-        cpList.forEach(function (c) { var o = el('option', '', 'Chính: [P' + c.pm + ' · ' + cpTag(c.it) + '] ' + c.it.ten + ' (x' + c.qty + ')'); o.value = c.id; sel1.append(o); });
+                cpList.forEach(function (c) { var o = el('option', '', 'Chính: [P' + c.pm + ' · ' + cpTag(c.it, c.id) + '] ' + c.it.ten + ' (x' + c.qty + ')'); o.value = c.id; sel1.append(o); });
         sel1.value = window.__TD_DH_CP1; sel1.onchange = function () { window.__TD_DH_CP1 = sel1.value; window.__TD_DH_CP2 = ''; redraw(); };
         var sel2 = el('select', 'width:100%;padding:6px;border:1px solid #0f766e;border-radius:4px;background:#fff;font-weight:700;font-size:11px;');
-        if (!subList.length) sel2.append(el('option', '', '⚠ Cần 1 cuốn P' + pmChon + ' [' + cpTag(itA) + '] tương thích'));
-        else subList.forEach(function (c) { var o = el('option', '', 'Phụ: [P' + c.pm + ' · ' + cpTag(c.it) + '] ' + c.it.ten + ' (x' + c.qty + ')'); o.value = c.id; sel2.append(o); });
+        if (!subList.length) sel2.append(el('option', '', '⚠ Cần 1 cuốn P' + pmChon + ' [' + cpTag(itA, window.__TD_DH_CP1) + '] tương thích'));
+        else subList.forEach(function (c) { var o = el('option', '', 'Phụ: [P' + c.pm + ' · ' + cpTag(c.it, c.id) + '] ' + c.it.ten + ' (x' + c.qty + ')'); o.value = c.id; sel2.append(o); });
         sel2.value = window.__TD_DH_CP2; sel2.onchange = function () { window.__TD_DH_CP2 = sel2.value; redraw(); };
                 var selLock = el('select', 'width:100%;padding:6px;border:1px solid #d97706;border-radius:4px;background:#fffbeb;font-weight:700;font-size:11px;color:#92400e;');
         var lockOpts = getCpLockOptions(itA, mp.get(sel2.value));
