@@ -1,4 +1,4 @@
 {
-  "ver": "2.6.0",
-  "note": "Cập nhật v2.6.0: Thêm tab Cường Hóa bảo vật (+1 đến +10) tự chọn phôi cùng phẩm & nâng cấp Tự Sáng Công Pháp phân loại Tâm Pháp/Chiêu Thức, Chính/Trung/Tà đạo thống, khóa giữ nguyên chỉ số động lên P8 Nghịch Thiên."
+  "ver": "2.6.1",
+  "note": "Bản vá v2.6.1: Sửa lỗi ghi đè thuộc tính hình (addItemVariant) khi khai lò Tự Sáng công pháp, tự động đối chiếu hình dạng và đơn/song hệ chuẩn theo vật phẩm mẫu."
 }
