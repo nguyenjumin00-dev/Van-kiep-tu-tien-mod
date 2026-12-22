@@ -4,7 +4,7 @@
   window.__TD_DOC_HANH_CORE_LOADED = true;
           var TT = null, MOD = null, WIN = null, FAB = null;
   var MOD_ID = 'doc_hanh';
-                var MOD_VER = '2.6.2';
+                var MOD_VER = '2.6.3';
     var PLUS_PCT = new Array(0, 3, 6, 9, 12, 15, 19, 23, 27, 32, 37);
   var TA_TAGS = new Set(new Array('ma', 'huyet', 'thi', 'quy', 'doc', 'hop_hoan', 'am_sat', 'am_phap', 'nghich'));
   var CHINH_TAGS = new Set(new Array('phat', 'nho'));
@@ -1191,35 +1191,42 @@
       toast('👻 Thú Hồn Phụ Thể: [' + tenLinhThu(fam) + '] nhập thể (+15% Công, -12% ST nhận & giữ trạng thái Độc Hành)!');
       return 'khong_tick';
     });
-    mod.addAction('dh_luan_dao', function (ctx, p) {
+            mod.addAction('dh_luan_dao', function (ctx, p) {
       var r = ctx.run, nv = r && r.nhanVat, d = getData(r), k = p && p.npcKey;
-      var n = k && r.npc && Reflect.get(r.npc, k);
+      var n = k && r.npc && Reflect.get(r.npc, k), encM = TT.core && dhGet(TT.core, 'encounter/encounter');
       if (!nv || !n) return 'khong_tick';
+      if (r.tran || r.active) { toast('Đang bận trận chiến hoặc sự kiện khác!'); return 'khong_tick'; }
       if (!d.luanDaoYear) d.luanDaoYear = {};
       var yr = Math.floor(r.nam || 1000);
       if (d.luanDaoYear[k] === yr) { toast('Năm nay đã luận đạo cùng [' + n.ten + '] rồi!'); return 'khong_tick'; }
       if ((nv.linhThach || 0) < 50) { toast('Cần 50 LT trà nước mời cao thủ luận đạo!'); return 'khong_tick'; }
       nv.linhThach -= 50; d.luanDaoYear[k] = yr;
-      var tvAdd = ((Number(n.canhGioi) || 0) + 1) * 45;
-      nv.tuVi = (Number(nv.tuVi) || 0) + tvAdd;
-      n.haoCam = Math.min(100, (Number(n.haoCam) || 0) + 5);
-      var ext = '';
-      if ((Number(n.canhGioi) || 0) >= (Number(nv.canhGioi) || 0) && Math.random() < 0.35 && nv.chiSo) {
-        var stK = Math.random() < 0.5 ? 'ngo_tinh' : 'than_thuc';
-        nv.chiSo[stK] = (Number(nv.chiSo[stK]) || 0) + 1;
-        ext = ' & ngộ ra +1 ' + (stK === 'ngo_tinh' ? 'Ngộ Tính' : 'Thần Thức');
+      var opened = null, hasSetP = Boolean(encM && typeof encM.setEncounterPerson === 'function');
+      if (encM && typeof encM.startEncounter === 'function') {
+        try { if (hasSetP) encM.setEncounterPerson(k); opened = encM.startEncounter(ctx, 'ev.ban_luan_dao', r.viTri, { doi_tuong: k }); }
+        catch (_) { opened = null; } finally { if (hasSetP) encM.setEncounterPerson(null); }
       }
-      toast('🤝 Luận đạo cùng [' + n.ten + ']: +' + num(tvAdd) + ' Tu vi, +5 Hảo cảm' + ext + '!');
+      if (!opened) {
+        var tvAdd = ((Number(n.canhGioi) || 0) + 1) * 45;
+        nv.tuVi = (Number(nv.tuVi) || 0) + tvAdd; n.haoCam = Math.min(100, (Number(n.haoCam) || 0) + 5);
+        toast('🤝 Luận đạo cùng [' + n.ten + ']: +' + num(tvAdd) + ' Tu vi, +5 Hảo cảm!');
+      } else if (WIN) { WIN.remove(); WIN = null; }
       return 'khong_tick';
     });
     mod.addAction('dh_thach_dau', function (ctx, p) {
       var r = ctx.run, k = p && p.npcKey, n = k && r && r.npc && Reflect.get(r.npc, k);
-      var stp = TT.core && TT.core['combat/setup'];
-      if (!r || !n || !stp || typeof stp.batDauTran !== 'function') { toast('Không thể khởi tạo trận đấu!'); return 'khong_tick'; }
-      if (r.tran) { toast('Đang trong trận chiến khác!'); return 'khong_tick'; }
+      var stp = TT.core && dhGet(TT.core, 'combat/setup'), encM = TT.core && dhGet(TT.core, 'encounter/encounter');
+      if (!r || !n) return 'khong_tick';
+      if (r.tran || r.active) { toast('Đang trong trận chiến hoặc sự kiện khác!'); return 'khong_tick'; }
       getData(r).challengingNpc = { key: k, ten: n.ten, cg: Number(n.canhGioi) || 0 };
-      var req = { enemyId: k, muc: 'boss', title: 'Thách Đấu Đoạt Vị: ' + n.ten, peerFight: true };
-      r.tran = stp.batDauTran(ctx, req);
+      var opened = null, hasSetP = Boolean(encM && typeof encM.setEncounterPerson === 'function');
+      if (encM && typeof encM.startEncounter === 'function') {
+        try { if (hasSetP) encM.setEncounterPerson(k); opened = encM.startEncounter(ctx, 'ev.thach_dau', r.viTri, { doi_tuong: k }); }
+        catch (_) { opened = null; } finally { if (hasSetP) encM.setEncounterPerson(null); }
+      }
+      if (opened) { if (WIN) { WIN.remove(); WIN = null; } return 'khong_tick'; }
+      if (!stp || typeof stp.batDauTran !== 'function') { toast('Không thể khởi tạo trận đấu!'); return 'khong_tick'; }
+      r.tran = stp.batDauTran(ctx, { enemyId: k, muc: 'boss', title: 'Thách Đấu Đoạt Vị: ' + n.ten, peerFight: true });
       if (typeof stp.giaoChien === 'function') stp.giaoChien(r.tran);
       return 'khong_tick';
     });
