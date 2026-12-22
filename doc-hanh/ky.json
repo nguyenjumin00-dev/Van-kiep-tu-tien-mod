@@ -1,4 +1,4 @@
 {
-  "ver": "2.6.4",
-  "note": "Bản vá v2.6.4: Chuẩn hóa ngữ cảnh TT.game.readCtx() khi mở sự kiện Luận Đạo & Thách Đấu Đoạt Vị và tự dọn cờ khi từ chối giao đấu."
+  "ver": "2.6.5",
+  "note": "Bản vá v2.6.5: Chuẩn hóa ngữ cảnh TT.game.readCtx() khi mở sự kiện Luận Đạo & Thách Đấu Đoạt Vị và tự dọn cờ khi từ chối giao đấu."
 }
