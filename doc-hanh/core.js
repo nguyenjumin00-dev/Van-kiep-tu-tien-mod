@@ -4,7 +4,7 @@
   window.__TD_DOC_HANH_CORE_LOADED = true;
           var TT = null, MOD = null, WIN = null, FAB = null;
   var MOD_ID = 'doc_hanh';
-                var MOD_VER = '2.6.0';
+                var MOD_VER = '2.6.1';
     var PLUS_PCT = new Array(0, 3, 6, 9, 12, 15, 19, 23, 27, 32, 37);
   var TA_TAGS = new Set(new Array('ma', 'huyet', 'thi', 'quy', 'doc', 'hop_hoan', 'am_sat', 'am_phap', 'nghich'));
   var CHINH_TAGS = new Set(new Array('phat', 'nho'));
@@ -1242,9 +1242,29 @@
       if (pmMoi < 3 || heMoi.indexOf('vo_sac') !== -1) heMoi = heMoi.slice(0, 1);
       var hinhVe = null;
       if (Array.isArray(p.hinh) && p.hinh.length) { var flatVe = p.hinh.join(''), cntVe = (flatVe.match(/[XAB]/g) || new Array()).length; if (cntVe === reqCells) { if (heMoi.length >= 2 && flatVe.indexOf('A') !== -1 && flatVe.indexOf('B') !== -1) hinhVe = p.hinh.slice(); else { heMoi = heMoi.slice(0, 1); hinhVe = p.hinh.map(function (r) { return String(r).replace(/[AB]/g, 'X'); }); } } }
+            var rot90 = function (arr) {
+        var h = arr.length, w = (arr[0] || '').length, out = new Array();
+        for (var c = 0; c < w; c++) { var row = ''; for (var r = h - 1; r >= 0; r--) row += (arr[r][c] || '.'); out.push(row); }
+        return out;
+      };
+      var formsVe = new Array();
+      if (hinhVe) {
+        var f0 = hinhVe.slice(), f1 = rot90(f0), f2 = rot90(f1), f3 = rot90(f2);
+        formsVe = new Array(f0.join('|'), f1.join('|'), f2.join('|'), f3.join('|'));
+      }
       var allIt = typeof mp.values === 'function' ? Array.from(mp.values()) : Object.values(mp);
-      var mau = allIt.find(function (it) { return it && it.loai === 'cong_phap' && !it.ngu_linh && Boolean(it.chieu) === Boolean(it1.chieu) && Array.isArray(it.hinh) && !TB_SET.has(it.id) && String(it.id).indexOf('~') === -1 && (it.hinh.join('').match(/[XAB]/g) || new Array()).length === reqCells; });
-      if (!hinhVe && mau && mau.hinh.join('').indexOf('A') === -1) heMoi = heMoi.slice(0, 1);
+      var cpPool = allIt.filter(function (it) {
+        return it && it.loai === 'cong_phap' && !it.ngu_linh && Boolean(it.chieu) === Boolean(it1.chieu) && Array.isArray(it.hinh) && !TB_SET.has(it.id) && String(it.id).indexOf('~') === -1 && (it.hinh.join('').match(/[XAB]/g) || new Array()).length === reqCells;
+      });
+      var want2He = heMoi.length >= 2;
+      var mau = (formsVe.length && cpPool.find(function (it) { return formsVe.indexOf(it.hinh.join('|')) !== -1; }))
+        || cpPool.find(function (it) { var flat = it.hinh.join(''); return want2He ? (flat.indexOf('A') !== -1 && flat.indexOf('B') !== -1) : (flat.indexOf('A') === -1); })
+        || cpPool[0] || null;
+      if (mau && Array.isArray(mau.hinh)) {
+        var mFlat = mau.hinh.join('');
+        if (mFlat.indexOf('A') === -1 || mFlat.indexOf('B') === -1) heMoi = heMoi.slice(0, 1);
+        else if (heMoi.length < 2) heMoi = new Array(heMoi[0], heMoi[0] === 'kim' ? 'moc' : 'kim');
+      } else heMoi = heMoi.slice(0, 1);
       var banTags = new Set(new Array('di_bao', 'nghich_thien', 'chi_khai_bao', 'tu_sang', 'tu_sang_1', 'tu_sang_2'));
       var tagMoi = Array.from(new Set(new Array().concat(it1.tag || new Array(), it2.tag || new Array()).filter(function (t) { return t && !banTags.has(t); }).concat(new Array('tu_sang'))));
       var chuanLl = (new Array(0, 0.5, 1, 1.75, 2.75, 4, 5.5, 7.5, 9.5))[pmMoi] || 1, maxLl = Math.max(Number(it1.linh_luc) || 0, Number(it2.linh_luc) || 0);
@@ -1275,7 +1295,7 @@
         if (cpEf.release && typeof cpEf.release === 'object' && cpEf.release.he) cpEf.release = Object.assign({}, cpEf.release, { he: Array.isArray(cpEf.release.he) ? heMoi.slice() : heMoi[0] });
         return cpEf;
       });
-      if (netAll.length) patchObj.net = netAll; if (hinhVe) patchObj.hinh = hinhVe;
+            if (netAll.length) patchObj.net = netAll;
       var newId = ''; try { newId = h.addItemVariant(baseId, patchObj); } catch (err) { toast('⚠ Khai lò thất bại: ' + (err && err.message ? err.message : 'Lỗi biến thể!')); return 'khong_tick'; }
             nv.linhThach -= phi; truVatPhamLienThong(run, nv, id1, 1); truVatPhamLienThong(run, nv, id2, 1);
       var bm = TT.core && TT.core['character/tui_do']; if (bm && bm.nhanVaoTui) bm.nhanVaoTui(ctx, newId, 1, 'mod'); else nv.tuiDo[newId] = (nv.tuiDo[newId] || 0) + 1;
