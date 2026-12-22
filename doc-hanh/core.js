@@ -4,7 +4,7 @@
   window.__TD_DOC_HANH_CORE_LOADED = true;
           var TT = null, MOD = null, WIN = null, FAB = null;
   var MOD_ID = 'doc_hanh';
-                var MOD_VER = '2.6.1';
+                var MOD_VER = '2.6.2';
     var PLUS_PCT = new Array(0, 3, 6, 9, 12, 15, 19, 23, 27, 32, 37);
   var TA_TAGS = new Set(new Array('ma', 'huyet', 'thi', 'quy', 'doc', 'hop_hoan', 'am_sat', 'am_phap', 'nghich'));
   var CHINH_TAGS = new Set(new Array('phat', 'nho'));
@@ -1276,13 +1276,22 @@
         else if (k === 'toc_do') { var tl = Math.max(Number(bd1.toc_do) || 0, Number(bd2.toc_do) || 0); bdMoi.toc_do = Math.round(rollVar('tu_luyen', tl, tl * 0.75, 0.25 + pmMoi * 0.12) * 100) / 100; }
         else if (typeof bd1[k] === 'number' || typeof bd2[k] === 'number') { var n = Math.max(Number(bd1[k]) || 0, Number(bd2[k]) || 0); bdMoi[k] = Math.round(rollVar('bi_dong', n, n * 0.7, n >= 1 ? (4 + pmMoi * 3) : pctCap) * 1000) / 1000; }
       });
-      var baseId = TT.itemBase ? TT.itemBase(mau ? mau.id : id1) : (mau ? mau.id : id1).split('~')[0];
-      var patchObj = { ten: tenMoi, pham_cap: pmMoi, he: heMoi, tag: tagMoi, bi_dong: bdMoi, gia: Math.round(((Number(it1.gia) || 25) + (Number(it2.gia) || 25)) * 1.15), mo_ta: 'Bí tịch tự sáng [' + PHAM_NAMES[pmMoi] + '] do [' + (nv.ten || 'Đạo Hữu') + '] dung hợp từ [' + it1.ten + '] + [' + it2.ten + '].' };
+            var baseId = TT.itemBase ? TT.itemBase(mau ? mau.id : id1) : (mau ? mau.id : id1).split('~')[0];
+      var giaChuan = (mau && Number(mau.gia)) ? Number(mau.gia) : Math.round(((Number(it1.gia) || 25) + (Number(it2.gia) || 25)) * 1.15);
+      var patchObj = { ten: tenMoi, pham_cap: pmMoi, he: heMoi, tag: tagMoi, bi_dong: bdMoi, gia: giaChuan, mo_ta: 'Bí tịch tự sáng [' + PHAM_NAMES[pmMoi] + '] do [' + (nv.ten || 'Đạo Hữu') + '] dung hợp từ [' + it1.ten + '] + [' + it2.ten + '].' };
       if (!it1.chieu) patchObj.linh_luc = llMoi;
       if (tdMoi !== undefined) patchObj.toc_do = tdMoi;
-            var cSrc = (it1.chieu && it2.chieu) ? ((Number(it1.chieu.uy) || 1) >= (Number(it2.chieu.uy) || 1) ? it1.chieu : it2.chieu) : (it1.chieu || it2.chieu);
+      var cSrc = (it1.chieu && it2.chieu) ? ((Number(it1.chieu.uy) || 1) >= (Number(it2.chieu.uy) || 1) ? it1.chieu : it2.chieu) : (it1.chieu || it2.chieu);
       if (cSrc) {
-        var uyCap = 1.2 + pmMoi * 0.45, cNew = Object.assign({}, cSrc, { uy: Math.round(rollVar('chieu', Number(cSrc.uy) || 1, 0.75, uyCap) * 100) / 100 });
+        var chPool = cpPool.filter(function (it) { return it && it.chieu; });
+        var mauC = chPool.find(function (it) { return it.chieu.dang === cSrc.dang && (it.chieu.scope || 'single') === (cSrc.scope || 'single'); })
+          || chPool.find(function (it) { return it.chieu.dang === cSrc.dang; }) || chPool[0] || mau;
+        var refC = (mauC && mauC.chieu) || cSrc;
+        var mulUy = lk === 'chieu' ? 1.08 : (0.94 + Math.random() * 0.14);
+        var cNew = Object.assign({}, cSrc, {
+          uy: Math.max(0.2, Math.round((Number(refC.uy) || 0.8) * mulUy * 100) / 100),
+          phi: Math.max(1, Math.round(Number(refC.phi) || 1))
+        });
         if (cNew.he) cNew.he = Array.isArray(cNew.he) ? heMoi.slice() : heMoi[0];
         patchObj.chieu = cNew;
       }
