@@ -1,4 +1,4 @@
 {
-  "ver": "2.6.2",
-  "note": "Bản vá v2.6.1: Sửa lỗi ghi đè thuộc tính hình (addItemVariant) khi khai lò Tự Sáng công pháp, tự động đối chiếu hình dạng và đơn/song hệ chuẩn theo vật phẩm mẫu."
+  "ver": "2.6.3",
+  "note": "Bản vá v2.6.3: Nối trực tiếp Luận Đạo (ev.ban_luan_dao) và Thách Đấu Đoạt Vị (ev.thach_dau) tại Bảng Phong Thần Cao Thủ vào hệ thống sự kiện gốc của game."
 }
