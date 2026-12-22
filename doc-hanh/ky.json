@@ -1,4 +1,4 @@
 {
-  "ver": "2.6.1",
+  "ver": "2.6.2",
   "note": "Bản vá v2.6.1: Sửa lỗi ghi đè thuộc tính hình (addItemVariant) khi khai lò Tự Sáng công pháp, tự động đối chiếu hình dạng và đơn/song hệ chuẩn theo vật phẩm mẫu."
 }
