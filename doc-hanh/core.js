@@ -1245,10 +1245,21 @@
       var patchObj = { ten: tenMoi, pham_cap: pmMoi, he: heMoi, tag: tagMoi, bi_dong: bdMoi, gia: Math.round(((Number(it1.gia) || 25) + (Number(it2.gia) || 25)) * 1.15), mo_ta: 'Bí tịch tự sáng [' + PHAM_NAMES[pmMoi] + '] do [' + (nv.ten || 'Đạo Hữu') + '] dung hợp từ [' + it1.ten + '] + [' + it2.ten + '].' };
       if (!it1.chieu) patchObj.linh_luc = llMoi;
       if (tdMoi !== undefined) patchObj.toc_do = tdMoi;
-      var cSrc = (it1.chieu && it2.chieu) ? ((Number(it1.chieu.uy) || 1) >= (Number(it2.chieu.uy) || 1) ? it1.chieu : it2.chieu) : (it1.chieu || it2.chieu);
-      if (cSrc) { var uyCap = 1.2 + pmMoi * 0.45; patchObj.chieu = Object.assign({}, cSrc, { uy: Math.round(rollVar('chieu', Number(cSrc.uy) || 1, 0.75, uyCap) * 100) / 100 }); }
+            var cSrc = (it1.chieu && it2.chieu) ? ((Number(it1.chieu.uy) || 1) >= (Number(it2.chieu.uy) || 1) ? it1.chieu : it2.chieu) : (it1.chieu || it2.chieu);
+      if (cSrc) {
+        var uyCap = 1.2 + pmMoi * 0.45, cNew = Object.assign({}, cSrc, { uy: Math.round(rollVar('chieu', Number(cSrc.uy) || 1, 0.75, uyCap) * 100) / 100 });
+        if (cNew.he) cNew.he = Array.isArray(cNew.he) ? heMoi.slice() : heMoi[0];
+        patchObj.chieu = cNew;
+      }
       var rawNet = new Array().concat(Array.isArray(it1.net) ? it1.net : new Array(), Array.isArray(it2.net) ? it2.net : new Array());
-      var netAll = lk === 'net' ? rawNet.slice(0, 3) : rawNet.filter(function () { return Math.random() < 0.65; }).slice(0, 2);
+      var netPicked = lk === 'net' ? rawNet.slice(0, 3) : rawNet.filter(function () { return Math.random() < 0.65; }).slice(0, 2);
+      var netAll = netPicked.map(function (ef) {
+        if (!ef || typeof ef !== 'object') return ef;
+        var cpEf = Object.assign({}, ef);
+        if (cpEf.he) cpEf.he = Array.isArray(cpEf.he) ? heMoi.slice() : heMoi[0];
+        if (cpEf.release && typeof cpEf.release === 'object' && cpEf.release.he) cpEf.release = Object.assign({}, cpEf.release, { he: Array.isArray(cpEf.release.he) ? heMoi.slice() : heMoi[0] });
+        return cpEf;
+      });
       if (netAll.length) patchObj.net = netAll; if (hinhVe) patchObj.hinh = hinhVe;
       var newId = ''; try { newId = h.addItemVariant(baseId, patchObj); } catch (err) { toast('⚠ Khai lò thất bại: ' + (err && err.message ? err.message : 'Lỗi biến thể!')); return 'khong_tick'; }
       nv.linhThach -= phi; bag[id1]--; if (bag[id1] <= 0) delete bag[id1]; bag[id2]--; if (bag[id2] <= 0) delete bag[id2];
