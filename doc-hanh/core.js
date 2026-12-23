@@ -4,7 +4,7 @@
   window.__TD_DOC_HANH_CORE_LOADED = true;
           var TT = null, MOD = null, WIN = null, FAB = null;
   var MOD_ID = 'doc_hanh';
-        var MOD_VER = '2.9.0';
+        var MOD_VER = '2.9.1';
   var PT_TANG = new Array('', 'Sơ Hình', 'Ngưng Thực', 'Pháp Thân', 'Bất Diệt Chân Thân');
   var PHAP_TUONG_LIST = new Array(
     { id: 'kiem_ton', ten: 'Thái Cổ Kiếm Tôn', chieu: 'VẠN KIẾM QUY TÔNG · TRẢM!', mau: '#38bdf8', bg: 'radial-gradient(circle at 50% 42%,#0c4a6e,#090d16 74%)', atk: 0.25, def: 0, desc: 'Chém ra Vô Thượng Kiếm Khí mỗi hiệp (gây ST chuẩn xuyên thuẫn) & tăng sát thương công kích.' },
