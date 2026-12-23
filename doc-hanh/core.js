@@ -350,7 +350,7 @@
     bd_bang_cp: 'Thái Huyền Băng Phách Kinh', bd_bang_pk: 'Huyền Minh Băng Phách Đao', bd_phong_cp: 'Côn Bằng Ngự Phong Quyết', bd_phong_pk: 'Vô Ảnh Cương Phong Phiến',
     bd_am_cp: 'Cửu U Minh Ảnh Chân Kinh', bd_am_pk: 'Đoạt Phách U Minh Liêm'
   };
-  function reqTamMaTb(pham) { return 10 + Math.max(1, Number(pham) || 1) * 10; }
+    function reqTamMaTb(pham) { return 5 + Math.max(1, Number(pham) || 1) * 5; }
   function reqDaoTamTb(pham) { return 8 + Math.max(1, Number(pham) || 1) * 2; }
     function isDaoBaoKey(k) { return DAO_BAO_KEYS.indexOf(k) !== -1 || NH_BAO_KEYS.indexOf(k) !== -1; }
   var PHAM_NAMES = new Array('', 'Phàm phẩm', 'Hoàng phẩm', 'Huyền phẩm', 'Địa phẩm', 'Thiên phẩm', 'Tiên phẩm', 'Thần phẩm', 'Nghịch Thiên');
@@ -3080,7 +3080,21 @@
              mod.addContent({ 'vat_pham/doc_hanh_tam_bao.yaml': new Array(
       { id: KIEM_ID, ten: 'Huyết Ngục Ma Kiếm', loai: 'phap_khi', pham_cap: 1, canh_gioi: 0, he: new Array('am'), hinh: new Array('X', 'X', 'X'), gia: 25, tag: new Array('kiem', 'ma', 'nghich'), bi_dong: { an_tuc: 8 }, chieu: { ten: 'Huyết Ảnh Ma Trảm', phi: 1, hoi: 0, uy: 1, dang: 'cong' }, mo_ta: 'Ma bảo sát phạt: Chỉ khi Kết liễu sau trận mới nuốt tàn hồn hồi HP & tích linh tính.' },
       { id: GIAP_ID, ten: 'Huyền U Ma Long Giáp', loai: 'phap_khi', pham_cap: 1, canh_gioi: 0, he: new Array('am'), hinh: new Array('XX', 'XX'), gia: 25, tag: new Array('the', 'ma', 'nghich'), bi_dong: { an_tuc: 8 }, chieu: { ten: 'Ma Long Hộ Thể', phi: 1, hoi: 0, uy: 1, dang: 'thu' }, mo_ta: 'Ma bảo hộ thân: Chịu đòn tích tầng Sát Khí giảm thương & phản kích; Kết liễu mới luyện hóa linh tính.' },
-            { id: CP_ID, ten: 'Tử Viêm Ma Điển', loai: 'cong_phap', pham_cap: 1, canh_gioi: 0, he: new Array('am'), hinh: new Array('XX', 'XX', 'XX'), gia: 25, tag: new Array('ma', 'nghich'), linh_luc: 0.46, toc_do: 0.06, bi_dong: { an_tuc: 8 }, mo_ta: 'Thái cổ ma điển: Kết liễu địch sau trận sẽ thôn phệ tu vi địch theo chênh lệch cảnh giới & tích linh tính.' }
+            { 
+  id: CP_ID, 
+  ten: 'Tử Viêm Ma Điển', 
+  loai: 'cong_phap', 
+  pham_cap: 1, 
+  canh_gioi: 0, 
+  he: new Array('am'), 
+  hinh: new Array('XX', 'XX'), // Sửa từ ['XX', 'XX', 'XX'] (6 ô) thành ['XX', 'XX'] (4 ô)
+  gia: 25, 
+  tag: new Array('ma', 'nghich'), 
+  linh_luc: 0.46, 
+  toc_do: 0.06, 
+  bi_dong: { an_tuc: 8 }, 
+  mo_ta: 'Thái cổ ma điển: Kết liễu địch sau trận sẽ thôn phệ tu vi địch theo chênh lệch cảnh giới & tích linh tính.' 
+}
     ) });
           mod.addContent({ 'vat_pham/doc_hanh_tam_dao.yaml': new Array(
       { id: CHAU_ID, ten: 'Thiên Nghịch Châu', loai: 'phap_khi', pham_cap: 1, canh_gioi: 0, he: new Array('vo_sac'), hinh: new Array('XX', 'XX'), gia: 25, tag: new Array('dao_bao'), bi_dong: { an_tuc: 14 }, mo_ta: 'Chí bảo nghịch chuyển thời gian (P1–P8): Mỗi năm tăng tu vi & thúc chín đan dược cấp thấp, tích linh tính. Đánh đổi: -1 Khí vận/năm.' },
@@ -3438,7 +3452,7 @@
           if (laKetLieu) {
             d.khongGietNam = 0;
             if (nv && nv.chiSo) nv.chiSo.tam_ma = tm + 2;
-                        var expM = kvs.reduce(function (a, x) { return a * (x.expMul || 1); }, 1), gain = Math.round(Math.max(5, 8 + (eCg - pCg) * 6) * expM);
+               var expM = kvs.reduce(function (a, x) { return a * (x.expMul || 1); }, 1), gain = Math.round(Math.max(8, 12 + (eCg - pCg) * 6) * expM);
             tt.game.modAction(MOD_ID, 'dh_tich_luy_tb', { gain: gain });
             if (isMaBaoEquipped(nv, KIEM_ID) && !d.tb.kiem.lost && tm >= reqTamMaTb(d.tb.kiem.pham) && r && r.tran && r.tran.ta && r.tran.ta.khiHuyetToiDa) {
               var hPct = (6 + (d.tb.kiem.pham || 1) * 1.5) / 100;
@@ -3632,15 +3646,15 @@
           }
           toast(msgChau);
         }
-                if (d.lastMaYear !== yr) {
+                       if (d.lastMaYear !== yr) {
           var stepY = Math.max(1, yr - (typeof d.lastMaYear === 'number' ? d.lastMaYear : yr - 1)); d.lastMaYear = yr;
           if (TB_IDS.some(function (id) { return isMaBaoEquipped(nv, id); })) {
             d.khongGietNam = (Number(d.khongGietNam) || 0) + stepY;
-            var tmMat = stepY * 3;
-            if (nv.chiSo && (Number(nv.chiSo.tam_ma) || 0) > 0) nv.chiSo.tam_ma = Math.max(0, (Number(nv.chiSo.tam_ma) || 0) - tmMat);
-            var tvCur = Number(nv.tuVi) || 0, tvMat = tvCur > 0 ? Math.min(tvCur, Math.max(10 * stepY, Math.round(tvCur * Math.min(0.6, 0.08 * stepY)))) : 0;
-            if (tvMat > 0) nv.tuVi = Math.max(0, tvCur - tvMat);
-            toast('🩸 Ma Bảo khát hồn (' + d.khongGietNam + ' năm chưa thấy máu): Cắn nuốt -' + tmMat + ' Tâm Ma' + (tvMat > 0 ? (' & rút ' + num(tvMat) + ' Tu Vi!') : '!'));
+            if (d.khongGietNam > 3 && nv.chiSo && (Number(nv.chiSo.tam_ma) || 0) > 0) {
+              var tmMat = Math.min(Number(nv.chiSo.tam_ma) || 0, stepY);
+              nv.chiSo.tam_ma = Math.max(0, (Number(nv.chiSo.tam_ma) || 0) - tmMat);
+              toast('🩸 Ma Bảo khát hồn (' + d.khongGietNam + ' năm chưa thấy máu): Hao tán -' + tmMat + ' Tâm Ma.');
+            }
           } else d.khongGietNam = 0;
         }
                 if (d.autoNguLinh && d.lastAutoPetYear !== yr) {
