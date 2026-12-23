@@ -3,8 +3,8 @@
   if (window.__TD_DOC_HANH_CORE_LOADED) return;
   window.__TD_DOC_HANH_CORE_LOADED = true;
           var TT = null, MOD = null, WIN = null, FAB = null;
-  var MOD_ID = 'doc_hanh';
-        var MOD_VER = '2.9.1';
+    var MOD_ID = 'doc_hanh';
+        var MOD_VER = '2.9.2';
   var PT_TANG = new Array('', 'Sơ Hình', 'Ngưng Thực', 'Pháp Thân', 'Bất Diệt Chân Thân');
   var PHAP_TUONG_LIST = new Array(
     { id: 'kiem_ton', ten: 'Thái Cổ Kiếm Tôn', chieu: 'VẠN KIẾM QUY TÔNG · TRẢM!', mau: '#38bdf8', bg: 'radial-gradient(circle at 50% 42%,#0c4a6e,#090d16 74%)', atk: 0.25, def: 0, desc: 'Chém ra Vô Thượng Kiếm Khí mỗi hiệp (gây ST chuẩn xuyên thuẫn) & tăng sát thương công kích.' },
@@ -1267,8 +1267,21 @@
         catch (_) { opened = null; } finally { if (hasSetP) encM.setEncounterPerson(null); }
       }
       if (opened) { if (WIN) { WIN.remove(); WIN = null; } return 'khong_tick'; }
+            var fullCtx = Object.assign({}, safe(function () { return TT.game.readCtx(); }, {}), ctx, { run: r, content: ctx.content || TT.content });
       if (!stp || typeof stp.batDauTran !== 'function') { delete getData(r).challengingNpc; toast('Không thể khởi tạo trận đấu!'); return 'khong_tick'; }
-      r.tran = stp.batDauTran(ctx, { enemyId: k, muc: 'boss', title: 'Thách Đấu Đoạt Vị: ' + n.ten, peerFight: true });
+      var cgNpc = Math.max(0, Number(n.canhGioi) || 0), enMap = fullCtx.content && fullCtx.content.enemies;
+      var fallbackId = '';
+      if (enMap) {
+        var allEn = typeof enMap.values === 'function' ? Array.from(enMap.values()) : Object.values(enMap);
+        var tuSi = allEn.filter(function (x) { return x && x.id && x.loai === 'tu_si' && !x.guong; });
+        var hitCg = tuSi.find(function (x) { return Number(x.canh_gioi) === cgNpc; }) || tuSi.slice().shift() || allEn.find(function (x) { return x && x.id && !x.guong; });
+        if (hitCg) fallbackId = hitCg.id;
+      }
+      var tranOpt = { enemyId: k, ten: n.ten, canhGioi: cgNpc, muc: 'boss', title: 'Thách Đấu Đoạt Vị: ' + n.ten, peerFight: true };
+      var built = safe(function () { return stp.batDauTran(fullCtx, tranOpt); }, null);
+      if (!built && fallbackId) built = safe(function () { return stp.batDauTran(fullCtx, Object.assign({}, tranOpt, { enemyId: fallbackId })); }, null);
+      if (!built) { delete getData(r).challengingNpc; toast('⚠ Cao thủ này chưa thể xuất chiến lúc này!'); return 'khong_tick'; }
+      r.tran = built;
       if (typeof stp.giaoChien === 'function') stp.giaoChien(r.tran);
       return 'khong_tick';
     });
@@ -1464,10 +1477,17 @@
           toast('⚠ Cứ 5 năm mới có thể dẫn Tâm Ma Kiếp một lần!'); return 'khong_tick';
         }
       }
-      var demon = hd.slayDemonEnemy(ctx);
+            var fullCtx = Object.assign({}, safe(function () { return TT.game.readCtx(); }, {}), ctx, { run: r, content: ctx.content || TT.content });
+      var demon = safe(function () { return hd.slayDemonEnemy(fullCtx); }, null);
+      if (!demon || !demon.id) { toast('⚠ Không thể ngưng tụ Tâm Ma Kiếp lúc này!'); return 'khong_tick'; }
       if (laMa) demon.ten = 'Tâm Ma Hóa Thân · ' + (nv.ten || 'Bản Ngã');
+      r.tamMa = demon;
       d.slayingDemon = { laMa: laMa, tmBefore: tm };
-      r.tran = stp.batDauTran(ctx, { enemy: demon, muc: 'boss', title: laMa ? 'Thôn Phệ Tâm Ma Kiếp' : 'Trảm Tâm Ma Kiếp', xuTri: false });
+      var builtTm = safe(function () {
+        return stp.batDauTran(fullCtx, { enemyId: demon.id, ten: demon.ten, muc: demon.muc || 'boss', title: laMa ? 'Thôn Phệ Tâm Ma Kiếp' : 'Trảm Tâm Ma Kiếp', xuTri: false });
+      }, null);
+      if (!builtTm) { r.tamMa = undefined; delete d.slayingDemon; toast('⚠ Khởi tạo trận Tâm Ma thất bại!'); return 'khong_tick'; }
+      r.tran = builtTm;
       if (typeof stp.giaoChien === 'function') stp.giaoChien(r.tran);
       if (WIN) { WIN.remove(); WIN = null; }
       return 'khong_tick';
@@ -3416,9 +3436,10 @@
           var hdMod = TT.core && dhGet(TT.core, 'progress/heartDemon');
           var ctxDm = safe(function () { return TT.game.readCtx(); }, { run: r0, content: TT.content });
           if (r0 && r0.nhanVat) r0.nhanVat.slayDemonYear = Number(r0.nam) || 1000;
-          if (!sdInfo.laMa) {
+                    if (!sdInfo.laMa) {
             if (hdMod && typeof hdMod.slayDemonOutcome === 'function') safe(function () { hdMod.slayDemonOutcome(ctxDm, isWinDm); });
           } else if (r0 && r0.nhanVat) {
+            r0.tamMa = undefined;
             var nvM = r0.nhanVat;
             if (isWinDm) {
               var tmGain = 5 + Math.min(5, Number(nvM.canhGioi) || 0);
