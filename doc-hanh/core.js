@@ -3,8 +3,8 @@
   if (window.__TD_DOC_HANH_CORE_LOADED) return;
   window.__TD_DOC_HANH_CORE_LOADED = true;
           var TT = null, MOD = null, WIN = null, FAB = null;
-    var MOD_ID = 'doc_hanh';
-        var MOD_VER = '2.9.2';
+      var MOD_ID = 'doc_hanh';
+        var MOD_VER = '2.9.3';
   var PT_TANG = new Array('', 'Sơ Hình', 'Ngưng Thực', 'Pháp Thân', 'Bất Diệt Chân Thân');
   var PHAP_TUONG_LIST = new Array(
     { id: 'kiem_ton', ten: 'Thái Cổ Kiếm Tôn', chieu: 'VẠN KIẾM QUY TÔNG · TRẢM!', mau: '#38bdf8', bg: 'radial-gradient(circle at 50% 42%,#0c4a6e,#090d16 74%)', atk: 0.25, def: 0, desc: 'Chém ra Vô Thượng Kiếm Khí mỗi hiệp (gây ST chuẩn xuyên thuẫn) & tăng sát thương công kích.' },
@@ -3097,24 +3097,10 @@
         })
       ] });
     }
-             mod.addContent({ 'vat_pham/doc_hanh_tam_bao.yaml': new Array(
-      { id: KIEM_ID, ten: 'Huyết Ngục Ma Kiếm', loai: 'phap_khi', pham_cap: 1, canh_gioi: 0, he: new Array('am'), hinh: new Array('X', 'X', 'X'), gia: 25, tag: new Array('kiem', 'ma', 'nghich'), bi_dong: { an_tuc: 8 }, chieu: { ten: 'Huyết Ảnh Ma Trảm', phi: 1, hoi: 0, uy: 1, dang: 'cong' }, mo_ta: 'Ma bảo sát phạt: Chỉ khi Kết liễu sau trận mới nuốt tàn hồn hồi HP & tích linh tính.' },
-      { id: GIAP_ID, ten: 'Huyền U Ma Long Giáp', loai: 'phap_khi', pham_cap: 1, canh_gioi: 0, he: new Array('am'), hinh: new Array('XX', 'XX'), gia: 25, tag: new Array('the', 'ma', 'nghich'), bi_dong: { an_tuc: 8 }, chieu: { ten: 'Ma Long Hộ Thể', phi: 1, hoi: 0, uy: 1, dang: 'thu' }, mo_ta: 'Ma bảo hộ thân: Chịu đòn tích tầng Sát Khí giảm thương & phản kích; Kết liễu mới luyện hóa linh tính.' },
-            { 
-  id: CP_ID, 
-  ten: 'Tử Viêm Ma Điển', 
-  loai: 'cong_phap', 
-  pham_cap: 1, 
-  canh_gioi: 0, 
-  he: new Array('am'), 
-  hinh: new Array('XX', 'XX'), // Sửa từ ['XX', 'XX', 'XX'] (6 ô) thành ['XX', 'XX'] (4 ô)
-  gia: 25, 
-  tag: new Array('ma', 'nghich'), 
-  linh_luc: 0.46, 
-  toc_do: 0.06, 
-  bi_dong: { an_tuc: 8 }, 
-  mo_ta: 'Thái cổ ma điển: Kết liễu địch sau trận sẽ thôn phệ tu vi địch theo chênh lệch cảnh giới & tích linh tính.' 
-}
+               mod.addContent({ 'vat_pham/doc_hanh_tam_bao.yaml': new Array(
+      { id: KIEM_ID, ten: 'Huyết Ngục Ma Kiếm', loai: 'phap_khi', pham_cap: 1, canh_gioi: 0, he: new Array('am'), hinh: new Array('X', 'X', 'X'), gia: 25, tag: new Array('kiem', 'ma'), bi_dong: { an_tuc: 8 }, chieu: { ten: 'Huyết Ảnh Ma Trảm', phi: 1, hoi: 0, uy: 1, dang: 'cong' }, mo_ta: 'Ma bảo sát phạt: Chỉ khi Kết liễu sau trận mới nuốt tàn hồn hồi HP & tích linh tính.' },
+      { id: GIAP_ID, ten: 'Huyền U Ma Long Giáp', loai: 'phap_khi', pham_cap: 1, canh_gioi: 0, he: new Array('am'), hinh: new Array('XX', 'XX'), gia: 25, tag: new Array('the', 'ma'), bi_dong: { an_tuc: 8 }, chieu: { ten: 'Ma Long Hộ Thể', phi: 1, hoi: 0, uy: 1, dang: 'thu' }, mo_ta: 'Ma bảo hộ thân: Chịu đòn tích tầng Sát Khí giảm thương & phản kích; Kết liễu mới luyện hóa linh tính.' },
+      { id: CP_ID, ten: 'Tử Viêm Ma Điển', loai: 'cong_phap', pham_cap: 1, canh_gioi: 0, he: new Array('am'), hinh: new Array('XX', 'XX'), gia: 25, tag: new Array('ma'), linh_luc: 0.46, toc_do: 0.06, bi_dong: { an_tuc: 8 }, mo_ta: 'Thái cổ ma điển: Kết liễu địch sau trận sẽ thôn phệ tu vi địch theo chênh lệch cảnh giới & tích linh tính.' }
     ) });
           mod.addContent({ 'vat_pham/doc_hanh_tam_dao.yaml': new Array(
       { id: CHAU_ID, ten: 'Thiên Nghịch Châu', loai: 'phap_khi', pham_cap: 1, canh_gioi: 0, he: new Array('vo_sac'), hinh: new Array('XX', 'XX'), gia: 25, tag: new Array('dao_bao'), bi_dong: { an_tuc: 14 }, mo_ta: 'Chí bảo nghịch chuyển thời gian (P1–P8): Mỗi năm tăng tu vi & thúc chín đan dược cấp thấp, tích linh tính. Đánh đổi: -1 Khí vận/năm.' },
