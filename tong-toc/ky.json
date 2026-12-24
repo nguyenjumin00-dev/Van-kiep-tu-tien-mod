@@ -1,4 +1,4 @@
 {
-  "ver": "4.5.5",
-  "note": "Cập nhật v4.5.5: Thêm tính năng định vị và khắc thù hung thủ sát hại người thân (killedBy), nút Triệu Hồi Đệ Tử Về Tông, tách khung Con cháu trong Nhân Mạch, sửa cuộn dọc Android WebView, chuẩn hóa Địa Mạch và đồng bộ Vạn Tông Đại Hội."
+  "ver": "4.5.6",
+  "note": "Sửa lỗi tọa độ sơn môn (vInfo.home) khi Triệu hồi đệ tử về tông và Đưa người thân nhập môn."
 }
