@@ -7,7 +7,7 @@
             var TT = null, MOD = null, WIN = null, FAB = null;
   var lastValidRunSnapshot = null, lastSnapshotNam = -1;
       var MOD_ID = 'thien_dao_tong_toc';
-  var MOD_VER = '4.5.0';
+  var MOD_VER = '4.5.1';
   var TAG_HIEM = new Array('di_bao', 'dao_bao', 'than_thu', 'di_thu', 'ca_hiem', 'bi_phuong_ca', 'chi_khai_bao', 'rieng_bi_canh', 'chi_luyen');
   var LOAI_HIEM = new Array('don_phuong', 'di_hoa', 'trung_thu', 'cong_phap', 'phap_khi', 'tran_ban');
   function laDoHiemHoacDoPho(it) {
@@ -2595,23 +2595,28 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
     var sqFn = TT.core && TT.core['world/spirit_qi'] && TT.core['world/spirit_qi'].spiritQi, trFn = TT.core && TT.core['world/travel'] && TT.core['world/travel'].travelYears;
     var FD = TT.core && TT.core['admin/found'], DP = TT.core && TT.core['progress/dong_phu'], MN = TT.core && TT.core['admin/manor'];
     var known = new Set(run.daKhamPha || []), slots = Array.isArray(world.slots) ? world.slots : [], out = [];
-    var cam = ['thon', 'tran', 'thanh', 'kinh_do', 'phuong_thi', 'tong_mon', 'quan_ai'];
+        var cam = new Array('thon', 'tran', 'thanh', 'kinh_do', 'phuong_thi', 'tong_mon', 'quan_ai');
+    var testRunSect = Object.assign({}, run, { flags: Object.assign({}, run.flags || {}, { mon_phai: void 0 }) });
+    var testRunClan = Object.assign({}, run, { admin: {} });
     for (var i = 0; i < slots.length; i++) {
       var sl = slots[i], nc = run.noiChon && run.noiChon[sl.id], mine = Boolean(nc && (nc.chuNhan === 'nguoi_choi' || (run.tongMon && nc.chuNhan === run.tongMon.id)));
       if (!allMap && !heLo && !known.has(sl.id) && !mine && sl.id !== run.viTri) continue;
       var info = safe(function () { return world.info(sl.id); }, null); if (!info || !info.diaDanh) continue;
       if (isClan) {
-        if (['thon', 'tran', 'thanh', 'kinh_do'].indexOf(info.diaDanh.loai) === -1) continue;
+        if (new Array('thon', 'tran', 'thanh', 'kinh_do').indexOf(info.diaDanh.loai) === -1) continue;
+        if (!mine && MN && typeof MN.manorBlock === 'function' && safe(function () { return MN.manorBlock(Object.assign({}, ctx, { run: testRunClan }), sl.id, true); }, null)) continue;
       } else {
         if (cam.indexOf(info.diaDanh.loai) !== -1) continue;
         if (!mine && nc && nc.chuNhan && nc.chuNhan !== 'nguoi_choi') continue;
-        if (!mine && DP && typeof DP.lyDoKhongLap === 'function' && safe(function () { return DP.lyDoKhongLap(ctx, sl.id); }, null)) continue;
+        if (FD && typeof FD.isOpenGround === 'function' && !safe(function () { return FD.isOpenGround(ctx, sl.id); }, false)) continue;
+        if (FD && typeof FD.isMountain === 'function' && !safe(function () { return FD.isMountain(ctx, sl.id); }, false)) continue;
+        if (!mine && FD && typeof FD.foundBlock === 'function' && safe(function () { return FD.foundBlock(Object.assign({}, ctx, { run: Object.assign({}, testRunSect, { viTri: sl.id }) }), 'wild', true); }, null)) continue;
       }
       var vSl = info.diaDanh.vung || info.diaDanh.nuoc || info.diaDanh.khu || ''; if (!allMap && cVung && vSl && vSl !== cVung) continue;
       var yr = run.viTri === sl.id ? 0 : (typeof trFn === 'function' ? safe(function () { return trFn(ctx, sl.id); }, null) : null);
-      var cnt = { linh_mach: 0, khoang_mach: 0, phuong_thi: 0 }, snNames = [], lSelf = info.diaDanh.loai;
+      var cnt = { linh_mach: 0, khoang_mach: 0, phuong_thi: 0 }, snNames = new Array(), lSelf = info.diaDanh.loai;
       if (lSelf === 'linh_mach' || lSelf === 'khoang_mach') { cnt[lSelf]++; snNames.push((info.ten || sl.id) + ' (Tại chỗ)'); }
-            var plan = isClan ? (MN && MN.manorHoldingPlan ? safe(function () { return MN.manorHoldingPlan(ctx, sl.id); }, []) : []) : ((FD && typeof FD.holdingPlan === 'function') ? safe(function () { return FD.holdingPlan(ctx, sl.id, FD.FOUND_RADIUS || 35); }, []) : []);
+      var plan = isClan ? (MN && MN.manorHoldingPlan ? safe(function () { return MN.manorHoldingPlan(ctx, sl.id); }, new Array()) : new Array()) : ((FD && typeof FD.holdingPlan === 'function') ? safe(function () { return FD.holdingPlan(ctx, sl.id); }, new Array()) : new Array());
       if (Array.isArray(plan)) plan.forEach(function (it) { var pS = typeof it === 'string' ? it : (it && (it.slot || it.id)); if (!pS || pS === sl.id || (it && it.owner)) return; var pNc = run.noiChon && run.noiChon[pS]; if (!isClan && ((pNc && pNc.chuNhan && pNc.chuNhan !== 'nguoi_choi') || (FD && FD.holdOwner && safe(function () { return FD.holdOwner(ctx, pS); }, null)))) return; var pI = safe(function () { return world.info(pS); }, null), pl = pI && pI.diaDanh && pI.diaDanh.loai; if (pl === 'linh_mach' || pl === 'khoang_mach' || pl === 'phuong_thi') { cnt[pl]++; snNames.push((pI && pI.ten) || pS); } else if (isClan && pI) { snNames.push(pI.ten || pS); } });
       var qi = typeof sqFn === 'function' ? Math.round((safe(function () { return sqFn(ctx, sl.id); }, 0) || 0) * 10) / 10 : (info.diaDanh.cap_nen || 0);
       var mCost = (isClan && MN && MN.manorCost) ? safe(function () { return MN.manorCost(ctx, sl.id); }, 0) : 0;
@@ -2645,7 +2650,7 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
         var inf = el('div', 'flex:1;min-width:0;display:grid;gap:2px;');
                 var fmtYr = function (n) { if (typeof n !== 'number' || !isFinite(n)) return '?'; if (n < 1 / 24) return '<1 tháng'; if (n < 1) return Math.max(1, Math.round(n * 12)) + ' tháng'; var y = Math.floor(n), m = Math.round((n - y) * 12); if (m >= 12) { y++; m = 0; } return y + ' năm' + (m ? (' ' + m + 'th') : ''); };
         var yrTxt = it.isHere ? 'Đang ở đây' : ('Đi mất: ' + fmtYr(it.yr));
-                var subSn = it.mCost ? ('🏯 Giá lập phủ: ' + num(it.mCost) + ' LT · Quanh thành: ' + (it.snNames.join(', ') || 'Chưa có')) : (snP.length ? ('💎 Vô chủ: ' + snP.join(', ')) : '• Đất hoang dã yên tĩnh');
+             var subSn = it.mCost ? ('🏯 Giá lập phủ: ' + num(it.mCost) + ' LT · Quanh thành: ' + (it.snNames.join(', ') || 'Chưa có')) : (snP.length ? ('✅ Đủ chuẩn khai sơn · 💎 Vô chủ: ' + snP.join(', ')) : '✅ Sơn mạch đủ chuẩn khai sơn');
         inf.append(el('div', 'font-weight:700;color:' + (td ? '#991b1b' : '#2b241d') + ';', '#' + (idx + 1) + (td ? ' 👑 ' : ' ') + it.ten + (it.isHere ? ' (Đang đứng)' : '')), el('div', 'color:#2f6f3e;font-weight:700;', '🌬 Linh khí: ' + it.qi + ' · ' + yrTxt + (inc > 0 ? (' · 💰 +' + Math.round(inc) + ' LT/năm') : '')), el('div', 'color:#7a1f1a;', subSn));
         row.append(inf, it.isHere ? btn('✓ Tại đây', function () {}, false, true) : btn('📍 Đi tới', function () { if (WIN) { WIN.remove(); WIN = null; } safe(function () { TT.hud.setState(function (s) { return { bayToi: { slot: it.slot, n: ((s && s.bayToi && s.bayToi.n) || 0) + 1 }, guide: { slot: it.slot, label: it.ten } }; }); }); }, true));
         wrap.append(row);
@@ -3756,7 +3761,7 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
           if (p.nguon === 'kho') {
             if ((bkDg.lt || 0) < dg.gia) { toast('Quỹ Bảo Khố không đủ ' + num(dg.gia) + ' LT!'); return 'khong_tick'; }
             bkDg.lt -= dg.gia; bkDg.items[dg.id] = (bkDg.items[dg.id] || 0) + 1; if (!bkDg.itemYears[dg.id]) bkDg.itemYears[dg.id] = nam;
-            bkDg.logs.unshift('Năm ' + nam + ': ?? Trích ' + num(dg.gia) + ' LT đấu giá thành công [' + dg.ten + '] nhập Bảo Khố.');
+            bkDg.logs.unshift('Năm ' + nam + ': 🔨 Trích ' + num(dg.gia) + ' LT đấu giá thành công [' + dg.ten + '] nhập Bảo Khố.');
           } else {
             if ((nv.linhThach || 0) < dg.gia) { toast('Túi đồ không đủ ' + num(dg.gia) + ' LT!'); return 'khong_tick'; }
             nv.linhThach -= dg.gia;
@@ -4246,7 +4251,7 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
             for (var bi = 0; bi < btns.length; bi++) { if (btns[bi].textContent && btns[bi].textContent.indexOf('thu thần thông') !== -1) { btns[bi].click(); break; } }
             var myF = getMyFaction(rNow), myTen = myF && ((myF.live && (myF.live.name || myF.live.ten)) || myF.adm.name || myF.adm.ten);
             if (myF && myTen) {
-              var icBadge = new Array('', '⛩️', '🏯', '🏛️', '🐉', '👑')[getTierInfo(myF.adm, myF.live).lv || 1] || '🏯';
+              var icBadge = new Array('', '⛩️', '🏯', '??️', '🐉', '👑')[getTierInfo(myF.adm, myF.live).lv || 1] || '🏯';
               var spans = document.querySelectorAll('span,div');
               for (var si = 0; si < spans.length; si++) {
                 var elM = spans[si];
