@@ -7,7 +7,7 @@
             var TT = null, MOD = null, WIN = null, FAB = null;
   var lastValidRunSnapshot = null, lastSnapshotNam = -1;
       var MOD_ID = 'thien_dao_tong_toc';
-  var MOD_VER = '4.5.1';
+  var MOD_VER = '4.5.5';
   var TAG_HIEM = new Array('di_bao', 'dao_bao', 'than_thu', 'di_thu', 'ca_hiem', 'bi_phuong_ca', 'chi_khai_bao', 'rieng_bi_canh', 'chi_luyen');
   var LOAI_HIEM = new Array('don_phuong', 'di_hoa', 'trung_thu', 'cong_phap', 'phap_khi', 'tran_ban');
   function laDoHiemHoacDoPho(it) {
@@ -420,10 +420,31 @@ function taoThePhanToc(run, pt, idx, redraw) {
       else if (laCc) nhom.con_chau.push(it);
       else if (laGd) nhom.gia_dinh.push(it);
       else if (laSd) nhom.do_de.push(it);
-      else if (laBh) nhom.bang_huu.push(it);
+            else if (laBh) nhom.bang_huu.push(it);
       else if (laQuen) nhom.nguoi_quen.push(it);
     });
     return nhom;
+  }
+  function quetThuNhanGietNguoiThan(run) {
+    var npcs = (run && run.npc) || {}, fk = TT && TT.core && TT.core['character/family_kin'];
+    var sec = getMySect(run), cln = getMyClan(run), myIds = new Set();
+    new Array(sec, cln).forEach(function (f) { if (f) { myIds.add(f.id); if (f.ov && f.ov.id) myIds.add(f.ov.id); } });
+    var out = new Array();
+    Object.keys(npcs).forEach(function (id) {
+      var n = npcs[id];
+      if (!n || (n.song !== false && !n.daChet && !n.chet) || (!n.killedBy && n.deathCause !== 'npc')) return;
+      var dp = String(n.danhPhan || '');
+      var laDl = dp === 'dao_lu' || dp === 'concubine' || (fk && fk.isPlayerConsort && fk.isPlayerConsort(n));
+      var laCc = new Array('con', 'con_cai', 'chau', 'hau_due').indexOf(dp) !== -1 || (fk && fk.isPlayerDescendant && fk.isPlayerDescendant(run, id));
+      var laGd = !laCc && ((fk && ((fk.isKinOfPlayer && fk.isKinOfPlayer(run, id)) || (fk.isBirthKin && fk.isBirthKin(run, id)))) || new Array('cha_me', 'truong_boi', 'father', 'mother', 'sibling').indexOf(dp) !== -1);
+      var laSd = new Array('do_de', 'de_tu', 'su_phu', 'dong_mon').indexOf(dp) !== -1 || (n.theLuc && myIds.has(n.theLuc));
+      var laBh = new Array('bang_huu', 'tri_ky', 'ket_nghia').indexOf(dp) !== -1;
+      if (!laDl && !laCc && !laGd && !laSd && !laBh) return;
+      var qh = laDl ? 'Đạo lữ' : (laCc ? 'Con cháu' : (laGd ? 'Gia đình' : (laSd ? 'Đồng môn/Đồ đệ' : 'Bằng hữu')));
+      var kId = n.killedBy || '', killer = kId && npcs[kId];
+      out.push({ victimId: id, victim: n, quanHe: qh, killerId: kId, killer: killer || null, namMat: Math.floor(Number(n.namMat) || 0) });
+    });
+    return out.sort(function (a, b) { return b.namMat - a.namMat; });
   }
   function ghiGiaTocKySu(run, nam, loai, vanBan) {
     var d = getData(run);
@@ -1253,15 +1274,33 @@ function taoThePhanToc(run, pt, idx, redraw) {
         var loiTq = tq ? ('🔏 Chưởng môn giao Ấn Tạm Quyền cho ' + tq.ten + ' thay mặt xử lý tông vụ khi bế quan!') : '🔏 Chưởng môn thu hồi Ấn Tạm Quyền.';
         ghiGiaTocKySu(run, run.nam, 'tam_quyen', loiTq);
         toast(loiTq);
-      } else if (p.act === 'chieu_mo_nguoi_than') {
+            } else if (p.act === 'chieu_mo_nguoi_than') {
         var dem = 0, sSl = (fac.live && fac.live.slot) || fac.adm.slot || run.viTri;
         Object.keys(run.npc || {}).forEach(function (id) {
           var n = run.npc[id];
           if (n && n.song !== false && !n.daChet && ['dao_lu', 'con', 'con_cai', 'chau', 'hau_due'].indexOf(n.danhPhan) !== -1 && n.theLuc !== fac.id) {
-            n.theLuc = (fac.ov && fac.ov.id) || fac.id; if (sSl) { n.noiO = sSl; n.oHienTai = sSl; } dem++;
+            n.theLuc = (fac.ov && fac.ov.id) || fac.id; if (sSl) { n.noiO = sSl; n.oHienTai = sSl; n.noiGap = sSl; } dem++;
           }
         });
         toast(dem ? ('👶 Đã đưa ' + dem + ' con cháu & đạo lữ gia nhập bản môn!') : 'Tất cả người thân đều đã ở trong bản môn.');
+      } else if (p.act === 'trieu_hoi_de_tu') {
+        var wf = TT && TT.core && TT.core['world/faction'], vInfo = (wf && wf.sectInfo) ? safe(function () { return wf.sectInfo(ctx, fac.id); }, null) : null;
+        var sHome = (vInfo && vInfo.slot) || (fac.live && fac.live.slot) || fac.adm.slot || run.viTri;
+        var pId = (vInfo && vInfo.place && vInfo.place.id) || (fac.ov && fac.ov.id) || sHome;
+        var stAll = Object.assign({}, (run.factionSeats && run.factionSeats[fac.id]) || {}, (run.factionSeats && run.factionSeats[sHome]) || {});
+        var seatIds = new Set(Object.values(stAll).filter(function (v) { return typeof v === 'string' && v !== 'player'; }));
+        var demDt = 0;
+        Object.keys(run.npc || {}).forEach(function (id) {
+          var n = run.npc[id];
+          if (!n || n.song === false || n.daChet || n._phanDaId) return;
+          var thuocTong = seatIds.has(id) || n.theLuc === pId || n.theLuc === fac.id || n.theLuc === sHome;
+          if (!thuocTong) return;
+          if (n.theLuc !== pId || n.noiGap !== sHome || n.oHienTai !== sHome) { n.theLuc = pId; n.noiGap = sHome; n.oHienTai = sHome; n.noiO = sHome; demDt++; }
+        });
+        if (wf && typeof wf.assignUnseated === 'function') safe(function () { wf.assignUnseated(ctx, fac.id); });
+        if (TT && TT.game && TT.game.store) safe(function () { TT.game.store.setState(function (p) { return Object.assign({}, p, { run: run }); }); });
+        if (TT && TT.game && typeof TT.game.saveNow === 'function') safe(function () { TT.game.saveNow(run); });
+        toast(demDt ? ('🏯 Đã triệu hồi ' + demDt + ' đệ tử bản môn quy tụ về sơn môn!') : '🏯 Toàn bộ đệ tử bản môn đều đang có mặt tại sơn môn!');
       }
       return 'khong_tick';
     });
@@ -2331,8 +2370,34 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
     var taBox = el('div', 'padding:7px 9px;background:linear-gradient(90deg,#fef3c7,#fde68a);border:1.5px solid #b45309;border-radius:7px;display:flex;align-items:center;gap:8px;font-size:11px;');
     taBox.append(el('span', 'padding:3px 7px;background:#7a1f1a;color:#fef3c7;border-radius:4px;font-weight:700;', 'Ta'),
       el('div', 'flex:1;', '👑 ' + (nv.ten || 'Đạo Hữu') + ' · ' + tenCanhGioi(nv.canhGioi, nv.tieuCanhGioi) + ' · 📍 ' + tenDiaDanh(run, run.viTri)));
-    body.append(taBox);
-        var NHOM_CFG = new Array(new Array('dao_lu', '💞 Đạo lữ', '#be185d'), new Array('con_chau', '👶 Con cháu & Hậu duệ', '#d97706'), new Array('gia_dinh', '🏯 Gia đình & Trưởng bối', '#b45309'), new Array('do_de', '🎓 Sư đồ & Đồng môn', '#15803d'), new Array('bang_huu', '🤝 Bằng hữu', '#047857'), new Array('nguoi_quen', '👋 Người quen đã gặp', '#6b5a45'));
+        body.append(taBox);
+    var thuList = quetThuNhanGietNguoiThan(run);
+    if (thuList.length) {
+      var boxThu = el('div', 'border:1.5px solid #dc2626;border-radius:7px;background:#fef2f2;overflow:hidden;');
+      var hdrThu = el('div', 'padding:5px 8px;background:#fee2e2;color:#991b1b;font-weight:700;font-size:11.5px;display:flex;justify-content:space-between;cursor:pointer;', (fold.huyet_thu ? '▶ ' : '▼ ') + '🩸 Huyết Thù · Kẻ Sát Hại Người Thân (' + thuList.length + ')');
+      hdrThu.onclick = function () { fold.huyet_thu = !fold.huyet_thu; saveCfg(); redraw(); }; boxThu.append(hdrThu);
+      if (!fold.huyet_thu) {
+        var listThu = el('div', 'padding:6px;display:grid;gap:5px;max-height:240px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;');
+        thuList.forEach(function (ht) {
+          var v = ht.victim, k = ht.killer, kSong = Boolean(k && k.song !== false && !k.daChet && !k.chet);
+          var kSlot = kSong ? (k.oHienTai || k.noiGap || k.que || run.viTri) : '';
+          var cT = el('div', 'display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 8px;background:#fffaf0;border:1px solid #fecaca;border-left:4px solid #dc2626;border-radius:5px;font-size:11px;');
+          var infT = el('div', 'flex:1;min-width:0;display:grid;gap:2px;');
+          infT.append(el('div', 'font-weight:700;color:#991b1b;', '🕯 ' + v.ten + ' (' + ht.quanHe + (ht.namMat ? (' · Mất năm ' + ht.namMat) : '') + ')'),
+            el('div', 'font-size:10px;color:#2b241d;', k ? ('🗡 Hung thủ: ' + k.ten + ' · ' + tenCanhGioi(k.canhGioi, k.tieuCanhGioi) + (k.theLuc ? (' [' + tenTheLucNpc(run, k.theLuc) + ']') : '')) : '🗡 Hung thủ: Kẻ bí ẩn chưa rõ danh tính'),
+            el('div', 'font-size:10px;color:' + (kSong ? '#b91c1c' : '#6b7280') + ';font-weight:700;', kSong ? ('📍 Đang lẩn trốn tại: ' + tenDiaDanh(run, kSlot)) : (k ? '✔ Hung thủ đã tử nạn / đền tội' : '')));
+          var bT = el('div', 'display:flex;flex-direction:column;gap:3px;flex-shrink:0;');
+          if (kSong && kSlot) {
+            bT.append(btn('📍 Định Vị', function () { if (WIN) { WIN.remove(); WIN = null; } safe(function () { TT.hud.setState(function (s) { return { bayToi: { slot: kSlot, n: ((s && s.bayToi && s.bayToi.n) || 0) + 1 }, guide: { slot: kSlot, label: '🩸 Hung thủ: ' + k.ten } }; }); }); }, true));
+            if (k.danhPhan !== 'ke_thu') bT.append(btn('⚔ Khắc Thù', function () { k.danhPhan = 'ke_thu'; k.haoCam = -100; k.namDanhPhan = run.nam; toast('🩸 Đã khắc [' + k.ten + '] vào sổ Huyết Thù!'); redraw(); }, false));
+          }
+          cT.append(infT, bT); listThu.append(cT);
+        });
+        boxThu.append(listThu);
+      }
+      body.append(boxThu);
+    }
+    var NHOM_CFG = new Array(new Array('dao_lu', '💞 Đạo lữ', '#be185d'), new Array('con_chau', '👶 Con cháu & Hậu duệ', '#d97706'), new Array('gia_dinh', '🏯 Gia đình & Trưởng bối', '#b45309'), new Array('do_de', '🎓 Sư đồ & Đồng môn', '#15803d'), new Array('bang_huu', '🤝 Bằng hữu', '#047857'), new Array('nguoi_quen', '👋 Người quen đã gặp', '#6b5a45'));
     var tongNm = 0;
     NHOM_CFG.forEach(function (g) {
       var arr = nm[g[0]] || new Array(); if (!arr.length) return; tongNm += arr.length;
@@ -3009,8 +3074,11 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
         btn('⚔ Đại Đệ Tử (' + soCore + '/' + tInfo.maxCore + ')', function () { if (!selDoDeTm) return toast('Chọn đệ tử!'); TT.game.modAction(MOD_ID, 'tm_nhan_su', { act: 'bo_nhiem', npcKey: selDoDeTm, chuc: 'dai_de_tu' }); redraw(); }, false),
         btn('🔏 Ấn Tạm Quyền', function () { if (!selDoDeTm) return toast('Chọn đệ tử!'); TT.game.modAction(MOD_ID, 'tm_nhan_su', { act: 'tam_quyen', npcKey: selDoDeTm }); redraw(); }, false),
         btn('✖ Bãi Nhiệm', function () { if (!selDoDeTm) return toast('Chọn đệ tử!'); TT.game.modAction(MOD_ID, 'tm_nhan_su', { act: 'bo_nhiem', npcKey: selDoDeTm, chuc: '' }); redraw(); }, false));
-      var pdList = Array.isArray(d.phanDaList) ? d.phanDaList : [], maxPd = [0, 0, 1, 2, 3, 5][tInfo.lv || 1] || 0;
-      body.append(sel, rNs, btn('👶 Đưa Người Thân Nhập Môn', function () { TT.game.modAction(MOD_ID, 'tm_nhan_su', { act: 'chieu_mo_nguoi_than' }); redraw(); }, true),
+            var pdList = Array.isArray(d.phanDaList) ? d.phanDaList : [], maxPd = [0, 0, 1, 2, 3, 5][tInfo.lv || 1] || 0;
+      var rGom = el('div', 'display:grid;grid-template-columns:1fr 1fr;gap:4px;');
+      rGom.append(btn('👶 Đưa Người Thân Nhập Môn', function () { TT.game.modAction(MOD_ID, 'tm_nhan_su', { act: 'chieu_mo_nguoi_than' }); redraw(); }, true),
+        btn('🏯 Triệu Hồi Đệ Tử Về Tông', function () { TT.game.modAction(MOD_ID, 'tm_nhan_su', { act: 'trieu_hoi_de_tu' }); redraw(); }, false));
+      body.append(sel, rNs, rGom,
         btn('⛩️ Lập Phân Đà (' + pdList.length + '/' + maxPd + ' · 5.000 LT)', function () { if (!selDoDeTm) return toast('Chọn đệ tử ≥ Kết Đan!'); TT.game.modAction(MOD_ID, 'tm_phan_da', { act: 'lap', npcKey: selDoDeTm }); redraw(); }, pdList.length < maxPd, pdList.length >= maxPd));
       pdList.forEach(function (pd) {
         var cPd = el('div', 'display:flex;justify-content:space-between;align-items:center;padding:6px;background:#efe6d2;border-left:4px solid #5b21b6;border-radius:5px;font-size:11px;');
@@ -3435,7 +3503,15 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
         xuLyPhanTocChuKy(r, namNay, d, bk, fac);
         xuLyPhanDaChuKy(r, namNay, d, bk, fac);
         if (namNay - d.lastDhToc >= 10) chayDaiHoiTongToc(r, d, true);
-              tuDongNoiDoiDaDoi(r, namNay, d);
+           tuDongNoiDoiDaDoi(r, namNay, d);
+        if (!d.seenHuyetThu) d.seenHuyetThu = {};
+        quetThuNhanGietNguoiThan(r).forEach(function (ht) {
+          if (d.seenHuyetThu[ht.victimId]) return;
+          d.seenHuyetThu[ht.victimId] = true;
+          var kTen = ht.killer ? (ht.killer.ten + (ht.killer.theLuc ? (' (' + tenTheLucNpc(r, ht.killer.theLuc) + ')') : '')) : 'kẻ bí ẩn';
+          var loiThu = '🩸 [Huyết Thù] ' + ht.quanHe + ' [' + ht.victim.ten + '] đã bị [' + kTen + '] sát hại! Vào [Gia Tộc → Nhân Mạch] để định vị kẻ thù!';
+          ghiGiaTocKySu(r, namNay, 'huyet_thu', loiThu); toast(loiThu);
+        });
         xuLyLinhHonAnKy(r, namNay, d, fac);
         xuLyTheGioiSong(r, namNay, d, fac);
         xuLyTranhBaTongMonNpc(r, namNay, d);
