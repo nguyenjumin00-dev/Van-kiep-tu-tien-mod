@@ -6,8 +6,8 @@
 
             var TT = null, MOD = null, WIN = null, FAB = null;
   var lastValidRunSnapshot = null, lastSnapshotNam = -1;
-       var MOD_ID = 'thien_dao_tong_toc';
-  var MOD_VER = '4.5.6';
+      var MOD_ID = 'thien_dao_tong_toc';
+  var MOD_VER = '4.5.7';
   var TAG_HIEM = new Array('di_bao', 'dao_bao', 'than_thu', 'di_thu', 'ca_hiem', 'bi_phuong_ca', 'chi_khai_bao', 'rieng_bi_canh', 'chi_luyen');
   var LOAI_HIEM = new Array('don_phuong', 'di_hoa', 'trung_thu', 'cong_phap', 'phap_khi', 'tran_ban');
   function laDoHiemHoacDoPho(it) {
@@ -1274,14 +1274,14 @@ function taoThePhanToc(run, pt, idx, redraw) {
         var loiTq = tq ? ('🔏 Chưởng môn giao Ấn Tạm Quyền cho ' + tq.ten + ' thay mặt xử lý tông vụ khi bế quan!') : '🔏 Chưởng môn thu hồi Ấn Tạm Quyền.';
         ghiGiaTocKySu(run, run.nam, 'tam_quyen', loiTq);
         toast(loiTq);
-                          } else if (p.act === 'chieu_mo_nguoi_than') {
+                        } else if (p.act === 'chieu_mo_nguoi_than') {
         var wfM = TT && TT.core && TT.core['world/faction'], vInfM = (wfM && wfM.sectInfo) ? safe(function () { return wfM.sectInfo(ctx, fac.id); }, null) : null;
         var dem = 0, sSl = (vInfM && vInfM.home) || (fac.live && fac.live.slot) || fac.adm.slot || run.viTri;
         var pIdM = (vInfM && vInfM.place && vInfM.place.id) || (fac.ov && fac.ov.id) || fac.id;
         Object.keys(run.npc || new Object()).forEach(function (id) {
           var n = run.npc[id];
           if (n && n.song !== false && !n.daChet && new Array('dao_lu', 'con', 'con_cai', 'chau', 'hau_due').indexOf(n.danhPhan) !== -1 && n.theLuc !== pIdM) {
-            n.theLuc = pIdM; if (sSl && String(sSl).indexOf('slot.') === 0) { n.noiO = sSl; n.oHienTai = sSl; n.noiGap = sSl; n.chuaGap = false; } dem++;
+            n.theLuc = pIdM; if (sSl && String(sSl).indexOf('slot.') === 0) { n.home = sSl; n.que = sSl; n.noiO = sSl; n.oHienTai = sSl; n.noiGap = sSl; n.chuaGap = false; delete n.trip; } dem++;
           }
         });
         if (wfM && typeof wfM.assignUnseated === 'function') safe(function () { wfM.assignUnseated(ctx, fac.id); });
@@ -1297,13 +1297,15 @@ function taoThePhanToc(run, pt, idx, redraw) {
         Object.keys(run.npc || new Object()).forEach(function (id) {
           var n = run.npc[id];
           if (!n || n.song === false || n.daChet || n._phanDaId) return;
-          var thuocTong = seatIds.has(id) || n.theLuc === pId || n.theLuc === fac.id;
-          if (!thuocTong) return;
-          if (n.theLuc !== pId || n.noiGap !== sHome || n.oHienTai !== sHome || n.noiO !== sHome) {
-            n.theLuc = pId; n.noiGap = sHome; n.oHienTai = sHome; n.noiO = sHome; n.chuaGap = false; demDt++;
+          if (!seatIds.has(id) && n.theLuc !== pId && n.theLuc !== fac.id) return;
+          if (n.theLuc !== pId || n.home !== sHome || n.noiGap !== sHome || n.oHienTai !== sHome || !n.danhPhan || n.trip) {
+            n.theLuc = pId; n.home = sHome; n.que = sHome; n.noiGap = sHome; n.oHienTai = sHome; n.noiO = sHome;
+            if (!n.danhPhan) n.danhPhan = 'dong_mon';
+            n.chuaGap = false; n._trieuHoiAt = Number(run.nam || 1000); delete n.trip; demDt++;
           }
         });
         if (wf && typeof wf.assignUnseated === 'function') safe(function () { wf.assignUnseated(ctx, fac.id); });
+        if (ctx && ctx.readCache && typeof ctx.readCache.clear === 'function') ctx.readCache.clear();
         if (TT && TT.game && TT.game.store) safe(function () { TT.game.store.setState(function (p) { return Object.assign(new Object(), p, { run: run }); }); });
         if (TT && TT.game && typeof TT.game.saveNow === 'function') safe(function () { TT.game.saveNow(run); });
         toast(demDt ? ('🏯 Đã triệu hồi ' + demDt + ' đệ tử bản môn quy tụ về sơn môn!') : '🏯 Toàn bộ đệ tử bản môn đều đang có mặt tại sơn môn!');
@@ -4306,9 +4308,31 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
             return origVerdicts.apply(this, arguments);
           };
         }
+              var npCore = tt.core && tt.core['character/npc_place'];
+        if (npCore && typeof npCore.npcLocation === 'function' && !npCore._tdLocPatched) {
+          npCore._tdLocPatched = true;
+          var origBase = npCore.npcBase, origLoc = npCore.npcLocation;
+          var homeOfMySect = function (e, npc) {
+            var rN = e && e.run, secN = rN ? getMySect(rN) : null;
+            if (!secN || !npc || npc._phanDaId) return '';
+            var pIdN = (secN.ov && secN.ov.id) || secN.id;
+            if (npc.theLuc !== pIdN && npc.theLuc !== secN.id) return '';
+            var slN = (secN.live && secN.live.slot) || secN.adm.slot || '';
+            return (slN && String(slN).indexOf('slot.') === 0) ? slN : '';
+          };
+          if (typeof origBase === 'function') {
+            npCore.npcBase = function (e, npc) {
+              return homeOfMySect(e, npc) || origBase.apply(this, arguments);
+            };
+          }
+          npCore.npcLocation = function (e, npc) {
+            var hm = homeOfMySect(e, npc);
+            if (hm && npc && typeof npc._trieuHoiAt === 'number' && Math.abs(Number((e && e.run && e.run.nam) || 0) - npc._trieuHoiAt) < 0.5) return hm;
+            return origLoc.apply(this, arguments);
+          };
+        }
         var fac = tt.core && tt.core['world/faction'];
         if (fac && typeof fac.computeScale === 'function' && !fac._tdScalePatched) {
-
           fac._tdScalePatched = true; var origScale = fac.computeScale;
           fac.computeScale = function (e, n) {
             var res = origScale.apply(this, arguments), r = e && e.run, adms = (r && r.admin) || {}, fl = (r && r.factionLive) || {};
