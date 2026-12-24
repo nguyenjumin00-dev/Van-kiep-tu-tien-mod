@@ -1,4 +1,5 @@
 {
-  "ver": "4.5.7",
-  "note": "Đồng bộ npcBase & npcLocation cho tông môn tự lập (new:X), sửa triệu hồi đệ tử (Ninh Tam Sinh, Diệp Thiên Vũ, con cháu) hiện đủ tại mục Người Ở Đây."
+  "ver": "4.5.8",
+  "note": "Cập nhật v4.5.8: Bảo vệ sự kiện cốt truyện gốc của các NPC đặc biệt (như Ninh Tam Sinh) không bị ghi đè danh phận hay lịch trình; chuẩn hóa sinh NPC quần hùng theo hàm gốc và tự vá lỗi tư chất.",
+  "core": "core.js"
 }
