@@ -1,5 +1,5 @@
 {
-  "ver": "4.5.8",
-  "note": "Cập nhật v4.5.8: Bảo vệ sự kiện cốt truyện gốc của các NPC đặc biệt (như Ninh Tam Sinh) không bị ghi đè danh phận hay lịch trình; chuẩn hóa sinh NPC quần hùng theo hàm gốc và tự vá lỗi tư chất.",
+  "ver": "4.6.0",
+  "note": "Cập nhật v4.6.0: Đồng bộ hóa toàn diện Linh Điền của game gốc (Động Phủ, Phủ Đệ Gia Tộc seatCave và Xưởng Linh Điền), bổ sung giảm 10% đến 50% thời gian trưởng thành linh dược theo cấp Linh Điền.",
   "core": "core.js"
 }
