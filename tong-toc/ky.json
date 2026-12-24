@@ -1,4 +1,4 @@
 {
-  "ver": "4.5.6",
-  "note": "Sửa lỗi tọa độ sơn môn (vInfo.home) khi Triệu hồi đệ tử về tông và Đưa người thân nhập môn."
+  "ver": "4.5.7",
+  "note": "Đồng bộ npcBase & npcLocation cho tông môn tự lập (new:X), sửa triệu hồi đệ tử (Ninh Tam Sinh, Diệp Thiên Vũ, con cháu) hiện đủ tại mục Người Ở Đây."
 }
