@@ -5,8 +5,8 @@
   window.__TD_TONG_TOC_CORE_LOADED = true;
   var TT = null, MOD = null, WIN = null, FAB = null;
   var lastValidRunSnapshot = null, lastSnapshotNam = -1;
-      var MOD_ID = 'thien_dao_tong_toc';
-  var MOD_VER = '4.6.0';
+        var MOD_ID = 'thien_dao_tong_toc';
+  var MOD_VER = '4.6.1';
   function layTatCaLinhDienGoc(run) {
     var out = new Array(), seen = new Set();
     Object.keys((run && run.noiChon) || {}).forEach(function (sl) {
@@ -3066,9 +3066,10 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
     }
     body.append(box);
   }
-       function renderDongBoTongMonGoc(body, run, fac, redraw) {
+         function renderDongBoTongMonGoc(body, run, fac, redraw) {
     var ctx = safe(function () { return TT.game.readCtx(); }, null), actM = TT.core && TT.core['admin/actions'];
-    var wkM = TT.core && TT.core['admin/works'], cnM = TT.core && TT.core['admin/council'], gdM = TT.core && TT.core['admin/goods'];
+    var cnM = TT.core && TT.core['admin/council'], gdM = TT.core && TT.core['admin/goods'];
+    var dongBoMoi = function () { var rNew = safe(function () { return TT.state().run; }, null); if (rNew) dongBoTenTongMonBanDo(rNew); };
     if (!ctx || !fac || !actM) return;
     body.append(btn('⛩️ Mở Bảng Nghị Sự · Công Trình · Kho Gốc', function () {
       if (WIN) { WIN.remove(); WIN = null; }
@@ -3084,8 +3085,9 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
         var rCh = el('div', 'display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:4px;');
         (m.choices || new Array()).forEach(function (ch, cIdx) {
           var bC = btn(ch.label || ch.text || ('Chọn #' + (cIdx + 1)), function () {
-            var err = actM.doChooseMatter ? safe(function () { return actM.doChooseMatter(ctx, m.index, cIdx, false); }, 'Lỗi') : '';
-            if (err && typeof err === 'string') toast('🔒 ' + err); else { dongBoTenTongMonBanDo(run); toast('📜 Đã phê duyệt nghị sự!'); }
+            var cNow = safe(function () { return TT.game.readCtx(); }, ctx);
+            var err = actM.doChooseMatter ? safe(function () { return actM.doChooseMatter(cNow, m.index, cIdx, false); }, 'Lỗi') : '';
+            if (err && typeof err === 'string') toast('🔒 ' + err); else { dongBoMoi(); toast('📜 Đã phê duyệt nghị sự!'); }
             redraw();
           }, cIdx === 0);
           bC.style.whiteSpace = 'normal'; rCh.append(bC);
@@ -3094,7 +3096,7 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
       });
       body.append(bCn);
     }
-        var vwM = TT.core && TT.core['admin/view'];
+    var vwM = TT.core && TT.core['admin/view'];
     var wList = (vwM && vwM.workViews) ? safe(function () { return vwM.workViews(ctx, fac.id, fac.adm); }, new Array()) : new Array();
     if (Array.isArray(wList) && wList.length) {
       var bWk = el('div', 'padding:7px;background:#f5f0ff;border:1px solid #7c3aed;border-radius:6px;display:grid;gap:4px;font-size:11px;');
@@ -3105,8 +3107,9 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
         var disB = Boolean(w.building || isMax || w.block);
         var rowW = el('div', 'display:flex;justify-content:space-between;align-items:center;gap:4px;padding:4px 6px;background:#fffaf0;border-radius:4px;');
         rowW.append(el('span', 'font-weight:700;', (w.name || w.id) + ' (' + bdg + ')'), btn(lblB, function () {
-          var errW = actM.doBuild ? safe(function () { return actM.doBuild(ctx, w.id, false); }, 'Lỗi') : '';
-          if (errW && typeof errW === 'string') toast('🔒 ' + errW); else { dongBoTenTongMonBanDo(run); toast('🏗 Đã khởi công nâng cấp ' + (w.name || w.id) + '!'); }
+          var cNow = safe(function () { return TT.game.readCtx(); }, ctx);
+          var errW = actM.doBuild ? safe(function () { return actM.doBuild(cNow, w.id, false); }, 'Lỗi') : '';
+          if (errW && typeof errW === 'string') toast('🔒 ' + errW); else { dongBoMoi(); toast('🏗 Đã khởi công nâng cấp ' + (w.name || w.id) + '!'); }
           redraw();
         }, !disB, disB));
         bWk.append(rowW);
@@ -3118,7 +3121,8 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
       var bGd = el('div', 'padding:7px;background:#efe6d2;border:1px solid #b45309;border-radius:6px;display:grid;gap:4px;font-size:11px;');
       var topG = el('div', 'display:flex;justify-content:space-between;align-items:center;', '');
       topG.append(el('span', 'font-weight:700;color:#7a1f1a;', '📦 Kho Vật Phẩm Tông Môn (' + gList.length + '):'), btn('💰 Bán Hết Kho', function () {
-        if (gdM.sellAllGoods) safe(function () { gdM.sellAllGoods(ctx, fac.adm); dongBoTenTongMonBanDo(run); toast('💰 Đã bán toàn bộ sản vật kho tông môn!'); });
+        var cLive = safe(function () { return TT.game.readCtx({ live: true }); }, null), fLive = cLive && cLive.run && cLive.run.admin && cLive.run.admin[fac.id];
+        if (gdM.sellAllGoods && fLive) safe(function () { gdM.sellAllGoods(cLive, fLive); dongBoTenTongMonBanDo(cLive.run); toast('💰 Đã bán toàn bộ sản vật kho tông môn!'); });
         redraw();
       }, true));
       bGd.append(topG);
@@ -3126,8 +3130,9 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
         var dfG = TT.content && TT.content.items && TT.content.items.get(gIt.id || gIt.item);
         var rG = el('div', 'display:flex;justify-content:space-between;align-items:center;padding:3px 6px;background:#fffaf0;border-radius:4px;');
         rG.append(el('span', '', ((dfG && dfG.ten) || gIt.id || 'Sản vật') + ' ×' + (gIt.count || gIt.so || 1)), btn('📦 Lấy', function () {
-          var errG = actM.doTakeGoods ? safe(function () { return actM.doTakeGoods(ctx, gIdx, false); }, 'Lỗi') : '';
-          if (errG && typeof errG === 'string') toast('🔒 ' + errG); else toast('📦 Đã lĩnh vật phẩm từ kho tông môn!');
+          var cNow = safe(function () { return TT.game.readCtx(); }, ctx);
+          var errG = actM.doTakeGoods ? safe(function () { return actM.doTakeGoods(cNow, gIdx, false); }, 'Lỗi') : '';
+          if (errG && typeof errG === 'string') toast('🔒 ' + errG); else { dongBoMoi(); toast('📦 Đã lĩnh vật phẩm từ kho tông môn!'); }
           redraw();
         }, false));
         bGd.append(rG);
