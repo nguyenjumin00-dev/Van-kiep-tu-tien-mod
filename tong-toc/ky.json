@@ -1,5 +1,4 @@
 {
-  "ver": "4.6.0",
-  "note": "Cập nhật v4.6.0: Đồng bộ hóa toàn diện Linh Điền của game gốc (Động Phủ, Phủ Đệ Gia Tộc seatCave và Xưởng Linh Điền), bổ sung giảm 10% đến 50% thời gian trưởng thành linh dược theo cấp Linh Điền.",
-  "core": "core.js"
+  "ver": "4.6.1",
+  "note": "v4.6.1: Sửa đồng bộ nâng cấp công trình, duyệt nghị sự và kho gốc tông môn."
 }
