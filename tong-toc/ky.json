@@ -1,4 +1,4 @@
 {
-  "ver": "4.6.2",
-  "note": "v4.6.2: Cân bằng xử lý thế giới sống theo tốc độ tu luyện & ngưỡng đột phá của game gốc."
+  "ver": "4.6.3",
+  "note": "v4.6.3: Nối cơ chế kết duyên chuẩn canMarry/wedNpcs của game gốc cho NPC và hậu duệ."
 }
