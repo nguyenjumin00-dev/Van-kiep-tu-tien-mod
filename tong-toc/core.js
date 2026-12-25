@@ -6,7 +6,7 @@
   var TT = null, MOD = null, WIN = null, FAB = null;
   var lastValidRunSnapshot = null, lastSnapshotNam = -1;
             var MOD_ID = 'thien_dao_tong_toc';
-  var MOD_VER = '4.6.6';
+  var MOD_VER = '4.6.7';
   function layTatCaLinhDienGoc(run) {
     var out = new Array(), seen = new Set();
     Object.keys((run && run.noiChon) || {}).forEach(function (sl) {
@@ -2077,24 +2077,16 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
       }
       return 'khong_tick';
     });
-        mod.addAction('gt_gia_pha', function (ctx, p) {
+            mod.addAction('gt_gia_pha', function (ctx, p) {
       var run = ctx.run, nv = run && run.nhanVat, d = getData(run); if (!nv) return 'khong_tick';
       if (p.act === 'toggle_auto') { d.tuDongSinh = !d.tuDongSinh; toast(d.tuDongSinh ? '✔ Đã bật Tự Sinh Hậu Duệ' : '✖ Đã tắt Tự Sinh Hậu Duệ'); }
-      else if (p.act === 'sum_hop') {
-        var dem = 0; Object.keys(run.npc || {}).forEach(function (id) { var n = run.npc[id]; if (n && n.song !== false && !n.daChet && ['dao_lu', 'con', 'con_cai', 'chau'].indexOf(n.danhPhan) !== -1) { n.noiO = run.viTri; n.haoCam = Math.min(100, (n.haoCam || 50) + 5); dem++; } });
-        toast('🏮 Đã triệu tập ' + dem + ' người thân về sum họp!');
-      } else if (p.act === 'thue_ho_dao' && run.npc[p.npcKey]) {
-        var npc = run.npc[p.npcKey], cg = Math.min(5, Math.max(1, (npc.canhGioi || 1) + 1)), phi = [0, 80, 260, 850, 2800, 9000][cg] || 500;
-        if ((nv.linhThach || 0) < phi) { toast('Cần ' + phi + ' LT thuê Hộ Đạo Giả!'); return 'khong_tick'; }
-        nv.linhThach -= phi; d.guards[p.npcKey] = { canhGioi: cg, namHetHan: Math.floor(run.nam || 1000) + 50 };
-        toast('🛡 Đã phái Hộ Đạo Giả bảo vệ ' + npc.ten + ' trong 50 năm!');
-      } else if (p.act === 'khai_chi') {
+      else if (p.act === 'khai_chi') {
         var namNow = Math.floor(run.nam || 1000); if (d.lastKhaiChiYear === namNow) { toast('⏳ Năm nay đã thúc giục rồi, đợi năm sau!'); return 'khong_tick'; }
         var dlId = Object.keys(run.npc || {}).find(function (id) { return run.npc[id] && run.npc[id].danhPhan === 'dao_lu' && run.npc[id].song !== false; });
         if (!dlId) { toast('Chưa có Đạo lữ để khai chi tán diệp!'); return 'khong_tick'; }
         if ((nv.linhThach || 0) < 500) { toast('Cần 500 LT chuẩn bị linh dược!'); return 'khong_tick'; }
         nv.linhThach -= 500; d.lastKhaiChiYear = namNow;
-                if (Math.random() >= 0.45) { toast('🍵 Cơ duyên huyết mạch năm nay chưa tới (45%).'); return 'khong_tick'; }
+        if (Math.random() >= 0.45) { toast('🍵 Cơ duyên huyết mạch năm nay chưa tới (45%).'); return 'khong_tick'; }
         var dlObj = run.npc[dlId], laNuP = laNu(nv.gioiTinh), boId = laNuP ? dlId : 'player', meId = laNuP ? 'player' : dlId;
         var cidKc = taoConChuanLoi(ctx, run, boId, meId, namNow, 1);
         toast(cidKc ? ('👶 Gia tộc vừa đón thêm huyết mạch: ' + ((run.npc[cidKc] && run.npc[cidKc].ten) || 'Hậu duệ') + '!') : '🍵 Đạo lữ đã đạt giới hạn con cái!');
@@ -2110,42 +2102,6 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
         return fam.createChild(ctx, { father: boId, mother: meId, year: namSinh, generation: doi || 1, rng: rng }) || '';
       }, '');
     }
-
-    mod.addAction('gt_su_do', function (ctx, p) {
-      var run = ctx.run, nv = run && run.nhanVat, d = getData(run), npc = run && run.npc && run.npc[p.npcKey];
-      if (!nv || !npc) return 'khong_tick';
-      var cg = Number(npc.canhGioi) || 0, tcg = Number(npc.tieuCanhGioi) || 0, namNow = Math.floor(run.nam || 1000);
-      if (p.act === 'than_truyen') {
-        var soTt = (d.disciples || []).filter(function (id) { var x = run.npc[id]; return x && x.song !== false && !x.daChet; }).length;
-        if (d.disciples.indexOf(p.npcKey) === -1 && soTt >= 3) { toast('📜 Tối đa chỉ nhận 3 Đệ Tử Thân Truyền!'); return 'khong_tick'; }
-        npc.danhPhan = 'do_de'; npc._thanTruyen = true; npc.haoCam = Math.max(90, npc.haoCam || 0);
-        if (d.disciples.indexOf(p.npcKey) === -1) d.disciples.push(p.npcKey);
-        toast('🎓 Đã sắc phong ' + npc.ten + ' làm Đệ Tử Thân Truyền!');
-      } else if (p.act === 'giang_phap') {
-        if (npc._lastGp === namNow) { toast('⏳ Năm nay đã giảng pháp cho ' + npc.ten + ' rồi!'); return 'khong_tick'; }
-        if ((nv.linhThach || 0) < 300) { toast('Cần 300 LT bày đàn giảng pháp!'); return 'khong_tick'; }
-        nv.linhThach -= 300; npc._lastGp = namNow; npc.tuVi = (npc.tuVi || 0) + 350 * (cg + 1);
-        toast('📖 Đã giảng pháp (-300 LT), tu vi của ' + npc.ten + ' tinh tiến!');
-            } else if (p.act === 'kim_dan') {
-        if (cg < 2 || (cg === 2 && tcg < 3)) { toast('🔮 Cần Trúc Cơ Đại viên mãn mới ngưng được Kim Đan!'); return 'khong_tick'; }
-        if (cg >= 3) { toast('Đệ tử đã kết thành Kim Đan rồi!'); return 'khong_tick'; }
-        if ((nv.linhThach || 0) < 2000 || (nv.tuVi || 0) < 400) { toast('Cần 2.000 LT & 400 Tu vi sư phụ!'); return 'khong_tick'; }
-                nv.linhThach -= 2000; nv.tuVi -= 400; npc.canhGioi = 3; npc.tieuCanhGioi = 0; fxTrongDai('truyen_cong', 'KIM ĐAN ĐẠI THÀNH', 'Hộ pháp kết đan, ' + npc.ten + ' bước vào Kim Đan kỳ!'); toast('🔮 ' + npc.ten + ' đã ngưng kết Kim Đan!');
-      } else if (p.act === 'hoa_than') {
-        if ((Number(nv.canhGioi) || 0) < 4) { toast('Sư phụ phải đạt tối thiểu Nguyên Anh mới truyền công được!'); return 'khong_tick'; }
-        if (cg < 4 || (cg === 4 && tcg < 3)) { toast('⚡ Cần Nguyên Anh Đại viên mãn mới chịu nổi truyền công!'); return 'khong_tick'; }
-        if (cg >= 5) { toast('Đệ tử đã bước vào Hóa Thần rồi!'); return 'khong_tick'; }
-        if ((nv.linhThach || 0) < 15000 || (nv.tuVi || 0) < 800) { toast('Cần 15.000 LT & 800 Tu vi sư phụ!'); return 'khong_tick'; }
-        nv.linhThach -= 15000; nv.tuVi -= 800;
-        if (Math.random() >= 0.95) {
-          npc.thuongThe = Math.min(100, (Number(npc.thuongThe) || 0) + 35);
-          toast('💥 Truyền công gặp biến cố (5%)! ' + npc.ten + ' bị phản phệ trọng thương!');
-          return 'khong_tick';
-        }
-        npc.canhGioi = 5; npc.tieuCanhGioi = 0; fxTrongDai('truyen_cong', 'QUÁN ĐẢNH HÓA THẦN', 'Thiên lôi dẫn đạo, ' + npc.ten + ' ngưng tụ Nguyên Thần bước vào Hóa Thần!'); toast('⚡ Quán đảnh thành công! ' + npc.ten + ' bước vào Hóa Thần!');
-      }
-      return 'khong_tick';
-    });
     mod.addAction('gt_phan_toc', function (ctx, p) {
       var run = ctx.run, nv = run && run.nhanVat, d = getData(run), namNow = Math.floor(Number((run && run.nam) || 1000));
       if (!nv || !Array.isArray(d.phanTocList)) d.phanTocList = [];
@@ -2355,14 +2311,9 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
           function donTinThienHaLoi(d) {
     if (d && Array.isArray(d.thienHaSu)) d.thienHaSu = d.thienHaSu.filter(function (ev) { return ev && !/\[undefined\]|tong_mon:|gen:/.test(String(ev.text || '')); });
   }
-      function tuDongNoiDoiDaDoi(r, namNay, d) {
+        function tuDongNoiDoiDaDoi(r, namNay, d) {
     var npcs = r.npc || {}, ids = Object.keys(npcs), THO_CG = new Array(88, 145, 260, 520, 1000, 2000, 4000, 8000);
-    Object.keys(d.guards || {}).forEach(function (k) {
-      var gd = d.guards[k], n = npcs[k];
-      if (!gd || !n || gd.namHetHan <= namNay) { delete d.guards[k]; return; }
-      if (n.song === false || n.daChet) { n.song = true; delete n.daChet; delete n.chet; n.thuongThe = 25; delete d.guards[k]; toast('🛡 Hộ Đạo Giả hy sinh thân mình đỡ kiếp tử nạn cho ' + n.ten + '!'); return; }
-      n.tuVi = (Number(n.tuVi) || 0) + (25 + (gd.canhGioi || 1) * 20);
-    });
+    if (d.guards) delete d.guards;
     var soSong = 0, ctxC = safe(function () { return TT.game.readCtx(); }, { run: r, content: TT.content });
     ids.forEach(function (id) {
       var n = npcs[id]; if (!n || n.song === false || n.daChet || n.chet) return;
@@ -2982,7 +2933,7 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
       ]],
       ['🏯 Gia Tộc', [
         '• Lập & Dời Phủ Thành Thị: Chọn [🏙 Thành Lập Gia] tại Địa Mạch, tới thành thị bấm [🏯 Mua Phủ Lập Gia Tộc] hoặc [🚚 Dời Phủ Đệ] ngay tại tab Gia Tộc.',
-        '• [Phủ & Gia Phả]: Lập Trữ Quân, Thỉnh Tộc Bảo Gia Truyền, Truyền Ngôi Kế Thừa (≥12 tuổi), Hộ Đạo Giả (50 năm), Sư Đồ & Đại Hội Chiêu Hiền.',
+                '• [Phủ & Gia Phả]: Lập Trữ Quân, Thỉnh Tộc Bảo Gia Truyền, Cây Gia Phả nhiều đời & Đại Hội Chiêu Hiền.',
         '• [Nhân Mạch · Hậu Cung · Phân Tộc]: Khắc Linh Hồn Ấn Ký, Lập Chính Thất/Thiếp, Song Tu Cầu Tự & Lập Phân Tộc trấn giữ thành thị.'
       ]],
       ['📦 Bảo Khố', [
@@ -3422,18 +3373,7 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
       }
                         } else if (CFG.gtSub === 'gp') {
       var gpSub = CFG.gpSub || 'cay';
-      if (gpSub === 'hd') {
-        var selTn = el('select', 'width:100%;padding:5px;border:1px solid #8c6239;background:#fffaf0;font-size:11px;'); selTn.append(el('option', '', '-- Chọn người thân thuê Hộ Đạo Giả --'));
-        layDanhSachNPC(run, 'gia_toc').forEach(function (it) { var o = el('option', '', it.npc.ten + (d.guards && d.guards[it.key] ? ' [🛡 Đang hộ đạo]' : '')); o.value = it.key; selTn.append(o); });
-        selTn.value = selThanNhan; selTn.onchange = function () { selThanNhan = selTn.value; };
-        var rHd = el('div', 'display:grid;grid-template-columns:1fr 1fr;gap:4px;');
-        rHd.append(btn('🛡 Thuê Hộ Đạo (50 Năm)', function () { if (!selThanNhan) return toast('Chọn người thân trước!'); TT.game.modAction(MOD_ID, 'gt_gia_pha', { act: 'thue_ho_dao', npcKey: selThanNhan }); redraw(); }, true), btn('🏮 Sum Họp Gia Đình', function () { TT.game.modAction(MOD_ID, 'gt_gia_pha', { act: 'sum_hop' }); redraw(); }, false));
-        var selDt = el('select', 'width:100%;padding:5px;border:1px solid #8c6239;background:#fffaf0;font-size:11px;'); selDt.append(el('option', '', '-- Chọn đồ đệ / nhân tài bồi dưỡng --'));
-        layDanhSachNPC(run, 'gia_toc').forEach(function (it) { var o = el('option', '', it.npc.ten + ' (' + tenCanhGioi(it.npc.canhGioi, it.npc.tieuCanhGioi) + ')'); o.value = it.key; selDt.append(o); });
-        selDt.value = selDeTu; selDt.onchange = function () { selDeTu = selDt.value; };
-                var rSd = el('div', 'display:grid;grid-template-columns:1fr 1fr;gap:4px;');
-        rSd.append(btn('📜 Thân Truyền (Tối đa 3)', function () { if (!selDeTu) return toast('Chọn đồ đệ!'); TT.game.modAction(MOD_ID, 'gt_su_do', { act: 'than_truyen', npcKey: selDeTu }); redraw(); }, true), btn('📖 Giảng Pháp (300 LT)', function () { if (!selDeTu) return toast('Chọn đồ đệ!'); TT.game.modAction(MOD_ID, 'gt_su_do', { act: 'giang_phap', npcKey: selDeTu }); redraw(); }, false), btn('🔮 Ngưng Kim Đan', function () { if (!selDeTu) return toast('Chọn đồ đệ!'); TT.game.modAction(MOD_ID, 'gt_su_do', { act: 'kim_dan', npcKey: selDeTu }); redraw(); }, false), btn('⚡ Truyền Công Hóa Thần', function () { if (!selDeTu) return toast('Chọn đồ đệ!'); TT.game.modAction(MOD_ID, 'gt_su_do', { act: 'hoa_than', npcKey: selDeTu }); redraw(); }, true));
-        body.append(tipBox('Hộ Đạo Giả tự động hy sinh đỡ 1 kiếp tử nạn & tăng tu vi mỗi năm. Sư Đồ cần Trúc Cơ Đỉnh để kết Kim Đan và Nguyên Anh Đỉnh để truyền công Hóa Thần.'), selTn, rHd, selDt, rSd);
+            if (gpSub === 'hd') {
         var coClan = Object.keys(run.admin || {}).some(function (k) { var v = run.admin[k]; return v && v.kind === 'clan' && (v.role === 'head' || v.role === 'ancestor' || v.isPlayer); });
         var namCh = Math.floor(Number(run.nam || 1000)), choCh = d.lastChieuHien ? Math.max(0, 10 - (namCh - d.lastChieuHien)) : 0, dangCh = Boolean(d.daiHoi && d.daiHoi.kind === 'chieu_hien');
         if (coClan && !dangCh) body.append(btn(choCh > 0 ? ('⏳ Đại Hội Chiêu Hiền (Còn ' + choCh + ' năm)') : '🏮 Khai Mở Đại Hội Chiêu Hiền (1.000 LT)', function () { TT.game.modAction(MOD_ID, 'tm_su_kien', { act: 'chieu_hien' }); redraw(); }, choCh === 0, choCh > 0));
