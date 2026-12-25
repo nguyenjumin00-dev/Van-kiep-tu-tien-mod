@@ -6,7 +6,7 @@
   var TT = null, MOD = null, WIN = null, FAB = null;
   var lastValidRunSnapshot = null, lastSnapshotNam = -1;
             var MOD_ID = 'thien_dao_tong_toc';
-  var MOD_VER = '4.6.4';
+  var MOD_VER = '4.6.6';
   function layTatCaLinhDienGoc(run) {
     var out = new Array(), seen = new Set();
     Object.keys((run && run.noiChon) || {}).forEach(function (sl) {
@@ -1849,7 +1849,34 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
       var msg = '🏪 Vạn Bảo Các thu mua ' + soMon + ' món đồ tồn (' + tenBan.slice(0, 3).join(', ') + (tenBan.length > 3 ? '...' : '') + ') được +' + num(tongLt) + ' LT vào Quỹ Kho!';
             bk.logs.unshift('Năm ' + nam + ': ' + msg); if (bk.logs.length > 30) bk.logs.length = 30; toast(msg);
     }
-    function registerBaoKhoActions(mod) {
+        function registerBaoKhoActions(mod) {
+      mod.addAction('bk_nang_pham_npc', function (ctx, p) {
+        var r = ctx.run, d = getData(r), sn = initSanNghiep(d), bk = initBaoKho(d);
+        var upMod = TT.core && TT.core['progress/item_upgrade'], itM = TT.content && TT.content.items;
+        var npc = p && p.npcKey && r && r.npc && r.npc[p.npcKey];
+        if (!upMod || !itM || !npc || !p.itemId || !laPhapKhiGocNangPham(itM.get(p.itemId))) { toast('🔒 Vật phẩm hoặc thợ Khí Các không hợp lệ!'); return 'khong_tick'; }
+        if (!sn.ngheNpc[p.npcKey]) sn.ngheNpc[p.npcKey] = {};
+        if (!sn.ngheNpc[p.npcKey].khi_cac) sn.ngheNpc[p.npcKey].khi_cac = { bac: (npc.canhGioi >= 2) ? 1 : 0, kinhNghiem: 0, insights: new Array(), daHoc: new Array() };
+        var stN = sn.ngheNpc[p.npcKey].khi_cac, capKc = sn.coSo.khi_cac || 1;
+        var venue = { ten: 'Khí Các Gia Tộc', diem: 15 + capKc * 10, lo: Math.min(6, capKc + 1), congHien: 0, nghe: new Array('luyen_bao'), sheltered: true };
+        var ctxNpc = taoCtxGiaLapNpcKhi(ctx, npc, stN), namSave = r.nam, tuoiSave = r.nhanVat && r.nhanVat.tuoi;
+        var res = safe(function () { return upMod.runUpgrade(ctxNpc, { item: p.itemId, way: 'self', put: p.put || {} }, venue); }, null);
+        r.nam = namSave; if (r.nhanVat && typeof tuoiSave === 'number') r.nhanVat.tuoi = tuoiSave;
+        if (!res) { toast('🔒 Chưa đủ điều kiện nâng phẩm!'); return 'khong_tick'; }
+        var dfCu = itM.get(p.itemId), expCong = Math.max(4, ((dfCu && dfCu.pham_cap) || 1) * 5);
+        stN.kinhNghiem = (Number(stN.kinhNghiem) || 0) + (res.success ? expCong : Math.ceil(expCong * 0.5));
+        bk.congHien[p.npcKey] = (Number(bk.congHien[p.npcKey]) || 0) + (res.success ? 45 : 15);
+        var namNow = Math.floor(Number(r.nam || 1000)), tenMon = (dfCu && dfCu.ten) || p.itemId;
+        if (res.success) {
+          sn.logs.unshift('Năm ' + namNow + ': 🔨 Thợ Khí Các ' + npc.ten + ' nâng phẩm thành công [' + tenMon + '] (+' + expCong + ' EXP)!');
+          toast('✨ ' + npc.ten + ' nâng phẩm [' + tenMon + '] thành công!');
+        } else {
+          sn.logs.unshift('Năm ' + namNow + ': 💨 Thợ Khí Các ' + npc.ten + ' nâng phẩm [' + tenMon + '] thất bại, hao tổn nguyên liệu.');
+          toast('💨 ' + npc.ten + ' nâng phẩm thất bại, nguyên liệu đã tiêu hao!');
+        }
+        if (TT.game && typeof TT.game.saveNow === 'function') safe(function () { TT.game.saveNow(r); });
+        return 'khong_tick';
+      });
       mod.addAction('bk_mo_rong', function (ctx) {
         var nv = ctx.run && ctx.run.nhanVat, bk = initBaoKho(getData(ctx.run)); if (!nv) return 'khong_tick';
         if ((nv.linhThach || 0) < 2000) { toast('Cần 2.000 LT để mở rộng Bảo Khố!'); return 'khong_tick'; }
@@ -1882,6 +1909,64 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
       if (TT.game && typeof TT.game.saveNow === 'function') safe(function () { TT.game.saveNow(run); });
       toast('🎁 Đã gửi ' + q + 'x vật phẩm vào Bảo Khố!'); return 'khong_tick';
     });
+  }
+      function taoLoiThoaiSongTu(dl, loai) {
+    var ten = (dl && dl.ten) || 'Đạo lữ', tt = (dl && dl.tamTinh) || 'trong_nghia';
+    var KHO = {
+      trong_nghia: {
+        tam_su: new Array(
+          '• Dưới ánh nến hồng chập chờn giữa đêm khuya, lớp xiêm y mỏng manh khẽ buông lơi bên vai ngọc. Bạn ôm ' + ten + ' vào lòng, hơi thở ấm nóng quấn quýt, hai luồng linh lực giao thoa khiến cả hai cùng khẽ run lên trong niềm hạnh phúc.',
+          '• Hương trầm lan tỏa khắp tẩm điện tĩnh mịch, ' + ten + ' kề sát bên bạn, làn da ngọc ngà ửng hồng dưới ánh trăng. Từng nhịp thở gấp gáp hòa quyện cùng thiên địa linh khí, tình ý sâu nặng chẳng thể tách rời.'
+        ),
+        cau_tu: new Array(
+          '• Giữa đêm thanh vắng, màn trướng khép kín giấu đi đôi uyên ương quấn quýt. Khi lớp lụa mỏng rơi xuống, da thịt ấm nóng chạm nhau, âm dương nhị khí cuồn cuộn giao hòa trong từng tiếng thở dồn dập.',
+          '• Ánh nến lung linh soi rõ nét mặt say đắm của ' + ten + '. Từng nhịp hô hấp hòa quyện làm một với linh khí thiên địa, bản nguyên chân khí tuôn trào viên mãn giữa cõi mộng tiên.'
+        )
+      },
+      cau_dao: {
+        tam_su: new Array(
+          '• Đêm khuya thanh vắng, ' + ten + ' trút bỏ vẻ thanh lãnh thường ngày, bờ vai ngọc ngà khẽ tựa vào lồng ngực bạn. Hơi thở nóng hổi phả nhẹ bên tai, linh lực hai người cộng minh rực rỡ.',
+          '• Giữa tĩnh thất mờ ảo, lớp y phục đạo bào khẽ nới lỏng, làn da trắng ngần như ngọc Bích khẽ ửng hồng. Bạn và ' + ten + ' thần thức quấn quýt, từng nhịp thở nhẹ nhàng hòa vào mạch đập của thiên địa.'
+        ),
+        cau_tu: new Array(
+          '• Băng cơ ngọc cốt dưới ánh trăng mờ càng thêm mê hoặc. ' + ten + ' khép hờ đôi mi, đón nhận luồng chân khí nóng bỏng của bạn, từng tiếng thở khe khẽ hòa quyện cùng linh khí cuộn trào khắp động phủ.',
+          '• Khi hai thân ảnh hòa làm một giữa màn sương linh khí, vẻ thoát tục của ' + ten + ' hoàn toàn tan chảy trong sự mê đắm. Âm dương giao thoa kịch liệt, thần hồn thăng hoa chạm tới đại đạo.'
+        )
+      }
+    };
+        KHO.trong_loi = {
+      tam_su: new Array(
+        '• Khóe môi ' + ten + ' cong lên nụ cười mị hoặc, khẽ buông lơi vạt áo lụa để lộ bờ vai trần trắng nõn nà. Đối phương kề sát bên bạn, hơi thở thơm ngát như lan như xạ khiến tâm thần xao xuyến.',
+        '• Dưới ánh đèn hoa đăng mờ ảo, ' + ten + ' chủ động ngả vào vòng tay bạn, từng nhịp thở nóng rực quấn lấy cổ, linh lực đôi bên giao cảm mãnh liệt không ngừng.'
+      ),
+      cau_tu: new Array(
+        '• Giữa đêm khuya tĩnh mịch, trút bỏ hết xiêm y vướng bận, ' + ten + ' quấn chặt lấy bạn như dây tơ hồng. Da thịt kề cận nóng bỏng, từng tiếng thở hổn hển hòa quyện vào linh khí thiên địa đang cuộn xoáy.',
+        '• Hương thơm ngào ngạt quyện cùng hơi thở dồn dập của đôi uyên ương. ' + ten + ' say đắm trong vòng tay bạn, âm dương nhị khí giao hòa tột đỉnh, cùng nhau tận hưởng đêm xuân vô tận.'
+      )
+    };
+    KHO.hiem = {
+      tam_su: new Array(
+        '• ' + ten + ' ánh mắt rực lửa đầy chiếm hữu, kéo sát bạn vào lòng khiến lớp xiêm y xộc xệch. Hơi thở gấp gáp chạm vào nhau, luồng chân nguyên bá đạo mà ấm áp bao bọc lấy cả hai.',
+        '• Dưới ánh trăng lạnh, ' + ten + ' khẽ cắn nhẹ lên vành tai bạn đầy khiêu khích, làn da trắng mịn ửng đỏ vì linh lực cuộn trào, từng nhịp thở dồn dập vang vọng giữa đêm thâu.'
+      ),
+      cau_tu: new Array(
+        '• Màn trướng rung lên theo từng đợt linh khí bùng phát. Giữa đêm khuya, cả hai trút bỏ mọi phòng bị, da thịt nóng rực quấn lấy nhau, từng tiếng thở hổn hển hòa quyện vào linh khí đất trời.',
+        '• Vẻ kiêu ngạo thường ngày của ' + ten + ' tan biến hoàn toàn trong cơn sóng tình mãnh liệt. Hai luồng bản nguyên chân khí va chạm rồi dung hợp làm một, chấn động cả linh mạch xung quanh.'
+      )
+    };
+    KHO.tieu_cuc = {
+      tam_su: new Array(
+        '• ' + ten + ' khẽ run lên e thẹn khi lớp áo ngoài nhẹ nhàng trượt xuống, để lộ bờ vai trắng ngần mịn màng. Bạn dịu dàng ôm lấy đối phương, hơi thở ấm áp xua tan mọi lạnh lẽo đêm khuya.',
+        '• Trong vòng tay ấm áp của bạn, ' + ten + ' khẽ khép đôi mắt ướt át, từng nhịp thở nhẹ nhàng mà dồn dập hòa quyện cùng luồng linh lực dịu dàng đang lan tỏa khắp cơ thể.'
+      ),
+      cau_tu: new Array(
+        '• Ánh nến lay lắt soi rõ làn da trắng nõn nà ửng hồng của ' + ten + '. Giữa đêm khuya thanh vắng, cả hai trút bỏ xiêm y, từng tiếng thở khe khẽ đầy mê đắm hòa quyện vào linh khí thiên địa.',
+        '• Tựa như cánh hoa rung rinh trong cơn mưa xuân, ' + ten + ' dịu dàng hòa nhịp cùng bạn. Âm dương giao hòa viên mãn, hơi thở quyện chặt vào nhau suốt canh thâu.'
+      )
+    };
+    var nhom = KHO[tt] || KHO.trong_nghia;
+    var ds = nhom[loai] || nhom.tam_su;
+    return ds[Math.floor(Math.random() * ds.length)];
   }
     function registerGiaTocActions(mod) {
         mod.addAction('gt_phu_de', function (ctx, p) {
@@ -1922,10 +2007,11 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
         npc.danhPhan = laChinh ? 'dao_lu' : 'concubine'; npc._vaiVeHauCung = laChinh ? 'chinh_that' : 'the_thiep'; npc.haoCam = Math.max(85, npc.haoCam || 0);
         if (laChinh) { Object.keys(run.npc).forEach(function (k) { if (k !== p.npcKey && run.npc[k] && run.npc[k]._vaiVeHauCung === 'chinh_that') { run.npc[k]._vaiVeHauCung = 'the_thiep'; run.npc[k].danhPhan = 'concubine'; } }); run.mainConsort = p.npcKey; }
         toast((laChinh ? '👑 Đã lập ' : '🌸 Đã nạp ') + npc.ten + ' vào hậu cung!');
-      } else if (p.act === 'tam_su' && run.npc[p.npcKey]) {
+            } else if (p.act === 'tam_su' && run.npc[p.npcKey]) {
         var dl = run.npc[p.npcKey]; dl.haoCam = Math.min(100, (dl.haoCam || 0) + 5); nv.tuVi = (Number(nv.tuVi) || 0) + 1;
         run.nam = (Number(run.nam) || 1000) + (1 / 12); if (typeof nv.tuoi === 'number') nv.tuoi += (1 / 12);
-        toast('💬 ' + dl.ten + ': Đối ẩm luận đạo (+5 ♥, +1 Tu vi · Qua 1 tháng)');
+        var cauTs = taoLoiThoaiSongTu(dl, 'tam_su');
+        moNgocGianTruyenAm('ĐỐI ẨM LUẬN ĐẠO · TÌNH Ý TRIỀN MIÊN', new Array(cauTs, '✦ Kết quả: Thiện cảm cùng ' + dl.ten + ' tăng +5 ♥, Tu vi +1 (Thời gian trôi qua 1 tháng).'), false);
       } else if (p.act === 'ho_phap') {
         d.guardianPartner = p.npcKey || null; var gNpc = p.npcKey && run.npc[p.npcKey];
         toast(gNpc ? ('🛡 ' + gNpc.ten + ' nhận lệnh hộ đạo (+10% đột phá)!') : 'Đã thu hồi lệnh hộ đạo.');
@@ -1971,23 +2057,26 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
       var dangChua = Array.isArray(run.family.pending) && run.family.pending.some(function (x) { return x && x.partner === p.daoLuKey; });
       if (dangChua) { toast('🤰 Đạo lữ ' + dl.ten + ' đang hoài thai, chưa thể cầu tự thêm!'); return 'khong_tick'; }
       if (d.lastCauTuYear[p.daoLuKey] === namNow) { toast('⏳ Năm nay đã song tu cầu tự cùng ' + dl.ten + ' rồi (1 lần/năm)!'); return 'khong_tick'; }
-      d.lastCauTuYear[p.daoLuKey] = namNow;
-      if (Math.random() * 100 >= (Number(CFG.tyLeCauTu) || 100)) { toast('🌸 Song tu hòa hợp nhưng duyên con cái chưa tới, đợi năm sau!'); return 'khong_tick'; }
-            var dongGioi = dl.gioiTinh === nv.gioiTinh;
+            d.lastCauTuYear[p.daoLuKey] = namNow;
+      var loiMoDau = taoLoiThoaiSongTu(dl, 'cau_tu');
+      if (Math.random() * 100 >= (Number(CFG.tyLeCauTu) || 100)) {
+        moNgocGianTruyenAm('SONG TU CẦU TỰ · ÂM DƯƠNG GIAO HÒA', new Array(loiMoDau, '🌸 Dư âm: Đêm xuân triền miên, linh lực đôi bên đều tinh tiến, nhưng duyên con cái năm nay vẫn chưa tới, hãy đợi sang năm.'), false);
+        return 'khong_tick';
+      }
+      var dongGioi = dl.gioiTinh === nv.gioiTinh;
       if (nv.gioiTinh === 'nu' || dongGioi) {
         if (d.thaiKy) { toast('🤰 Đạo hữu đang trong thai kỳ, hãy tĩnh dưỡng trước!'); return 'khong_tick'; }
         var qua = tangQuaThaiKy(ctx, run, dl, 'dau');
         d.thaiKy = { chaId: p.daoLuKey, tenCha: dl.ten || 'Đạo lữ', thang: 1, laDaoThai: dongGioi };
         run.family.pending.push({ partner: p.daoLuKey, due: Number(run.nam || 1000) + (9.5 / 12) });
         var loiThai = dongGioi ? (nv.gioiTinh === 'nu' ? '✨ Tạo Liên Thai viên mãn! Đã kết thai (1/10 tháng)' : '✨ Ngưng Tụ Đạo Thai thành công! Đã kết thai (1/10 tháng)') : '🤰 Tin vui! Đã hoài thai (1/10 tháng)';
-        toast(loiThai + ' · Nhận ' + qua + '!');
+        moNgocGianTruyenAm('SONG TU VIÊN MÃN · KẾT TỤ HUYẾT MẠCH', new Array(loiMoDau, '✦ ' + loiThai + ' cùng ' + dl.ten + ' · Nhận lễ vật dưỡng thai: ' + qua + '!'), false);
       } else {
         run.family.pending.push({ partner: p.daoLuKey, due: Number(run.nam || 1000) + (9.5 / 12) });
-        toast('🤰 Tin vui! Đạo lữ ' + dl.ten + ' đã đậu thai!');
+        moNgocGianTruyenAm('SONG TU VIÊN MÃN · TIN VUI GIÁNG THẾ', new Array(loiMoDau, '🤰 Tin vui! Sau đêm âm dương giao hòa, đạo lữ ' + dl.ten + ' đã mang trong mình giọt máu của bạn!'), false);
       }
       return 'khong_tick';
     });
-
         mod.addAction('gt_gia_pha', function (ctx, p) {
       var run = ctx.run, nv = run && run.nhanVat, d = getData(run); if (!nv) return 'khong_tick';
       if (p.act === 'toggle_auto') { d.tuDongSinh = !d.tuDongSinh; toast(d.tuDongSinh ? '✔ Đã bật Tự Sinh Hậu Duệ' : '✖ Đã tắt Tự Sinh Hậu Duệ'); }
@@ -2560,37 +2649,84 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
     ov.onclick = function (e) { if (e.target === ov) ov.remove(); };
     dlg.append(row, act); ov.append(dlg); document.body.appendChild(ov);
   }
-    function renderNangPhamPhapKhiBox(body, run, snN, redraw) {
+      function laPhapKhiGocNangPham(it) {
+    if (!it || it.loai !== 'phap_khi' || !it.gia || it.thuoc) return false;
+    var id = String(it.id || '');
+    if (/(doc_hanh|thien_dao|td_|dh_|lh_|kd_|mod_)/i.test(id)) return false;
+    var tgs = Array.isArray(it.tag) ? it.tag : new Array();
+    if (tgs.indexOf('noi_bo') !== -1 || tgs.indexOf('rieng_bi_canh') !== -1) return false;
+    return true;
+  }
+  function taoCtxGiaLapNpcKhi(ctx, npc, stNghe) {
+    var nvGoc = ctx.run && ctx.run.nhanVat;
+    var bac = Math.max(0, Number(stNghe && stNghe.bac) || 0);
+    var ins = (stNghe && Array.isArray(stNghe.insights)) ? stNghe.insights.slice() : new Array();
+    var nvAo = Object.assign({}, nvGoc, {
+      canhGioi: Math.max(0, Number(npc && npc.canhGioi) || 0),
+      thuongThe: 0,
+      congHien: 999999,
+      nghe: Object.assign({}, (nvGoc && nvGoc.nghe) || {}, {
+        luyen_bao: { bac: bac, kinhNghiem: Number(stNghe && stNghe.kinhNghiem) || 0, insights: ins }
+      })
+    });
+    var runAo = Object.assign({}, ctx.run, { nhanVat: nvAo });
+    return Object.assign({}, ctx, { run: runAo });
+  }
+  function renderNangPhamPhapKhiBox(body, run, snN, redraw) {
     var upMod = TT.core && TT.core['progress/item_upgrade'], ctx = safe(function () { return TT.game.readCtx(); }, null), itM = TT.content && TT.content.items;
     if (!upMod || !ctx || !itM || typeof upMod.upgradeTargets !== 'function') return;
-    var targets = safe(function () { return upMod.upgradeTargets(ctx); }, new Array()).filter(function (t) { return t && t.kind === 'gear'; });
+    var targets = safe(function () { return upMod.upgradeTargets(ctx); }, new Array()).filter(function (t) {
+      return t && t.kind === 'gear' && laPhapKhiGocNangPham(itM.get(t.id));
+    });
+        var npcs = run.npc || {};
+    var dsThoKc = Object.keys(snN.phanCong).filter(function (k) {
+      return snN.phanCong[k] === 'khi_cac' && npcs[k] && npcs[k].song !== false && !npcs[k].daChet;
+    });
     var box = el('div', 'padding:7px 8px;background:#f5f0ff;border:1.5px solid #7c3aed;border-left:4px solid #5b21b6;border-radius:6px;display:grid;gap:5px;font-size:11px;');
-    box.append(el('div', 'font-weight:700;color:#5b21b6;', '🔨 Nâng Phẩm Chất Pháp Khí (Khí Các Gia Tộc · Cấp ' + (snN.coSo.khi_cac || 1) + ')'));
-    if (!targets.length) { box.append(el('div', 'color:#6b5a45;font-size:10.5px;', '• Túi đồ/Trang bị hiện chưa có Pháp Khí nào có thể nâng phẩm chất (Hạ → Trung → Thượng).')); body.append(box); return; }
+    box.append(el('div', 'font-weight:700;color:#5b21b6;', '🔨 Nâng Phẩm Pháp Khí Gốc (Khí Các · Cấp ' + (snN.coSo.khi_cac || 1) + ' · ' + dsThoKc.length + ' thợ)'));
+    if (!targets.length) { box.append(el('div', 'color:#6b5a45;font-size:10.5px;', '• Túi đồ/Trang bị hiện chưa có Pháp Khí gốc nào có thể nâng phẩm (Hạ → Trung → Thượng).')); body.append(box); return; }
+    if (!dsThoKc.length) { box.append(el('div', 'color:#b91c1c;font-size:10.5px;', '🔒 Chưa có nhân công đứng ở Khí Các! Hãy vào [🏭 Bách Nghệ] phân công đệ tử vào Khí Các trước.')); body.append(box); return; }
     var selPk = el('select', 'width:100%;padding:5px;border:1px solid #7c3aed;border-radius:4px;background:#fffaf0;font-size:11px;');
-    targets.forEach(function (t) { var df = itM.get(t.id), o = el('option', '', '⚔ ' + ((df && df.ten) || t.id) + ' (Phẩm ' + ((df && df.pham_cap) || 1) + (t.place === 'equip' ? ' · Đang đeo' : '') + ')'); o.value = t.id; selPk.append(o); });
+    targets.forEach(function (t) {
+      var df = itM.get(t.id), stp = upMod.nextStep ? upMod.nextStep(df) : null;
+      var hangTxt = stp && stp.to === 'high' ? 'Trung→Thượng' : 'Hạ→Trung';
+      var o = el('option', '', '⚔ ' + ((df && df.ten) || t.id) + ' (P' + ((df && df.pham_cap) || 1) + ' · ' + hangTxt + (t.place === 'equip' ? ' · Đang đeo' : '') + ')');
+      o.value = t.id; selPk.append(o);
+    });
     if (CFG.upPkSel && targets.some(function (t) { return t.id === CFG.upPkSel; })) selPk.value = CFG.upPkSel;
+    var selTho = el('select', 'width:100%;padding:5px;border:1px solid #5b21b6;border-radius:4px;background:#fffaf0;font-size:11px;');
+    dsThoKc.forEach(function (nid) {
+      var n = npcs[nid], stN = (snN.ngheNpc[nid] && snN.ngheNpc[nid].khi_cac) || { bac: 0 };
+      var o = el('option', '', '👷 Thợ Khí Các: ' + n.ten + ' (CG' + (n.canhGioi || 0) + ' · Bậc ' + (stN.bac || 0) + ')');
+      o.value = nid; selTho.append(o);
+    });
+    if (CFG.upThoSel && dsThoKc.indexOf(CFG.upThoSel) !== -1) selTho.value = CFG.upThoSel;
     var infoDiv = el('div', 'display:grid;gap:4px;');
-    var veUp = function () {
-      infoDiv.innerHTML = ''; CFG.upPkSel = selPk.value; saveCfg();
+        var veUp = function () {
+      infoDiv.innerHTML = ''; CFG.upPkSel = selPk.value; CFG.upThoSel = selTho.value; saveCfg();
+      var nid = selTho.value, npc = npcs[nid];
+      if (!snN.ngheNpc[nid]) snN.ngheNpc[nid] = {};
+      if (!snN.ngheNpc[nid].khi_cac) snN.ngheNpc[nid].khi_cac = { bac: (npc && npc.canhGioi >= 2) ? 1 : 0, kinhNghiem: 0, insights: new Array(), daHoc: new Array() };
+      var stN = snN.ngheNpc[nid].khi_cac, ctxNpc = taoCtxGiaLapNpcKhi(ctx, npc, stN);
       var capKc = snN.coSo.khi_cac || 1, venue = { ten: 'Khí Các Gia Tộc', diem: 15 + capKc * 10, lo: Math.min(6, capKc + 1), congHien: 0, nghe: new Array('luyen_bao'), sheltered: true };
-      var mats = typeof upMod.upgradeMaterials === 'function' ? safe(function () { return upMod.upgradeMaterials(ctx, selPk.value).filter(function (m) { return !m.reason; }); }, new Array()) : new Array();
-      var mPick = mats[0] ? mats[0].id : void 0;
-      var pv = typeof upMod.previewUpgrade === 'function' ? safe(function () { return upMod.previewUpgrade(ctx, { item: selPk.value, way: 'self', material: mPick }, venue); }, null) : null;
-      if (!pv) return;
-      var lblTo = pv.to === 'high' ? 'Thượng Phẩm' : 'Trung Phẩm', tyLe = Math.min(100, Math.round(((pv.rate || 1) + (capKc - 1) * 0.05) * 100));
-      var matTen = mPick ? ((itM.get(mPick) && itM.get(mPick).ten) || mPick) : 'Chưa có liệu hợp phẩm';
-      infoDiv.append(el('div', 'color:#2b241d;', '• Mục tiêu: Lên <b>' + lblTo + '</b> · Tỷ lệ: <b>' + tyLe + '%</b> · Phí: <b>' + num(pv.rent || 0) + ' LT</b> · Liệu: <b>' + matTen + '</b>'));
-      if (pv.block) infoDiv.append(el('div', 'color:#dc2626;font-weight:700;', '🔒 ' + pv.block));
-      infoDiv.append(btn(pv.block ? '🔒 Chưa Đủ Điều Kiện Nâng Phẩm' : ('🔨 Tiến Hành Nâng Phẩm (' + num(pv.rent || 0) + ' LT)'), function () {
-        var res = safe(function () { return upMod.runUpgrade(ctx, { item: selPk.value, way: 'self', material: mPick }, venue); }, null);
-        if (res && res.success) toast('✨ Nâng phẩm chất Pháp Khí thành công!');
-        else if (res) toast('💨 Nâng phẩm thất bại, nguyên liệu đã tiêu hao!');
-        if (TT.game && TT.game.saveNow) safe(function () { TT.game.saveNow(run); });
+      var pv0 = safe(function () { return upMod.previewUpgrade(ctxNpc, { item: selPk.value, way: 'self', put: {} }, venue); }, null);
+      if (!pv0) { infoDiv.append(el('div', 'color:#dc2626;', '🔒 Món đồ này không tương thích hệ thống nâng phẩm gốc.')); return; }
+      var putMap = (typeof upMod.pickMaterials === 'function' ? safe(function () { return upMod.pickMaterials(ctxNpc, selPk.value, pv0.need); }, null) : null) || {};
+      var pv = safe(function () { return upMod.previewUpgrade(ctxNpc, { item: selPk.value, way: 'self', put: putMap }, venue); }, pv0);
+      var lblTo = pv.to === 'high' ? 'Thượng Phẩm' : 'Trung Phẩm', tyLe = Math.min(100, Math.round((pv.rate || 1) * 100));
+      var matList = Object.keys(putMap).map(function (k) { return ((itM.get(k) && itM.get(k).ten) || k) + ' ×' + putMap[k]; });
+      var matTxt = matList.length ? matList.join(', ') : ('Thiếu nguyên liệu hợp phẩm (cần trị giá ' + num(pv.need || 0) + ')');
+      infoDiv.append(
+        el('div', 'color:#2b241d;', '• Mục tiêu: Lên <b>' + lblTo + '</b> · Tỷ lệ: <b>' + tyLe + '%</b> · Phí lò: <b>' + num(pv.rent || 0) + ' LT</b>'),
+        el('div', 'color:#4a3f32;font-size:10.5px;', '• Liệu túi đồ tự chọn: <b>' + matTxt + '</b>')
+      );
+      if (pv.block) infoDiv.append(el('div', 'color:#dc2626;font-weight:700;', '🔒 ' + pv.block.replace(/^Ngươi/, npc.ten)));
+      infoDiv.append(btn(pv.block ? '🔒 Chưa Đủ Điều Kiện Gốc' : ('🔨 Giao ' + npc.ten + ' Nâng Phẩm'), function () {
+        TT.game.modAction(MOD_ID, 'bk_nang_pham_npc', { itemId: selPk.value, npcKey: nid, put: putMap });
         redraw();
       }, !pv.block, Boolean(pv.block)));
     };
-    selPk.onchange = veUp; box.append(selPk, infoDiv); veUp(); body.append(box);
+    selPk.onchange = veUp; selTho.onchange = veUp; box.append(selPk, selTho, infoDiv); veUp(); body.append(box);
   }
   function renderSanNghiepSub(body, run, redraw) {
     var d = getData(run), sn = initSanNghiep(d), bkSn = initBaoKho(d), npcs = run.npc || {};
