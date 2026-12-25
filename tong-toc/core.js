@@ -6,7 +6,7 @@
   var TT = null, MOD = null, WIN = null, FAB = null;
   var lastValidRunSnapshot = null, lastSnapshotNam = -1;
             var MOD_ID = 'thien_dao_tong_toc';
-  var MOD_VER = '4.6.3';
+  var MOD_VER = '4.6.4';
   function layTatCaLinhDienGoc(run) {
     var out = new Array(), seen = new Set();
     Object.keys((run && run.noiChon) || {}).forEach(function (sl) {
@@ -3109,21 +3109,25 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
       });
       body.append(bCn);
     }
-    var vwM = TT.core && TT.core['admin/view'];
+        var vwM = TT.core && TT.core['admin/view'], wksM = TT.core && TT.core['admin/works'];
     var wList = (vwM && vwM.workViews) ? safe(function () { return vwM.workViews(ctx, fac.id, fac.adm); }, new Array()) : new Array();
     if (Array.isArray(wList) && wList.length) {
       var bWk = el('div', 'padding:7px;background:#f5f0ff;border:1px solid #7c3aed;border-radius:6px;display:grid;gap:4px;font-size:11px;');
       bWk.append(el('div', 'font-weight:700;color:#5b21b6;', '🏗 Công Trình Tông Môn (' + wList.length + '):'));
       wList.forEach(function (w) {
         var isMax = w.level >= w.max, bdg = w.building ? ('Đang dựng C' + w.building.level) : ('Cấp ' + w.level + '/' + w.max);
-        var lblB = w.building ? '⏳ Đang xây' : (isMax ? '👑 Tối Đa' : (w.block ? ('🔒 ' + w.block) : ('⬆ ' + num(w.cost || 0) + ' LT · ' + (w.years || 1) + 'n')));
+        var lblB = w.building ? ('⏳ Xong năm ' + Math.ceil(w.building.doneYear || 0)) : (isMax ? '👑 Tối Đa' : (w.block ? ('🔒 ' + w.block) : ('⬆ ' + num(w.cost || 0) + ' LT · ' + (w.years || 1) + 'n')));
         var disB = Boolean(w.building || isMax || w.block);
         var rowW = el('div', 'display:flex;justify-content:space-between;align-items:center;gap:4px;padding:4px 6px;background:#fffaf0;border-radius:4px;');
         rowW.append(el('span', 'font-weight:700;', (w.name || w.id) + ' (' + bdg + ')'), btn(lblB, function () {
-          var cNow = safe(function () { return TT.game.readCtx(); }, ctx);
-          var errW = actM.doBuild ? safe(function () { return actM.doBuild(cNow, w.id, false); }, 'Lỗi') : '';
-          if (errW && typeof errW === 'string') toast('🔒 ' + errW); else { dongBoMoi(); toast('🏗 Đã khởi công nâng cấp ' + (w.name || w.id) + '!'); }
-          redraw();
+          var cLive = safe(function () { return TT.game.readCtx({ live: true }); }, null), admL = cLive && cLive.run && cLive.run.admin && cLive.run.admin[fac.id];
+          if (!admL || !wksM || typeof wksM.startBuild !== 'function') return toast('🔒 Không truy cập được dữ liệu công trình!');
+          var errW = safe(function () { return wksM.startBuild(cLive, fac.id, admL, w.id, Number(cLive.run.nam || 1000)); }, 'Lỗi khởi công');
+          if (errW && typeof errW === 'string') return toast('🔒 ' + errW);
+          admL.nganKho = admL.treasury; dongBoTenTongMonBanDo(cLive.run);
+          if (TT.game && TT.game.store && TT.game.store.setState) safe(function () { TT.game.store.setState(function (p) { return Object.assign({}, p, { run: cLive.run }); }); });
+          if (TT.game && typeof TT.game.saveNow === 'function') safe(function () { TT.game.saveNow(cLive.run); });
+          toast('🏗 Đã khởi công nâng cấp ' + (w.name || w.id) + '!'); redraw();
         }, !disB, disB));
         bWk.append(rowW);
       });
