@@ -1998,7 +1998,9 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
       dsDoi.forEach(function (it) {
         if (Math.random() > 0.72) return;
         var n = it.npc, cg = Math.max(0, Number(n.canhGioi || 0)), tcg = Number(n.tieuCanhGioi || 0);
-        var canChua = (Number(n.thuongThe) || 0) > 0, canTam = (Number(n.tamMa) || 0) >= 8, canDp = tcg >= 2 || (Number(n.tuVi) || 0) >= 80 * (cg + 1);
+                var THO_M = (new Array(88, 145, 260, 520, 1000, 2000, 4000, 8000))[Math.min(7, cg)] || 88;
+        var tuoiN = tinhTuoiNpc(run, n), maxThoN = Number(n.thoNguyen) || THO_M, canTho = tuoiN >= maxThoN * 0.75;
+        var canChua = (Number(n.thuongThe) || 0) > 0, canTam = (Number(n.tamMa) || 0) >= 3, canDp = tcg >= 2 && cg < 6;
         var heNpc = (n.spiritRoot && n.spiritRoot.he) || (n.linhCan && n.linhCan.he) || new Array();
         var tcObj = (n.constitution || n.theChat) && tcM ? tcM.get(n.constitution || n.theChat) : null;
         var heTc = (tcObj && tcObj.huyet_mach && tcObj.huyet_mach.uy_luc_he) ? Object.keys(tcObj.huyet_mach.uy_luc_he) : new Array();
@@ -2007,12 +2009,9 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
           var pm = Number(df.pham_cap || df.pham) || 1, heIt = Array.isArray(df.he) ? df.he : String(df.he || 'vo_sac').split('|');
           var khopLc = heIt.some(function (h) { return heNpc.indexOf(h) !== -1; }), khopTc = heIt.some(function (h) { return heTc.indexOf(h) !== -1; });
           var sc = pm * 14 + (khopLc ? 45 : 0) + (khopTc ? 35 : 0) + (heIt.indexOf('vo_sac') !== -1 ? 15 : 0);
-          if (soTr.power && df.loai === 'phap_khi') sc += 15;
-          if (soTr.spirit && df.loai === 'cong_phap') sc += 15;
-          return sc;
+          if (soTr.power && df.loai === 'phap_khi') sc += 15; if (soTr.spirit && df.loai === 'cong_phap') sc += 15; return sc;
         };
-        var cpCur = Array.isArray(n.congPhap) ? n.congPhap.slice() : new Array();
-        var bagKeys = Object.keys(n.bag || {}).filter(function (k) { return (n.bag[k] || 0) > 0; });
+        var cpCur = Array.isArray(n.congPhap) ? n.congPhap.slice() : new Array(), bagKeys = Object.keys(n.bag || {}).filter(function (k) { return (n.bag[k] || 0) > 0; });
         var pkCur = bagKeys.filter(function (k) { var x = itM.get(k); return x && x.loai === 'phap_khi'; });
         var daCo = new Set(cpCur.concat(bagKeys, Array.isArray(n.stash) ? n.stash.map(function (x) { return x && x.id; }) : new Array()));
         var minCp = cpCur.map(function (k) { var x = itM.get(k); return x ? { id: k, sc: chamDo(x) } : null; }).filter(Boolean).sort(function (a, b) { return a.sc - b.sc; })[0];
@@ -2026,10 +2025,10 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
           if (df.loai === 'cong_phap') { if (cpCur.length >= 4 && (!minCp || sc <= minCp.sc + 10)) return; if (cpCur.length >= 4 && minCp) rep = minCp.id; sc += 30; }
           else if (df.loai === 'phap_khi') { if (pkCur.length >= 2 && (!minPk || sc <= minPk.sc + 10)) return; if (pkCur.length >= 2 && minPk) rep = minPk.id; sc += 25; }
           else {
-            if (canChua && dung.some(function (x) { return x && (x.heal || x.heal_breakthrough_scar); })) sc += 140;
-            else if (canTam && dung.some(function (x) { return x && Number(x.tam_ma) < 0; })) sc += 115;
-            else if (canDp && (dp.ti_le || dp.pham || dung.some(function (x) { return x && x.pha_binh_canh && (Number(x.pha_binh_canh.canh_gioi) || 1) <= cg + 1; }))) sc += 105;
-            else sc += 20;
+            var coHeal = dung.some(function (x) { return x && (x.heal || x.heal_breakthrough_scar); }), coTam = dung.some(function (x) { return x && Number(x.tam_ma) < 0; }), coTho = dung.some(function (x) { return x && Number(x.tho_nguyen) > 0; });
+            var coDp = (dp.canh_gioi === cg + 1 || (!dp.canh_gioi && (dp.ti_le || dp.pham) && (!dp.canh_gioi_toi_da || cg + 1 <= dp.canh_gioi_toi_da)) || dung.some(function (x) { return x && x.pha_binh_canh && Number(x.pha_binh_canh.canh_gioi) === cg; }));
+            var coTv = dung.some(function (x) { return x && (Number(x.tu_vi) > 0 || (x.tu_luyen && x.tu_luyen.he_so) || x.stat || x.unlock_cell || x.recolor_cell || x.heal_cell || x.duong_pham); });
+            if (canChua && coHeal) sc += 150; else if (canTho && coTho) sc += 140; else if (canTam && coTam) sc += 125; else if (canDp && coDp) sc += 115; else if (!canDp && coTv) sc += 80; else return;
           }
           if (sc > best) { best = sc; pick = iid; replaceId = rep; }
         });
@@ -2037,30 +2036,27 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
         var df = itM.get(pick), phiCh = (df.pham_cap || 1) * 35, phiLt = df.gia || 50, lyDo = '';
         if (n._mienCongHienUntil && nam <= n._mienCongHienUntil) lyDo = 'dùng đặc quyền Top Đại Hội miễn phí đổi';
         else if ((bk.congHien[it.key] || 0) >= phiCh) { bk.congHien[it.key] -= phiCh; lyDo = 'dùng ' + phiCh + ' CH đổi'; }
-        else if ((n.linhThach || 0) >= phiLt) { n.linhThach -= phiLt; bk.lt += phiLt; lyDo = 'nộp ' + phiLt + ' LT đổi'; }
-        else return;
+        else if ((n.linhThach || 0) >= phiLt) { n.linhThach -= phiLt; bk.lt += phiLt; lyDo = 'nộp ' + phiLt + ' LT đổi'; } else return;
         bk.items[pick]--; if (bk.items[pick] <= 0) { delete bk.items[pick]; delete bk.itemYears[pick]; }
-        if (replaceId) {
-          if (Array.isArray(n.congPhap)) n.congPhap = n.congPhap.filter(function (x) { return x !== replaceId; });
-          if (Array.isArray(n.stash)) n.stash = n.stash.filter(function (x) { return !x || x.id !== replaceId; });
-          if (n.bag && n.bag[replaceId]) { n.bag[replaceId]--; if (n.bag[replaceId] <= 0) delete n.bag[replaceId]; }
-          bk.items[replaceId] = (bk.items[replaceId] || 0) + 1;
-        }
-        var dungP = Array.isArray(df.dung) ? df.dung : new Array(), pmP = Number(df.pham_cap || df.pham) || 1;
+        if (replaceId) { if (Array.isArray(n.congPhap)) n.congPhap = n.congPhap.filter(function (x) { return x !== replaceId; }); if (Array.isArray(n.stash)) n.stash = n.stash.filter(function (x) { return !x || x.id !== replaceId; }); if (n.bag && n.bag[replaceId]) { n.bag[replaceId]--; if (n.bag[replaceId] <= 0) delete n.bag[replaceId]; } bk.items[replaceId] = (bk.items[replaceId] || 0) + 1; }
+        var dungP = Array.isArray(df.dung) ? df.dung : new Array(), dpP = df.dot_pha || {}, pmP = Number(df.pham_cap || df.pham) || 1;
         if (df.loai === 'dan_duoc' || (df.loai === 'linh_duoc' && dungP.length)) {
-          var tvAdd = pmP * 220, dotPhaOk = false;
+          var tvAdd = 0, dotPhaOk = false, tacDung = new Array();
           dungP.forEach(function (ef) {
             if (!ef) return;
-            if (ef.heal || ef.heal_breakthrough_scar) n.thuongThe = 0;
-            if (typeof ef.tam_ma === 'number') n.tamMa = Math.max(0, (Number(n.tamMa) || 0) + ef.tam_ma * 4);
-            if (typeof ef.tu_vi === 'number') tvAdd += ef.tu_vi * 180 * (cg + 1);
-            if (ef.tu_luyen && ef.tu_luyen.he_so) tvAdd += Math.round(250 * pmP * Number(ef.tu_luyen.he_so));
-            if (ef.pha_binh_canh && tcg >= 2 && Math.random() < Math.min(0.9, 0.45 + Number(ef.pha_binh_canh.phan || 0.3))) dotPhaOk = true;
+            if (ef.heal || ef.heal_breakthrough_scar) { n.thuongThe = Math.max(0, (Number(n.thuongThe) || 0) - (Number(ef.heal) || 1)); tacDung.push('chữa thương'); }
+            if (typeof ef.tam_ma === 'number') { n.tamMa = Math.max(0, (Number(n.tamMa) || 0) + ef.tam_ma * 2); if (ef.tam_ma < 0) tacDung.push('trừ tâm ma'); }
+            if (typeof ef.tho_nguyen === 'number' && ef.tho_nguyen > 0) { n.thoNguyen = maxThoN + ef.tho_nguyen; tacDung.push('+' + ef.tho_nguyen + ' năm thọ'); }
+            if (typeof ef.tu_vi === 'number' && ef.tu_vi > 0) tvAdd += ef.tu_vi * 50 * (cg + 1);
+            if (ef.tu_luyen && ef.tu_luyen.he_so) tvAdd += Math.round(70 * pmP * Number(ef.tu_luyen.he_so));
+            if (ef.stat && ef.stat.can_cot) { if (!n.chiSo) n.chiSo = {}; n.chiSo.can_cot = (Number(n.chiSo.can_cot) || 10) + Number(ef.stat.can_cot); tacDung.push('tẩy tủy +' + ef.stat.can_cot + ' căn cốt'); }
+            if (ef.unlock_cell || ef.recolor_cell || ef.heal_cell || ef.duong_pham) tacDung.push('ôn dưỡng kinh mạch');
+            if (ef.pha_binh_canh && tcg >= 2 && Math.random() < Math.min(0.85, 0.35 + Number(ef.pha_binh_canh.phan || 0.3))) dotPhaOk = true;
           });
-          if (dotPhaOk) { n.canhGioi = cg + 1; n.tieuCanhGioi = 0; }
-          n.tuVi = (Number(n.tuVi) || 0) + tvAdd;
-          var oldDf = replaceId && itM.get(replaceId);
-          bk.logs.unshift('Năm ' + nam + ': 💊 ' + n.ten + ' ' + lyDo + ' & uống ngay [' + df.ten + '] (+' + num(tvAdd) + ' Tu vi' + (dotPhaOk ? ', ĐỘT PHÁ ' + tenCanhGioi(n.canhGioi, 0) : '') + ').');
+          if (!dotPhaOk && tcg >= 2 && (dpP.ti_le || dpP.pham) && Math.random() < Math.min(0.85, 0.4 + Number(dpP.ti_le || 0.1))) dotPhaOk = true;
+          if (dotPhaOk) { n.canhGioi = cg + 1; n.tieuCanhGioi = 0; tacDung.push('ĐỘT PHÁ ' + tenCanhGioi(n.canhGioi, 0)); }
+          if (tvAdd > 0) { n.tuVi = (Number(n.tuVi) || 0) + tvAdd; tacDung.unshift('+' + num(tvAdd) + ' Tu vi'); }
+          bk.logs.unshift('Năm ' + nam + ': 💊 ' + n.ten + ' ' + lyDo + ' & uống [' + df.ten + '] (' + (tacDung.join(', ') || 'bồi bổ') + ').');
         } else {
           if (!Array.isArray(n.stash)) n.stash = new Array();
           n.stash.push({ id: pick });
