@@ -8,8 +8,8 @@
   window.__TD_TONG_TOC_CORE_LOADED = true;
   var TT = null, MOD = null, WIN = null, FAB = null;
   var lastValidRunSnapshot = null, lastSnapshotNam = -1;
-    var MOD_ID = 'thien_dao_tong_toc';
-  var MOD_VER = '5.4';
+      var MOD_ID = 'thien_dao_tong_toc';
+  var MOD_VER = '5.5';
   function layTatCaLinhDienGoc(run) {
     var out = new Array(), seen = new Set();
     Object.keys((run && run.noiChon) || {}).forEach(function (sl) {
@@ -2415,12 +2415,36 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
       return 'khong_tick';
     });
     _tdExt.taoConChuanLoi = taoConChuanLoi;
+        function dongBoLinhCanNpc(n) {
+      if (!n || typeof n !== 'object') return;
+      if ((!n.spiritRoot || !n.spiritRoot.pham) && n.linhCan && n.linhCan.pham) n.spiritRoot = { pham: n.linhCan.pham, he: Array.isArray(n.linhCan.he) ? n.linhCan.he.slice() : new Array('kim') };
+      if ((!n.linhCan || !n.linhCan.pham) && n.spiritRoot && n.spiritRoot.pham) n.linhCan = { pham: n.spiritRoot.pham, he: Array.isArray(n.spiritRoot.he) ? n.spiritRoot.he.slice() : new Array('kim') };
+    }
     function taoConChuanLoi(ctx, r, boId, meId, namSinh, doi) {
       return safe(function () {
         var fam = TT.core && TT.core['character/family'], rngMod = TT.core && TT.core['kernel/rng'];
         if (!fam || typeof fam.createChild !== 'function') return '';
+        var bo = boId === 'player' ? r.nhanVat : (r.npc && r.npc[boId]), me = meId === 'player' ? r.nhanVat : (r.npc && r.npc[meId]);
+        dongBoLinhCanNpc(bo); dongBoLinhCanNpc(me);
         var rng = rngMod ? rngMod.Rng.fromSeed(String(r.seed || '') + '|kid|' + boId + '|' + meId + '|' + namSinh + '|' + Math.random()) : { pick: function (a) { return a[Math.floor(Math.random() * a.length)]; }, next: Math.random, chance: function (p) { return Math.random() < p; } };
-        return fam.createChild(ctx, { father: boId, mother: meId, year: namSinh, generation: doi || 1, rng: rng }) || '';
+        var cid = fam.createChild(ctx, { father: boId, mother: meId, year: namSinh, generation: doi || 1, rng: rng }) || '';
+        var con = cid && r.npc && r.npc[cid];
+        if (con && (!con.spiritRoot || con.spiritRoot.pham === 'vo')) {
+          var bac = new Array('tap', 'ngu_hanh', 'tam', 'song', 'bien_di', 'thien', 'hon_don');
+          var r1 = bo && bo.spiritRoot && bo.spiritRoot.pham !== 'vo' ? bo.spiritRoot : null;
+          var r2 = me && me.spiritRoot && me.spiritRoot.pham !== 'vo' ? me.spiritRoot : null;
+          var goc = (r1 && r2) ? (bac.indexOf(r1.pham) >= bac.indexOf(r2.pham) ? r1 : r2) : (r1 || r2);
+          if (goc && Math.random() < 0.88) {
+            var idx = Math.max(0, bac.indexOf(goc.pham)), rl = Math.random() * 100;
+            var nIdx = rl < 8 ? Math.max(0, idx - 1) : (rl < 63 ? idx : (rl < 88 ? Math.min(bac.length - 1, idx + 1) : Math.min(bac.length - 1, idx + 2)));
+            var heGoc = (Array.isArray(goc.he) && goc.he.length) ? goc.he : new Array('kim');
+            con.spiritRoot = { pham: bac[nIdx], he: new Array(heGoc[Math.floor(Math.random() * heGoc.length)]) };
+            con.linhCan = { pham: con.spiritRoot.pham, he: con.spiritRoot.he.slice() };
+            con.phamChat = nIdx >= 5 ? 'thien_tai' : (nIdx >= 3 ? 'tot' : 'kha');
+          }
+        }
+        if (con) dongBoLinhCanNpc(con);
+        return cid;
       }, '');
     }
         mod.addAction('gt_phan_toc', function (ctx, p) {
@@ -2681,17 +2705,30 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
       var tuoi = typeof n.namSinh === 'number' ? (namNay - n.namSinh) : Number(n.tuoi || 0), maxThoN = THO_CG[Math.min(7, Math.max(0, Number(n.canhGioi) || 0))] || 88;
       var spCur = timVoChong(id, n);
       if (tuoi >= 18 && !spCur && Math.random() < 0.65) {
-        var spId = ids.find(function (oid) {
+                var ungVien = ids.filter(function (oid) {
           var o = npcs[oid];
           if (oid === id || !o || o.song === false || o.daChet || o.gioiTinh === n.gioiTinh || timVoChong(oid, o)) return false;
           if (new Array('dao_lu', 'concubine', 'con', 'con_cai', 'chau', 'hau_due', 'cha_me', 'truong_boi', 'ke_thu').indexOf(o.danhPhan) !== -1) return false;
           return Math.abs((Number(o.canhGioi) || 0) - (Number(n.canhGioi) || 0)) <= 2;
         });
+        ungVien.sort(function (a, b) {
+          var oA = npcs[a], oB = npcs[b];
+          var lcA = ((oA.spiritRoot && oA.spiritRoot.pham) || (oA.linhCan && oA.linhCan.pham) || 'vo') !== 'vo' ? 1 : 0;
+          var lcB = ((oB.spiritRoot && oB.spiritRoot.pham) || (oB.linhCan && oB.linhCan.pham) || 'vo') !== 'vo' ? 1 : 0;
+          return (lcB - lcA) || ((Number(oB.canhGioi) || 0) - (Number(oA.canhGioi) || 0));
+        });
+        var spId = ungVien[0] || '';
         if (spId) {
-          var wedOk = (bondsH && bondsH.wedNpcs) ? safe(function () { return bondsH.wedNpcs(ctxC, id, spId); }, false) : false;
-          if (!wedOk && bondsH && bondsH.setNpcBond) safe(function () { bondsH.setNpcBond(ctxC, id, spId, 'consort', namNay); });
+          dongBoLinhCanNpc(npcs[spId]);
+          var wedOk = (bondsH && typeof bondsH.wed === 'function') ? safe(function () { return bondsH.wed(ctxC, id, n, spId, npcs[spId]); }, false) : false;
+          if (!wedOk) {
+            if (!Array.isArray(n.bonds)) n.bonds = new Array();
+            if (!Array.isArray(npcs[spId].bonds)) npcs[spId].bonds = new Array();
+            if (!n.bonds.some(function (x) { return x && x.id === spId; })) n.bonds.push({ id: spId, kind: 'consort', year: namNay });
+            if (!npcs[spId].bonds.some(function (x) { return x && x.id === id; })) npcs[spId].bonds.push({ id: id, kind: 'consort', year: namNay });
+            toast('💍 Tin thông gia: Hậu duệ ' + n.ten + ' đã kết làm đạo lữ cùng ' + npcs[spId].ten + '!');
+          }
           n._banDoiId = spId; npcs[spId]._banDoiId = id; spCur = spId;
-          if (!wedOk) toast('💍 Tin thông gia: Hậu duệ ' + n.ten + ' đã kết làm đạo lữ cùng ' + npcs[spId].ten + '!');
         }
       }
       if (spCur && tuoi >= 20 && tuoi <= maxThoN * 0.75 && Math.random() < 0.35) {
