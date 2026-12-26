@@ -3123,6 +3123,16 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
     boxLd.append(el('div', 'color:#2b241d;', '• Linh Điền Xưởng (' + lGt.length + '/' + capLdUi + ' luống): ' + fmtLuong(lGt, '')));
     body.append(gridCs, boxLd, el('div', 'font-size:11px;color:#5c4b37;', '📜 Bí phương đã lĩnh ngộ: ' + sn.daHoc.length + ' cuốn (Tự học từ Bảo Khố)'), rLocRole, rLocSkill, sel, rPc);
   }
+    function laDoDangDeoHoacKinhMach(nv, itemId) {
+    if (!nv || !itemId) return false;
+    var baseId = String(itemId).split('~')[0];
+    var manh = (nv.kinhMach && Array.isArray(nv.kinhMach.manh)) ? nv.kinhMach.manh : new Array();
+    var soTrenKm = manh.filter(function (m) { return m && (m.item === itemId || String(m.item || '').split('~')[0] === baseId); }).length;
+    if (soTrenKm > 0 && ((nv.tuiDo && nv.tuiDo[itemId]) || 0) <= soTrenKm) return true;
+    var tdM = TT && TT.core && TT.core['character/tui_do'];
+    if (tdM && typeof tdM.dangDeo === 'function' && safe(function () { return tdM.dangDeo(nv, itemId); }, false)) return true;
+    return Boolean(nv.lockedItems && nv.lockedItems[itemId]);
+  }
   function renderBaoKhoSub(body, run, redraw) {
     var nv = run.nhanVat, bk = initBaoKho(getData(run));
 
