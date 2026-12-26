@@ -4074,10 +4074,23 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
     window.addEventListener('resize', function () { pos = clamp(pos.x, pos.y); apply(); });
     document.body.appendChild(b); FAB = b;
   }
+      function taoModChuan(tt, mod) {
+     var mh = tt && tt.core && tt.core['kernel/modHooks'];
+     var origAdd = mod && typeof mod.addAction === 'function' ? mod.addAction.bind(mod) : null;
+     return Object.assign({}, mod || {}, {
+       addAction: function (k, fn) {
+         if (origAdd) safe(function () { origAdd(k, fn); });
+         if (mh && typeof mh.addModAction === 'function') safe(function () { mh.addModAction(MOD_ID, k, fn); });
+       },
+       setBalance: (mod && typeof mod.setBalance === 'function') ? mod.setBalance.bind(mod) : function () {},
+       modify: (mod && typeof mod.modify === 'function') ? mod.modify.bind(mod) : function () {},
+       addTickHook: (mod && typeof mod.addTickHook === 'function') ? mod.addTickHook.bind(mod) : function () {}
+     });
+   }
    window.__TD_TT_CORE_DEF = {
     id: MOD_ID, name: 'Thiên Đạo : Tông Môn & Gia Tộc', version: MOD_VER, author: 'Thiên Đạo', apiVersion: 1,
                         boot: function (tt, mod) {
-      TT = tt; MOD = mod;
+      TT = tt; MOD = mod = taoModChuan(tt, mod);
             if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype._tdSafeArc) {
         CanvasRenderingContext2D.prototype._tdSafeArc = true;
         var origArc = CanvasRenderingContext2D.prototype.arc;
@@ -4437,7 +4450,7 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
         else setTimeout(damBaoNutNoi, 150);
       };
       damBaoNutNoi();
-            if (!MOD) MOD = { addAction: function (k, fn) { if (tt.game && tt.game.registerModAction) tt.game.registerModAction(MOD_ID, k, fn); }, setBalance: function () {}, modify: function () {}, addTickHook: function () {} };
+         MOD = taoModChuan(tt, MOD);
       var mod = MOD;
       registerTongMonActions(mod); registerGiaTocActions(mod); registerBaoKhoActions(mod);
       mod.addAction('tm_van_tong_dk', function (ctx, p) {
