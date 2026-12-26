@@ -6,7 +6,7 @@
   var TT = null, MOD = null, WIN = null, FAB = null;
   var lastValidRunSnapshot = null, lastSnapshotNam = -1;
   var MOD_ID = 'thien_dao_tong_toc';
-  var MOD_VER = '5.1';
+  var MOD_VER = '5.2';
   function layTatCaLinhDienGoc(run) {
     var out = new Array(), seen = new Set();
     Object.keys((run && run.noiChon) || {}).forEach(function (sl) {
@@ -503,23 +503,43 @@ function taoThePhanToc(run, pt, idx, redraw) {
     var inf = w && typeof w.info === 'function' ? safe(function () { return w.info(sl); }, null) : null;
     return (inf && inf.quocGia) || '';
   }
-  function timThanhThiTrongPhanToc(run, d) {
+    function timThanhThiTrongPhanToc(run, d) {
     var clan = getMyClan(run), qChinh = layQuocGiaGiaTocChinh(run);
-    if (!clan || !qChinh) return new Array();
+    if (!clan) return new Array();
     var cSl = (clan.live && clan.live.slot) || (clan.adm && clan.adm.slot) || '';
     var used = new Set((d.phanTocList || new Array()).map(function (x) { return x.slot; }).filter(Boolean));
     if (cSl) used.add(cSl);
     var ctx = safe(function () { return TT.game.readCtx(); }, null), world = ctx && ctx.world;
-    var fnM = TT && TT.core && TT.core['world/faction_new'];
-    var wSl = (world && Array.isArray(world.slots)) ? world.slots : new Array();
+    var fnM = TT && TT.core && TT.core['world/faction_new'], wSl = (world && Array.isArray(world.slots)) ? world.slots : new Array();
     return wSl.filter(function (s) {
-      if (!s || !s.id || String(s.id).indexOf('slot.') !== 0 || used.has(s.id)) return false;
-      if (s.co_dinh || !s.dia_danh) return false;
+      if (!s || !s.id || String(s.id).indexOf('slot.') !== 0 || used.has(s.id) || s.co_dinh || !s.dia_danh) return false;
       var inf = world && typeof world.info === 'function' ? safe(function () { return world.info(s.id); }, null) : null;
-      if (!inf || inf.quocGia !== qChinh || !inf.diaDanh) return false;
-      if (new Array('kinh_do', 'thanh', 'tran', 'phuong_thi', 'thon').indexOf(inf.diaDanh.loai) === -1) return false;
+      if (!inf || !inf.diaDanh || new Array('kinh_do', 'thanh', 'tran', 'phuong_thi', 'thon').indexOf(inf.diaDanh.loai) === -1) return false;
       if (fnM && typeof fnM.townHasRoom === 'function') return safe(function () { return Boolean(fnM.townHasRoom(ctx, s.id)); }, false);
       return true;
+    }).sort(function (a, b) {
+      var ia = safe(function () { return world.info(a.id); }, null), ib = safe(function () { return world.info(b.id); }, null);
+      return ((ia && ia.quocGia === qChinh) ? 0 : 1) - ((ib && ib.quocGia === qChinh) ? 0 : 1);
+    });
+  }
+  function dongBoPhanTocBanDo(run, d) {
+    var clanMain = getMyClan(run), fnM = TT && TT.core && TT.core['world/faction_new'], vasM = TT && TT.core && TT.core['admin/vassal'];
+    if (!run || !d || !Array.isArray(d.phanTocList) || !d.phanTocList.length || !clanMain || !fnM || !fnM.foundFaction) return;
+    var ctx = safe(function () { return TT.game.readCtx(); }, null), hoMain = String((run.nhanVat && run.nhanVat.ten) || 'Tần').trim().split(/\s+/)[0];
+    d.phanTocList.forEach(function (pt) {
+      if (!pt || !pt.tocTruongId || !run.npc || !run.npc[pt.tocTruongId]) return;
+      var daCo = Boolean((run.factionLive && run.factionLive[pt.id]) || (run.factionOverlay && run.factionOverlay[pt.id]));
+      if (daCo) return;
+      var sl = pt.slot, conCho = sl && fnM.townHasRoom ? safe(function () { return Boolean(fnM.townHasRoom(ctx, sl)); }, false) : true;
+      if (!conCho) { var thay = timThanhThiTrongPhanToc(run, d)[0]; if (!thay) return; sl = thay.id; pt.slot = sl; }
+      var newId = safe(function () { return fnM.foundFaction(ctx, { kind: 'clan', origin: 'branch', founder: pt.tocTruongId, from: clanMain.id, name: pt.ten, surname: hoMain, at: sl }); }, '');
+      if (!newId) return;
+      pt.id = newId; var tr = run.npc[pt.tocTruongId], tObj = CLAN_TIERS[(pt.cap || 1) - 1] || CLAN_TIERS[0];
+      tr._phanTocId = newId; tr.noiO = sl; tr.oHienTai = sl;
+      if (vasM && vasM.addVassal) safe(function () { vasM.addVassal(ctx, clanMain.id, clanMain.adm, newId, 95, 1); });
+      if (run.factionLive && run.factionLive[newId]) { run.factionLive[newId].ten = pt.ten; run.factionLive[newId].name = pt.ten; run.factionLive[newId].tier = tObj.coreKey; run.factionLive[newId].tang = tObj.coreKey; run.factionLive[newId].p = Math.max(tObj.p, Number(run.factionLive[newId].p) || 0); }
+      if (run.factionOverlay && run.factionOverlay[newId]) { run.factionOverlay[newId].name = pt.ten; run.factionOverlay[newId].ten = pt.ten; }
+      toast('🏯 Phân tộc [' + pt.ten + '] đã hiện diện tại [' + tenDiaDanh(run, sl) + ']!');
     });
   }
   function taiTaoKinhMach(run, nv) {
@@ -2378,14 +2398,14 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
     mod.addAction('gt_phan_toc', function (ctx, p) {
       var run = ctx.run, nv = run && run.nhanVat, d = getData(run), namNow = Math.floor(Number((run && run.nam) || 1000));
       if (!nv || !Array.isArray(d.phanTocList)) d.phanTocList = [];
-            if (p.act === 'lap' && p.npcKey && run.npc[p.npcKey]) {
+                  if (p.act === 'lap' && p.npcKey && run.npc[p.npcKey]) {
         var clanMain = getMyClan(run), qChinh = layQuocGiaGiaTocChinh(run);
-        if (!clanMain || !qChinh) { toast('🔒 Đạo hữu phải lập Gia Tộc chính tại thành thị trước mới có thể phân chi lập Phân Tộc!'); return 'khong_tick'; }
+        if (!clanMain) { toast('🔒 Đạo hữu phải lập Gia Tộc chính tại thành thị trước mới có thể phân chi lập Phân Tộc!'); return 'khong_tick'; }
         var err = kiemTraDieuKienPhanToc(run, p.npcKey); if (err) { toast('🔒 ' + err); return 'khong_tick'; }
         var n = run.npc[p.npcKey], hoMain = String((nv.ten || n.ten || 'Tần')).trim().split(/\s+/)[0];
         var tenPt = (p.tenMoi && String(p.tenMoi).trim()) || (n.ten + ' Phân Tộc');
         var dsThanhTrong = timThanhThiTrongPhanToc(run, d), chonSlot = p.slot && dsThanhTrong.some(function (s) { return s.id === p.slot; }) ? p.slot : (dsThanhTrong[0] && dsThanhTrong[0].id);
-        if (!chonSlot) { toast('🔒 Tất cả thành thị trong [' + (QUOC_TEN_GOC[qChinh] || qChinh) + '] (nước đặt Gia Tộc chính) đều đã hết chỗ trống!'); return 'khong_tick'; }
+        if (!chonSlot) { toast('🔒 Toàn bộ thành thị trên bản đồ đều đã kín chỗ!'); return 'khong_tick'; }
         var fnM = TT && TT.core && TT.core['world/faction_new'], vasM = TT && TT.core && TT.core['admin/vassal'];
         var ptId = '';
         if (fnM && typeof fnM.foundFaction === 'function') {
@@ -3914,6 +3934,7 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
         });
         body.append(rGp, wrap);
             } else {
+                dongBoPhanTocBanDo(run, d);
         var namNow = Math.floor(Number(run.nam || 1000)), choDh = d.lastDhToc ? Math.max(0, 10 - (namNow - d.lastDhToc)) : 0;
         body.append(btn(choDh > 0 ? ('⏳ Đại Hội Tông Tộc (Còn ' + choDh + ' năm)') : '🏆 Khai Mở Đại Hội Tông Tộc (10 Năm)', function () { TT.game.modAction(MOD_ID, 'gt_phan_toc', { act: 'dai_hoi_toc' }); redraw(); }, choDh === 0, choDh > 0));
         var topPts = (d.phanTocList || []).slice().sort(function (a, b) { return tinhDiemPhanToc(run, b) - tinhDiemPhanToc(run, a); });
