@@ -452,39 +452,35 @@ function taoThePhanToc(run, pt, idx, redraw) {
     });
     return nhom;
   }
-    function layQuanHeThanNhan(run, id, n) {
+      function layQuanHeThanNhan(run, id, n) {
     var fk = TT && TT.core && TT.core['character/family_kin'], dp = String((n && n.danhPhan) || '');
     var sec = getMySect(run), cln = getMyClan(run), myIds = new Set();
     new Array(sec, cln).forEach(function (f) { if (f) { myIds.add(f.id); if (f.ov && f.ov.id) myIds.add(f.ov.id); } });
     if (dp === 'dao_lu' || dp === 'concubine' || (fk && fk.isPlayerConsort && fk.isPlayerConsort(n))) return 'Đạo lữ';
     if (new Array('con', 'con_cai', 'chau', 'hau_due').indexOf(dp) !== -1 || (fk && fk.isPlayerDescendant && fk.isPlayerDescendant(run, id))) return 'Con cháu';
     if ((fk && ((fk.isKinOfPlayer && fk.isKinOfPlayer(run, id)) || (fk.isBirthKin && fk.isBirthKin(run, id)))) || new Array('cha_me', 'truong_boi', 'father', 'mother', 'sibling').indexOf(dp) !== -1) return 'Gia đình';
-    if (new Array('do_de', 'de_tu', 'su_phu', 'dong_mon').indexOf(dp) !== -1 || (n && n.theLuc && myIds.has(n.theLuc))) return 'Đồng môn/Đồ đệ';
+    if (new Array('do_de', 'de_tu', 'su_phu', 'dong_mon').indexOf(dp) !== -1 || (n && n.theLuc && String(n.theLuc).indexOf('royal:') !== 0 && myIds.has(n.theLuc))) return 'Đồng môn/Đồ đệ';
     if (new Array('bang_huu', 'tri_ky', 'ket_nghia').indexOf(dp) !== -1) return 'Bằng hữu';
     return '';
   }
-    function quetThuNhanGietNguoiThan(run) {
+  function quetThuNhanGietNguoiThan(run) {
     var npcs = (run && run.npc) || {}, d = getData(run), out = new Array(), seen = new Set((d && Array.isArray(d.boQuaHuyetThu)) ? d.boQuaHuyetThu : new Array());
-    var killerByVictim = {};
-    Object.keys(npcs).forEach(function (kid) {
-      var kn = npcs[kid];
-      if (!kn || !Array.isArray(kn.annals)) return;
-      kn.annals.forEach(function (an) { if (an && an.kind === 'giao_thu' && an.note === 'thang' && an.ref) killerByVictim[an.ref] = kid; });
-    });
+    var laNguoiNha = function (kid) { var q = kid && npcs[kid] ? layQuanHeThanNhan(run, kid, npcs[kid]) : ''; return q === 'Đạo lữ' || q === 'Con cháu' || q === 'Gia đình'; };
     ((d && Array.isArray(d.huyetThuList)) ? d.huyetThuList : new Array()).forEach(function (rec) {
       if (!rec || !rec.victimId || seen.has(rec.victimId)) return;
+      var kId = rec.killerId || (npcs[rec.victimId] && npcs[rec.victimId].killedBy) || '';
+      if (kId && laNguoiNha(kId)) return;
       seen.add(rec.victimId);
       var vObj = npcs[rec.victimId] || { ten: rec.victimTen || 'Người thân' };
-      var kId = rec.killerId || (vObj && vObj.killedBy) || killerByVictim[rec.victimId] || '';
       var kObj = (kId && npcs[kId]) || (rec.killerTen ? { ten: rec.killerTen, song: false } : null);
       out.push({ victimId: rec.victimId, victim: vObj, quanHe: rec.quanHe || 'Người thân', killerId: kId, killer: kObj, namMat: Math.floor(Number(rec.namMat) || 0) });
     });
     Object.keys(npcs).forEach(function (id) {
       if (seen.has(id)) return;
       var n = npcs[id];
-      if (!n || (n.song !== false && !n.daChet && !n.chet)) return;
-      var kId = n.killedBy || killerByVictim[id] || '';
-      if (!kId && n.deathCause !== 'npc') return;
+      if (!n || (n.song !== false && !n.daChet && !n.chet) || (!n.killedBy && n.deathCause !== 'npc')) return;
+      var kId = n.killedBy || '';
+      if (kId && laNguoiNha(kId)) return;
       var qh = layQuanHeThanNhan(run, id, n); if (!qh) return;
       seen.add(id);
       out.push({ victimId: id, victim: n, quanHe: qh, killerId: kId, killer: (kId && npcs[kId]) || null, namMat: Math.floor(Number(n.namMat) || 0) });
@@ -3693,7 +3689,7 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
           admL.nganKho = admL.treasury; dongBoTenTongMonBanDo(cLive.run);
           if (TT.game && TT.game.store && TT.game.store.setState) safe(function () { TT.game.store.setState(function (p) { return Object.assign({}, p, { run: cLive.run }); }); });
           if (TT.game && typeof TT.game.saveNow === 'function') safe(function () { TT.game.saveNow(cLive.run); });
-          toast('🏗 Đã khởi công nâng cấp ' + (w.name || w.id) + '!'); redraw();
+          toast('?? Đã khởi công nâng cấp ' + (w.name || w.id) + '!'); redraw();
         }, !disB, disB));
         bWk.append(rowW);
       });
