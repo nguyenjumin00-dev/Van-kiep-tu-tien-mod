@@ -2414,12 +2414,7 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
       }
       return 'khong_tick';
     });
-    _tdExt.taoConChuanLoi = taoConChuanLoi;
-        function dongBoLinhCanNpc(n) {
-      if (!n || typeof n !== 'object') return;
-      if ((!n.spiritRoot || !n.spiritRoot.pham) && n.linhCan && n.linhCan.pham) n.spiritRoot = { pham: n.linhCan.pham, he: Array.isArray(n.linhCan.he) ? n.linhCan.he.slice() : new Array('kim') };
-      if ((!n.linhCan || !n.linhCan.pham) && n.spiritRoot && n.spiritRoot.pham) n.linhCan = { pham: n.spiritRoot.pham, he: Array.isArray(n.spiritRoot.he) ? n.spiritRoot.he.slice() : new Array('kim') };
-    }
+        _tdExt.taoConChuanLoi = taoConChuanLoi;
     function taoConChuanLoi(ctx, r, boId, meId, namSinh, doi) {
       return safe(function () {
         var fam = TT.core && TT.core['character/family'], rngMod = TT.core && TT.core['kernel/rng'];
@@ -2681,7 +2676,12 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
           function donTinThienHaLoi(d) {
     if (d && Array.isArray(d.thienHaSu)) d.thienHaSu = d.thienHaSu.filter(function (ev) { return ev && !/\[undefined\]|tong_mon:|gen:/.test(String(ev.text || '')); });
   }
-        function tuDongNoiDoiDaDoi(r, namNay, d) {
+          function dongBoLinhCanNpc(n) {
+    if (!n || typeof n !== 'object') return;
+    if ((!n.spiritRoot || !n.spiritRoot.pham) && n.linhCan && n.linhCan.pham) n.spiritRoot = { pham: n.linhCan.pham, he: Array.isArray(n.linhCan.he) ? n.linhCan.he.slice() : new Array('kim') };
+    if ((!n.linhCan || !n.linhCan.pham) && n.spiritRoot && n.spiritRoot.pham) n.linhCan = { pham: n.spiritRoot.pham, he: Array.isArray(n.spiritRoot.he) ? n.spiritRoot.he.slice() : new Array('kim') };
+  }
+  function tuDongNoiDoiDaDoi(r, namNay, d) {
     var npcs = r.npc || {}, ids = Object.keys(npcs), THO_CG = new Array(88, 145, 260, 520, 1000, 2000, 4000, 8000);
     if (d.guards) delete d.guards;
     var soSong = 0, ctxC = safe(function () { return TT.game.readCtx(); }, { run: r, content: TT.content });
