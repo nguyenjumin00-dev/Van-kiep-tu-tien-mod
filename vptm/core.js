@@ -4,7 +4,7 @@
   if (G.__VPTM_CORE && typeof G.__VPTM_CORE.destroy === 'function') {
     try { G.__VPTM_CORE.destroy(); } catch (_) {}
   }
-  var VER = '2.5.4', MOD_ID = 'vptm', TT = null, UNSUB = null;
+    var VER = '2.5.5', MOD_ID = 'vptm', TT = null, UNSUB = null;
     var TEN_CG = new Array('Phàm Nhân', 'Luyện Khí', 'Trúc Cơ', 'Kết Đan', 'Nguyên Anh', 'Hóa Thần');
     var TIEU_CG = new Array('Sơ kỳ', 'Trung kỳ', 'Hậu kỳ', 'Đại viên mãn');
   function cgTen(cg, tcg) {
@@ -96,10 +96,15 @@
     var df = TT && TT.content && TT.content.items && TT.content.items.get(id);
     return (df && df.ten) || String(id || '').replace(/^item\./, '');
   }
-  function tenDat(r, sid) {
+    function tenDat(r, sid) {
     if (!sid) return 'Vô định';
     var nc = r && r.noiChon && r.noiChon[sid];
     if (nc && (nc.tenMoi || nc.ten)) return nc.tenMoi || nc.ten;
+    try {
+      var c = TT && TT.game && TT.game.readCtx && TT.game.readCtx();
+      var inf = c && c.world && typeof c.world.info === 'function' ? c.world.info(sid) : null;
+      if (inf && inf.ten) return inf.ten;
+    } catch (_) {}
     var ct = TT && TT.content && TT.content.noiChon && TT.content.noiChon.get(sid);
     return (ct && ct.ten) || sid;
   }
@@ -196,6 +201,7 @@
       reqs: new Array(), craftNghe: {}, clans: new Array(), lawLogs: new Array()
     };
     var v = Object.assign(def, r.modData[MOD_ID] || {});
+        if (Array.isArray(v.scan) && v.scan.length && v.scan[0] && v.scan[0].cost === undefined) v.scan = new Array();
     if (!Array.isArray(v.reqs)) v.reqs = new Array();
     if (!Array.isArray(v.clans)) v.clans = new Array();
     if (!Array.isArray(v.lawLogs)) v.lawLogs = new Array();
@@ -1357,14 +1363,15 @@
         myHolds.forEach(function (sl) {
           var yObj = yields.find(function (y) { return y.slot === sl; }), here = r.viTri === sl, gH = el('div', 'display:flex;gap:3px;', '');
           gH.append(b('📍 Tới', function () { U.open = false; render(); if (TT && TT.hud && TT.hud.setState) TT.hud.setState(function (st) { return { bayToi: { slot: sl, n: ((st && st.bayToi && st.bayToi.n) || 0) + 1 } }; }); }));
-          if (here) gH.append(b('🔍 Thị Sát', function () { act({ op: 'visit_hold', slot: sl, sub: 'ins' }); }), b('💰 Rút Lộc', function () { act({ op: 'visit_hold', slot: sl, sub: 'draw' }); }, true));
-          body.appendChild(card('💎 ' + tenDat(r, sl), 'Sản lượng: +' + fmt((yObj && yObj.amount) || 0) + ' LT/năm', gH));
+                    var tenSn = (whDb && call(whDb, 'holdingName', ctxDb, sl)) || tenDat(r, sl);
+          body.appendChild(card('💎 ' + tenSn, 'Sản lượng: +' + fmt((yObj && yObj.amount) || 0) + ' LT/năm', gH));
         });
         var freeH = whDb ? (call(whDb, 'claimTargets', ctxDb, ms.key) || new Array()) : new Array();
-        freeH.slice(0, 5).forEach(function (sl) { body.appendChild(card('⛰ [Vô Chủ] ' + tenDat(r, sl), 'Chi phí khai hoang: ' + fmt(call(ahDb, 'claimCost', ctxDb, ms.key) || 500) + ' LT', b('🚩 Khai Hoang', function () { act({ op: 'claim_hold', slot: sl }); }, true))); });
+        freeH.slice(0, 5).forEach(function (sl) { var tFr = (whDb && call(whDb, 'holdingName', ctxDb, sl)) || tenDat(r, sl); body.appendChild(card('⛰ [Vô Chủ] ' + tFr, 'Chi phí khai hoang: ' + fmt(call(ahDb, 'claimCost', ctxDb, ms.key) || 500) + ' LT', b('🚩 Khai Hoang', function () { act({ op: 'claim_hold', slot: sl }); }, true))); });
         Object.keys(r.factionLive || {}).filter(function (k) { return k !== ms.key && k.indexOf('royal:') !== 0; }).slice(0, 8).forEach(function (fid) {
           (whDb ? (call(whDb, 'holdingsOf', ctxDb, fid) || new Array()) : new Array()).slice(0, 2).forEach(function (sl) {
-            body.appendChild(card('⚔ [Cướp Mỏ] ' + tenDat(r, sl), 'Chủ nhân: ' + fTen(r, v, fid) + ' (Cướp xong sẽ kích hoạt thù địch)', b('⚔ Đánh Chiếm (BO5)', function () { act({ op: 'seize_hold', fid: fid, slot: sl, leadId: sLead.value, outer: Number(sOut.value) || 0 }); }, true)));
+            var tCm = (whDb && call(whDb, 'holdingName', ctxDb, sl)) || tenDat(r, sl);
+            body.appendChild(card('⚔ [Cướp Mỏ] ' + tCm, 'Chủ nhân: ' + fTen(r, v, fid) + ' (Cướp xong sẽ kích hoạt thù địch)', b('⚔ Đánh Chiếm (BO5)', function () { act({ op: 'seize_hold', fid: fid, slot: sl, leadId: sLead.value, outer: Number(sOut.value) || 0 }); }, true)));
           });
         });
       } else if (U.s4 === 3) {
