@@ -777,7 +777,7 @@
         var inf = call(w, 'info', sl.id); if (!inf || !inf.diaDanh) return null;
         var nc = r.noiChon && r.noiChon[sl.id];
         var rt = (nc && nc.chuNhan === 'nguoi_choi' && nc.dongPhu) ? 'cave' : ((FD && FD.ruinAt && call(FD, 'ruinAt', ctx, sl.id)) ? 'ruin' : 'wild');
-        var tCtx = Object.assign({}, ctx, { run: Object.assign({}, testBase, { viTri: sl.id }) });
+                var tCtx = Object.assign({}, ctx, { readCache: new Map(), run: Object.assign({}, testBase, { viTri: sl.id }) });
         if (FD && typeof FD.foundBlock === 'function' && call(FD, 'foundBlock', tCtx, rt, true)) return null;
         var costF = Number(FD && call(FD, 'foundTotal', tCtx, rt)) || 0;
         var qi = Math.round((Number(call(SQ, 'spiritQi', ctx, sl.id)) || Number(inf.diaDanh.cap_nen) || 0) * 10) / 10;
