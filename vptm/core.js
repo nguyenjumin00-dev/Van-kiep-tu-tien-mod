@@ -4,7 +4,7 @@
   if (G.__VPTM_CORE && typeof G.__VPTM_CORE.destroy === 'function') {
     try { G.__VPTM_CORE.destroy(); } catch (_) {}
   }
-        var VER = '2.5.7', MOD_ID = 'vptm', TT = null, UNSUB = null;
+        var VER = '2.5.8', MOD_ID = 'vptm', TT = null, UNSUB = null;
     var TEN_CG = new Array('Phàm Nhân', 'Luyện Khí', 'Trúc Cơ', 'Kết Đan', 'Nguyên Anh', 'Hóa Thần');
     var TIEU_CG = new Array('Sơ kỳ', 'Trung kỳ', 'Hậu kỳ', 'Đại viên mãn');
   function cgTen(cg, tcg) {
@@ -543,8 +543,8 @@
       var bagKeys = Object.keys(n.bag || {}).filter(function (k) { return (n.bag[k] || 0) > 0; });
       var pkCur = bagKeys.filter(function (k) { var x = itMap.get(k); return x && x.loai === 'phap_khi'; });
       var daCo = new Set(cpCur.concat(bagKeys, Array.isArray(n.stash) ? n.stash.map(function (x) { return x && x.id; }) : new Array()));
-      var minCp = cpCur.map(function (k) { var x = itMap.get(k); return x ? { id: k, sc: chamDiem(x, heNpc) } : null; }).filter(Boolean).sort(function (a, b) { return a.sc - b.sc; })[0];
-      var minPk = pkCur.map(function (k) { var x = itMap.get(k); return x ? { id: k, sc: chamDiem(x, heNpc) } : null; }).filter(Boolean).sort(function (a, b) { return a.sc - b.sc; })[0];
+      var minCp = cpCur.map(function (k) { var x = itMap.get(k); return x ? { id: k, sc: chamDiem(x, heNpc, cg) } : null; }).filter(Boolean).sort(function (a, b) { return a.sc - b.sc; })[0];
+      var minPk = pkCur.map(function (k) { var x = itMap.get(k); return x ? { id: k, sc: chamDiem(x, heNpc, cg) } : null; }).filter(Boolean).sort(function (a, b) { return a.sc - b.sc; })[0];
       var pick = '', best = 0, repId = '';
       v.vault.forEach(function (slot) {
         if (!slot || slot.qty <= 0) return;
@@ -1145,6 +1145,52 @@
     } else if (op === 'expel' && args.id) {
       var actEx = mod('admin/actions'), errEx = actEx ? call(actEx, 'doExpel', ctx, args.id, false) : 'Lỗi';
       syncSectCore(r, v); v.msg = errEx ? ('🔒 ' + errEx) : '⚖ Đã trục xuất khỏi sơn môn!';
+    } else if (op === 'set_tb') {
+      var kwTb = String(args.kw || '').trim().toLowerCase();
+      if (!kwTb) { v.targetId = ''; v.targetTen = ''; v.msg = '✖ Đã hủy mục tiêu Tầm Bảo.'; return 'khong_tick'; }
+      var itTb = TT && TT.content && TT.content.items ? Array.from(TT.content.items.values()).find(function (x) {
+        return x && x.loai !== 'lenh_bai' && ((x.ten && x.ten.toLowerCase().indexOf(kwTb) !== -1) || (x.id && x.id.toLowerCase().indexOf(kwTb) !== -1));
+      }) : null;
+      if (!itTb) { v.msg = '🔒 Không tìm thấy vật phẩm khớp từ khóa "' + args.kw + '"!'; return 'khong_tick'; }
+      v.targetId = itTb.id; v.targetTen = itTb.ten || tenVat(itTb.id);
+      v.msg = '🎯 Đã đặt mục tiêu Tầm Bảo: [' + v.targetTen + ']!';
+    } else if (op === 'tuyen_do') {
+      var msTd = syncSectCore(r, v), yrTd = Math.floor(Number(r.nam) || 1000);
+      if (!msTd) { v.msg = '🔒 Cần lập tông môn trước!'; return 'khong_tick'; }
+      if (v.lastTd && yrTd - v.lastTd < 10) { v.msg = '⏳ Còn ' + (10 - (yrTd - v.lastTd)) + ' năm nữa mới mở lại đại hội Tuyển Đồ!'; return 'khong_tick'; }
+      if (s.treasury < 1000) { v.msg = '🔒 Ngân khố cần 1.000 LT tổ chức Tuyển Đồ!'; return 'khong_tick'; }
+      addTreasury(r, v, msTd, -1000); v.lastTd = yrTd;
+      var poolTd = quetThienTaiXuatThe(r, v, msTd), soTuyen = Math.min(3, poolTd.length), tenTuyen = new Array();
+      for (var ti = 0; ti < soTuyen; ti++) {
+        var cTd = poolTd[ti], npcTd = r.npc && r.npc[cTd.id];
+        if (!alive(npcTd)) continue;
+        call(mod('world/faction'), 'placeInFaction', ctx, cTd.id, msTd.key, 'inner_disciple');
+        npcTd.theLuc = msTd.key; npcTd.haoCam = Math.max(80, Number(npcTd.haoCam) || 0);
+        if (s.slot) { npcTd.oHienTai = s.slot; npcTd.noiGap = s.slot; }
+        tenTuyen.push(nm(npcTd));
+      }
+      syncSectCore(r, v); addPrestige(r, v, msTd, 2 * tenTuyen.length);
+      var mTd = tenTuyen.length ? ('🏮 Khai mở Sơn Môn Tuyển Đồ (-1.000 LT): Thu nhận ' + tenTuyen.length + ' đệ tử mới (' + tenTuyen.join(', ') + ')!') : '🏮 Khai mở Sơn Môn Tuyển Đồ (-1.000 LT) nhưng chưa gặp thiên tài phù hợp.';
+      news(v, mTd, s.slot); v.msg = mTd;
+    } else if (op === 'dai_bi') {
+      var msDb = syncSectCore(r, v), yrDb = Math.floor(Number(r.nam) || 1000);
+      if (!msDb || v.members.length < 2) { v.msg = '🔒 Cần ít nhất 2 đệ tử trong tông để mở Đại Bỉ!'; return 'khong_tick'; }
+      if (v.lastDb && yrDb - v.lastDb < 10) { v.msg = '⏳ Còn ' + (10 - (yrDb - v.lastDb)) + ' năm nữa mới tới kỳ Đại Bỉ tiếp theo!'; return 'khong_tick'; }
+      if (s.treasury < 1500) { v.msg = '🔒 Ngân khố cần 1.500 LT làm phần thưởng Đại Bỉ!'; return 'khong_tick'; }
+      addTreasury(r, v, msDb, -1500); v.lastDb = yrDb;
+      var top3 = v.members.filter(function (id) { return alive(r.npc && r.npc[id]); }).sort(function (a, b) {
+        var na = r.npc[a], nb = r.npc[b];
+        return ((nb.canhGioi || 0) * 1000 + (nb.tuVi || 0)) - ((na.canhGioi || 0) * 1000 + (na.tuVi || 0));
+      }).slice(0, 3);
+      top3.forEach(function (id, idx) {
+        var nTop = r.npc[id];
+        nTop.tuVi = (Number(nTop.tuVi) || 0) + (3 - idx) * 60;
+        nTop.haoCam = Math.min(100, (Number(nTop.haoCam) || 0) + 10);
+        advanceNpcCult(Object.assign({}, ctx, { readOnly: false }), r, v, id, Math.random);
+      });
+      v.biCanhTop3 = top3.slice(); addPrestige(r, v, msDb, 5);
+      var mDb = '⚔ Đại Bỉ Tông Môn hạ màn (-1.500 LT)! Top 3: ' + top3.map(function (id) { return nm(r.npc[id]); }).join(', ') + ' — Đã mở khóa Bí Cảnh Tông Môn!';
+      news(v, mDb, s.slot); v.msg = mDb;
     } else if (op === 'watch') { v.msg = watchFight(ctx, r); }
     return 'khong_tick';
   }
@@ -1381,7 +1427,7 @@
       inpTb.placeholder = v.targetTen ? ('Đang Tầm Bảo: ' + v.targetTen) : 'Nhập tên vật liệu cần Tầm Bảo...';
       rTb.append(inpTb, b('🎯 Đặt', function () { act({ op: 'set_tb', kw: inpTb.value }); }, true), b('✖', function () { act({ op: 'set_tb', kw: '' }); }));
       var rH = el('div', 'display:grid;grid-template-columns:1fr 1fr;gap:4px;', '');
-      rH.append(b('🔍 Phái Lịch Luyện (300 LT)', function () { act({ op: 'hunt', kind: 'luyen' }); }, true), b('🔨 Phái Đấu Giá (300 LT)', function () { act({ op: 'hunt', kind: 'dau' }); }));
+      rH.append(b('🔍 Phái Lịch Luyện (150 LT/người)', function () { act({ op: 'hunt', kind: 'luyen' }); }, true), b('🔨 Phái Đấu Giá (150 LT/người)', function () { act({ op: 'hunt', kind: 'dau' }); }));
       body.append(rTb, rH);
       if (v.hunts.length) body.appendChild(card('🌀 Đang Xuất Hành (' + v.hunts.length + ')', v.hunts.map(function (h) { return nm(r.npc && r.npc[h.nid]) + ' (' + h.left + 'n)'; }).join(', '), null));
             var mkGrid = function (list, isV) {
