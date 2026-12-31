@@ -2840,23 +2840,29 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
       var rH = el('div', 'display:grid;grid-template-columns:1fr 1fr;gap:4px;');
       rH.append(btn('☯ Tiên Duyên Tự Do: ' + (CFG.tienDuyenTuDo ? 'BẬT' : 'TẮT'), function () { CFG.tienDuyenTuDo = !CFG.tienDuyenTuDo; saveCfg(); redraw(); }, CFG.tienDuyenTuDo),
         btn('🎉 Yến Tiệc (+15♥ · 500 LT)', function () { TT.game.modAction(MOD_ID, 'gt_hau_cung', { act: 'buff_hc' }); redraw(); }, false));
-            var uv = layDanhSachNPC(run, 'ung_vien'), inpUv = el('input', 'width:100%;padding:6px;border:1px solid #8c6239;border-radius:5px;background:#fffaf0;font-size:11px;box-sizing:border-box;');
+                  var uv = layDanhSachNPC(run, 'ung_vien');
+      var inpUv = el('input', 'width:100%;padding:7px 8px;border:1.5px solid #8c6239;border-radius:5px;background:#fffaf0;color:#2b241d;font-size:12px;box-sizing:border-box;');
+      inpUv.type = 'search';
+      inpUv.setAttribute('autocomplete', 'off');
       inpUv.placeholder = '🔍 Nhập tên ứng viên kết duyên (' + uv.length + ')...';
-      var sugUv = el('div', 'max-height:110px;overflow-y:auto;border:1px solid #8c6239;border-radius:5px;background:#fffaf0;display:none;');
+      var sugUv = el('div', 'max-height:140px;overflow-y:auto;-webkit-overflow-scrolling:touch;border:1.5px solid #8c6239;border-radius:5px;background:#fffaf0;display:none;box-shadow:0 4px 12px rgba(0,0,0,.18);');
       var hitUv = selUngVien && uv.find(function (u) { return u.key === selUngVien; });
       if (hitUv) inpUv.value = (hitUv.npc.gioiTinh === 'nu' ? '♀ ' : '♂ ') + hitUv.npc.ten + ' · ' + tenCanhGioi(hitUv.npc.canhGioi, hitUv.npc.tieuCanhGioi);
       else selUngVien = '';
       var veUv = function (q) {
-        sugUv.innerHTML = ''; var kw = boDau(q).trim(), loc = uv.filter(function (u) { return !kw || boDau(u.npc.ten).indexOf(kw) !== -1; }).slice(0, 15);
+        sugUv.innerHTML = '';
+        var kw = boDau(q).trim();
+        var loc = uv.filter(function (u) { return !kw || boDau(u.npc.ten).indexOf(kw) !== -1; }).slice(0, 20);
+        if (kw && loc.length === 1) selUngVien = loc[0].key;
         sugUv.style.display = loc.length ? 'block' : 'none';
         loc.forEach(function (u) {
           var lbl = (u.npc.gioiTinh === 'nu' ? '♀ ' : '♂ ') + u.npc.ten + ' · ' + tenCanhGioi(u.npc.canhGioi, u.npc.tieuCanhGioi) + ' (' + Math.round(u.npc.haoCam || 0) + '♥)';
-          var r = el('div', 'padding:6px 8px;border-bottom:1px solid #e6d5bc;font-size:11px;cursor:pointer;', lbl);
-          r.onclick = function () { selUngVien = u.key; inpUv.value = lbl; sugUv.style.display = 'none'; };
+          var r = el('div', 'padding:8px 9px;border-bottom:1px solid #e6d5bc;font-size:11.5px;color:#2b241d;cursor:pointer;touch-action:manipulation;', lbl);
+          r.onpointerdown = function (e) { e.preventDefault(); e.stopPropagation(); selUngVien = u.key; inpUv.value = lbl; sugUv.style.display = 'none'; inpUv.blur(); };
           sugUv.append(r);
         });
       };
-      inpUv.onfocus = function () { veUv(inpUv.value); };
+      inpUv.onfocus = function () { veUv(inpUv.value); setTimeout(function () { safe(function () { inpUv.scrollIntoView({ block: 'center', behavior: 'smooth' }); }); }, 120); };
       inpUv.oninput = function () { selUngVien = ''; veUv(inpUv.value); };
       var rNap = el('div', 'display:grid;grid-template-columns:1fr 1fr;gap:4px;');
       rNap.append(btn('👑 Lập Chính Thất', function () { if (!selUngVien) return toast('Tìm và chọn ứng viên trước!'); TT.game.modAction(MOD_ID, 'gt_hau_cung', { act: 'lap_dl', npcKey: selUngVien, vai: 'chinh_that' }); selUngVien = ''; redraw(); }, true),
@@ -3996,7 +4002,7 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
         };
         toTien.forEach(function (lt, idx) {
           if (idx > 0) wrap.append(el('div', 'width:2px;height:10px;background:#8a5a2b;', ''));
-          var dSo = lt.doi || (idx + 1), lbl = dSo === 1 ? ('👑 ' + lt.ten + ' (Lão Tổ · Đời 1)') : ('👑 ' + lt.ten + ' (Gia Chủ · Đời ' + dSo + ')');
+          var dSo = lt.doi || (idx + 1), lbl = dSo === 1 ? ('?? ' + lt.ten + ' (Lão Tổ · Đời 1)') : ('👑 ' + lt.ten + ' (Gia Chủ · Đời ' + dSo + ')');
           wrap.append(mkCard(lbl, dSo === 1 ? ('Tu vi: ' + (lt.canhGioi || 'Phàm Nhân')) : ('Cha: ' + chaMe(idx, lt.ten).cha + ' · Mẹ: ' + chaMe(idx, lt.ten).me), false));
           var hdLt = Array.isArray(lt.huynhDe) ? lt.huynhDe : [];
           if (hdLt.length) {
