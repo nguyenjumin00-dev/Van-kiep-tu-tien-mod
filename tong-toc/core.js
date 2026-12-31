@@ -4889,6 +4889,14 @@ if (p.act === 'tuyen_do' || p.act === 'chieu_hien') {
          Object.keys(r0.npc).forEach(function (nid) {
            var n = r0.npc[nid]; if (!n) return;
            if (n.tongMon !== void 0) { delete n.tongMon; needSave = true; }
+                      if (Array.isArray(n.stash)) {
+             n.stash.forEach(function (st) {
+               if (st && typeof st === 'object') {
+                 if (st.src !== void 0) { delete st.src; needSave = true; }
+                 if (st.year !== void 0) { delete st.year; needSave = true; }
+               }
+             });
+           }
            if (n.phamChat === 'tot') { n.phamChat = (Number(n.canhGioi) || 0) === 0 ? 'vo' : 'thuong'; if (!n.goc) n.goc = 'npc.du_dang_tong_mon'; needSave = true; }
            if (sv0 && typeof sv0.invalidNpcFields === 'function') {
              var bad = sv0.invalidNpcFields(n);
