@@ -4,7 +4,7 @@
   if (G.__VPTM_CORE && typeof G.__VPTM_CORE.destroy === 'function') {
     try { G.__VPTM_CORE.destroy(); } catch (_) {}
   }
-        var VER = '2.5.8', MOD_ID = 'vptm', TT = null, UNSUB = null;
+        var VER = '2.6.0', MOD_ID = 'vptm', TT = null, UNSUB = null;
     var TEN_CG = new Array('Phàm Nhân', 'Luyện Khí', 'Trúc Cơ', 'Kết Đan', 'Nguyên Anh', 'Hóa Thần');
     var TIEU_CG = new Array('Sơ kỳ', 'Trung kỳ', 'Hậu kỳ', 'Đại viên mãn');
   function cgTen(cg, tcg) {
@@ -1047,6 +1047,21 @@
       else if (args.chon === 'truc_xuat') { addPrestige(r, v, msTk, 10); if (r.npc && r.npc[tc.npcId]) { delete r.npc[tc.npcId].theLuc; delete r.npc[tc.npcId].seat; } syncSectCore(r, v); v.msg = '⚖ Trục xuất ' + tc.npcTen + ' giữ thanh danh (+10 Uy danh)!'; }
       else if (args.chon === 'hoa_giai') { if (s.treasury < 2000) { v.tauKhan = tc; v.msg = '🔒 Ngân khố thiếu 2.000 LT hòa giải!'; return 'khong_tick'; } addTreasury(r, v, msTk, -2000); addPrestige(r, v, msTk, 3); v.msg = '💰 Xuất 2.000 LT hòa giải êm đẹp cho ' + tc.npcTen + ' (+3 Uy danh)!'; }
       else v.msg = '🍃 Đã gác lại tấu chương khẩn.';
+        } else if (op === 'found_branch_sect' && alive(n)) {
+      var msBs = syncSectCore(r, v), fnBs = mod('world/faction_new'), vasBs = mod('admin/vassal');
+      if (!msBs || s.treasury < 3000) { v.msg = '🔒 Ngân khố cần 3.000 LT cấp vốn lập Phân Tông!'; return 'khong_tick'; }
+      if (laNpcChinhGoc(args.id, n) || (Number(n.canhGioi) || 0) < 2) { v.msg = '🔒 Cần cử đệ tử từ Trúc Cơ (CG 2+) trở lên!'; return 'khong_tick'; }
+      var tenPt = String(args.name || '').trim().slice(0, 18) || void 0;
+      var wCtxBs = Object.assign({}, ctx, { readOnly: false });
+      var bFid = fnBs ? call(fnBs, 'foundFaction', wCtxBs, { kind: 'sect', origin: 'offshoot', founder: args.id, from: msBs.key, patron: 'player', name: tenPt, hidden: false }) : '';
+      if (!bFid) { v.msg = '🔒 Không tìm thấy linh sơn hoang phù hợp gần quê quán đệ tử để lập tông!'; return 'khong_tick'; }
+      addTreasury(r, v, msBs, -3000); n._lapGiaToc = bFid;
+      if (vasBs) call(vasBs, 'addVassal', wCtxBs, msBs.key, msBs.adm, bFid, 95, 1);
+      var ovBs = r.factionOverlay && r.factionOverlay[bFid], tPt = (ovBs && ovBs.name) || (nm(n) + ' Phân Tông');
+      v.clans.push({ fid: bFid, ten: tPt, headId: args.id, power: 60, nam: Math.floor(Number(r.nam) || 1000), isSect: true, slot: (ovBs && ovBs.slot) || '' });
+      syncSectCore(r, v); addPrestige(r, v, msBs, 6);
+      var mBs = '⛩️ Đệ tử [' + nm(n) + '] xuất sơn khai lập Phân Tông [' + tPt + '] trên bản đồ (-3.000 LT, +1 trần sản nghiệp)!';
+      news(v, mBs, (ovBs && ovBs.slot) || ''); v.msg = mBs;
     } else if (op === 'found_clan' && alive(n)) {
       var msC = syncSectCore(r, v), fd = mod('world/faction_disciple'), vas = mod('admin/vassal');
       var nFid = fd ? call(fd, 'discipleFounds', ctx, args.id) : '';
@@ -1055,7 +1070,7 @@
       var tGt = (r.factionLive && r.factionLive[nFid] && (r.factionLive[nFid].ten || r.factionLive[nFid].name)) || (nm(n) + ' Gia Tộc');
       v.clans.push({ fid: nFid, ten: tGt, headId: args.id, power: 45, nam: Math.floor(Number(r.nam) || 1000) });
       v.msg = '🏯 Đã cử ' + nm(n) + ' khai chi lập [' + tGt + ']!';
-              } else if (op === 'claim_hold' && args.slot) {
+    } else if (op === 'claim_hold' && args.slot) {
       var actH = mod('admin/actions'), errH = actH ? call(actH, 'doClaimHolding', ctx, args.slot, false) : 'Lỗi';
       syncSectCore(r, v); v.msg = errH ? ('🔒 ' + errH) : ('🗺 Đã phái người khai hoang địa bàn [' + tenDat(r, args.slot) + ']!');
     } else if (op === 'visit_hold' && args.slot) {
@@ -1063,8 +1078,10 @@
       var errVh = (msVh && actVh) ? (args.sub === 'draw' ? call(actVh, 'doOwnerDraw', ctx, msVh.key, args.slot) : call(actVh, 'doInspectHolding', ctx, msVh.key, args.slot)) : 'Lỗi';
       syncSectCore(r, v); v.msg = errVh ? ('🔒 ' + errVh) : (args.sub === 'draw' ? '💰 Đã rút lộc chủ sở hữu tại địa bàn!' : '🔍 Đã thị sát địa bàn thành công!');
     } else if (op === 'seize_hold' && args.fid && args.slot) {
-      var msSz = syncSectCore(r, v), ngoaiCan = Math.max(0, Math.min(50, Number(args.outer) || 0));
+      var msSz = syncSectCore(r, v), whSz = mod('world/holdings'), ngoaiCan = Math.max(0, Math.min(50, Number(args.outer) || 0));
       if (!msSz || !v.members.length) { v.msg = '🔒 Cần lập tông môn và có đệ tử để xuất chiến!'; return 'khong_tick'; }
+      var curHolds = whSz ? (call(whSz, 'holdingsOf', ctx, msSz.key) || new Array()).length : 0, maxHolds = sectHoldCap(s.tier, v);
+      if (curHolds >= maxHolds) { v.msg = '🔒 Đã đạt trần ' + curHolds + '/' + maxHolds + ' sản nghiệp của ' + s.tier + '★! Hãy thăng sao tông môn hoặc lập Phân Tông để mở rộng thêm.'; return 'khong_tick'; }
       if ((Number(msSz.adm.outerCount) || 0) < ngoaiCan) { v.msg = '🔒 Không đủ đệ tử ngoại môn (cần ' + ngoaiCan + ' người)!'; return 'khong_tick'; }
       var wCtxSz = Object.assign({}, ctx, { readOnly: false });
       v.msg = runSectWarBo5(wCtxSz, r, v, msSz.key, args.fid, 2, (h && h.random) ? h.random : Math.random, { leadId: args.leadId, outer: ngoaiCan, targetSlot: args.slot, label: 'Đoạt Địa Bàn' });
@@ -1195,6 +1212,11 @@
     return 'khong_tick';
   }
           var U = { open: false, tab: 0, cg: 2, sel: {}, mini: false }, root = null, fab = null, miniBar = null, body = null, tabsEl = null, statEl = null;
+    function sectHoldCap(tier, v) {
+    var base = (new Array(0, 2, 4, 7, 11, 16))[Math.min(5, Math.max(1, Number(tier) || 1))] || 2;
+    var subCnt = (v && Array.isArray(v.clans)) ? v.clans.filter(function (c) { return c && c.isSect; }).length : 0;
+    return base + subCnt;
+  }
   function tierReq(t) {
     var map = {
       1: { ten: 'Tông Môn', gTier: 'tong_mon', lt: 5000, pw: 50, fm: 30, mb: 5, el: 1 },
@@ -1475,7 +1497,7 @@
         candG.forEach(function (cid) { var cn = r.npc && r.npc[cid]; if (cn) body.appendChild(card('🌟 ' + nm(cn) + ' (♥ ' + Math.round(cn.haoCam || 0) + ')', cgTen(cn.canhGioi), b('📜 Mời Khách', function () { act({ op: 'invite_guest', id: cid, pay: 1 }); }, true))); });
             } else if (U.s4 === 5 && ms) {
         var ctxDb = TT.game.readCtx(), whDb = mod('world/holdings'), ahDb = mod('admin/holding'), hvDb = mod('admin/holding_visit');
-        var myHolds = whDb ? (call(whDb, 'holdingsOf', ctxDb, ms.key) || new Array()) : new Array(), capH = whDb ? Number(call(whDb, 'holdingCap', ctxDb, ms.key)) || 2 : 2;
+                var myHolds = whDb ? (call(whDb, 'holdingsOf', ctxDb, ms.key) || new Array()) : new Array(), capH = sectHoldCap(s.tier, v);
         var yields = ahDb ? (call(ahDb, 'holdingYields', ctxDb, ms.key, ms.adm) || new Array()) : new Array();
         var sLead = el('select', 'padding:4px;border:1px solid #8c6239;border-radius:4px;font-size:10.5px;background:#fffaf0;');
         v.members.forEach(function (mid) { var m = r.npc && r.npc[mid]; if (alive(m)) { var o = el('option', '', 'Tướng: ' + nm(m) + ' (' + cgTen(m.canhGioi) + ')'); o.value = mid; sLead.append(o); } });
@@ -1510,11 +1532,21 @@
         });
         v.warLogs.slice(0, 8).forEach(function (wl) { body.appendChild(card('📜 Chiến Báo Năm ' + wl.nam, wl.tit + '\n' + wl.detail, null)); });
       }
-      else if (!U.s4) {
-        body.append(card('🏯 Bành Trướng Thế Lực · Đệ Tử Khai Tộc', 'Đệ tử đạt Kết Đan (CG3+) xuất sơn khai chi lập gia tộc phụ thuộc, định kỳ 5 năm cống nạp về Chủ Tông.', null));
-        v.members.filter(function (id) { var n = r.npc && r.npc[id]; return alive(n) && (n.canhGioi || 0) >= 3 && !n._lapGiaToc; }).forEach(function (id) { body.appendChild(card('🌟 ' + nm(r.npc[id]), cgTen(r.npc[id].canhGioi) + ' · Đủ tư cách lập tộc', b('🏯 Cử Lập Gia Tộc', function () { act({ op: 'found_clan', id: id }); }, true))); });
-        if (!v.clans.length) body.appendChild(card('📜 Chưa Có Gia Tộc Chư Hầu', 'Khi đệ tử đạt Kết Đan (CG3+) sẽ có thể cử xuất sơn lập gia tộc.', null));
-        v.clans.forEach(function (cl) { body.appendChild(card('🏯 ' + cl.ten + ' (Chư Hầu)', 'Thế lực: ' + fmt(cl.power) + ' · Lập năm ' + cl.nam + ' · Triều cống 5 năm/lần', null)); });
+            else if (!U.s4) {
+        var inpPt = el('input', 'padding:5px;border:1px solid #8c6239;border-radius:5px;font-size:11px;width:100%;box-sizing:border-box;');
+        inpPt.placeholder = 'Tên Phân Tông mới (bỏ trống để tự đặt tên)...';
+        body.append(card('⛩️ Khai Lập Phân Tông & Gia Tộc Phụ Thuộc', 'Cử đệ tử Trúc Cơ (CG2+) xuất sơn tìm linh sơn trống lập Phân Tông mới hiện trên bản đồ (-3.000 LT, +1 trần sản nghiệp, rời tông chính & triều cống 5 năm/lần).', null), inpPt);
+        v.members.filter(function (id) { var n = r.npc && r.npc[id]; return alive(n) && !laNpcChinhGoc(id, n) && (n.canhGioi || 0) >= 2 && !n._lapGiaToc; }).forEach(function (id) {
+          var nPt = r.npc[id], gPt = el('div', 'display:flex;gap:3px;flex-wrap:wrap;justify-content:flex-end;', '');
+          gPt.append(b('⛩️ Lập Phân Tông (3k)', function () { act({ op: 'found_branch_sect', id: id, name: inpPt.value }); }, true));
+          if ((nPt.canhGioi || 0) >= 3) gPt.append(b('🏯 Lập Gia Tộc', function () { act({ op: 'found_clan', id: id }); }));
+          body.appendChild(card('🌟 ' + nm(nPt), cgTen(nPt.canhGioi) + ' · Đủ tư cách xuất sơn khai phái', gPt));
+        });
+        if (!v.clans.length) body.appendChild(card('📜 Chưa Có Phân Tông / Chư Hầu', 'Khi đệ tử đạt Trúc Cơ (CG2+) sẽ có thể cử xuất sơn lập Phân Tông.', null));
+        v.clans.forEach(function (cl) {
+          var goCl = fSlot(r, v, cl.fid) || cl.slot;
+          body.appendChild(card((cl.isSect ? '⛩️ ' : '🏯 ') + cl.ten + (cl.isSect ? ' [Phân Tông]' : ' [Chư Hầu]'), 'Thế lực: ' + fmt(cl.power) + ' · Lập năm ' + cl.nam + ' · Triều cống 5 năm/lần', goCl ? b('📍 Tới', function () { U.open = false; render(); if (TT && TT.hud && TT.hud.setState) TT.hud.setState(function (st) { return { bayToi: { slot: goCl, n: ((st && st.bayToi && st.bayToi.n) || 0) + 1 } }; }); }) : null));
+        });
         body.appendChild(card('👑 Ngũ Quốc Hộ Quốc Tông Môn', 'Đạt ≥ 2★ & Thế lực ≥ 80 có thể tranh đoạt ngôi Hộ Quốc Tông Môn (hưởng thuế +2.500 LT mỗi 5 năm).', null));
         QUOC_5.forEach(function (q) {
           var hqId = getProtector(r, q), isMe = ms && hqId === ms.key;
