@@ -4,7 +4,7 @@
   window.__TD_DOC_HANH_CORE_LOADED = true;
           var TT = null, MOD = null, WIN = null, FAB = null;
             var MOD_ID = 'doc_hanh';
-        var MOD_VER = '2.9.4';
+        var MOD_VER = '2.9.5';
   var PT_TANG = new Array('', 'Sơ Hình', 'Ngưng Thực', 'Pháp Thân', 'Bất Diệt Chân Thân');
   var PHAP_TUONG_LIST = new Array(
     { id: 'kiem_ton', ten: 'Thái Cổ Kiếm Tôn', chieu: 'VẠN KIẾM QUY TÔNG · TRẢM!', mau: '#38bdf8', bg: 'radial-gradient(circle at 50% 42%,#0c4a6e,#090d16 74%)', atk: 0.25, def: 0, desc: 'Chém ra Vô Thượng Kiếm Khí mỗi hiệp (gây ST chuẩn xuyên thuẫn) & tăng sát thương công kích.' },
@@ -3065,22 +3065,27 @@
     if (mauGoc) {
       var kVoCau = '. . 5 4 f 4 5 . .\n. 4 3 2 1 2 3 4 .\n5 3 2 1 0 1 2 3 5\n4 2 1 0 0 0 1 2 4\ne 1 0 0 D 0 0 1 c\n4 2 1 0 0 0 1 2 4\n5 3 2 1 b 1 2 3 5\n. 4 3 2 1 2 3 4 .\n. . 5 4 d 4 5 . .';
       var kHonDon = '. . 5 5 4 f 4 5 5 . .\n. 4 3 3 2 1 2 3 3 4 .\n5 3 2 2 1 0 1 2 2 3 5\n5 3 2 1 0 0 0 1 2 3 5\n4 2 1 0 0 0 0 0 1 2 4\ne 1 0 0 0 D 0 0 0 1 c\n4 2 1 0 0 0 0 0 1 2 4\n5 3 2 1 0 0 0 1 2 3 5\n5 3 2 2 1 b 1 2 2 3 5\n. 4 3 3 2 1 2 3 3 4 .\n. . 5 5 4 d 4 5 5 . .';
-                          mod.addContent({ 'the_chat/doc_hanh.yaml': [
+       safe(function () {
+        var mc = JSON.parse(localStorage.getItem('tu-tien:mods.check') || 'null');
+        if (mc && Array.isArray(mc.entries)) {
+          mc.entries = mc.entries.filter(function (e) { return !e || e[0] !== MOD_ID; });
+          localStorage.setItem('tu-tien:mods.check', JSON.stringify(mc));
+        }
+      });
+      mod.addContent({ 'the_chat/doc_hanh.yaml': new Array(
         Object.assign({}, mauGoc, {
           id: TC_VO_CAU, ten: 'Vô Cấu Linh Thể', golden_core: 'Vô Cấu Lưu Ly Đan',
           ti_le: 3, gia_chon: 80, khuon: kVoCau, vung: undefined,
           dac_tinh: { toc_do: 0, khang_tam_ma: 0.2, khang_hieu_ung: 0.25, duoc_khang: 0.25, phan_phe: 0.5 },
-          net: [{ on: 'turnStart', do: 'heal', to: 'self', ratio: 0.03 }],
           mo_ta: 'Cơ thể thanh tịnh vô cấu: không gặp bình cảnh & đạo chướng, tu luyện 150% (500% với Vô Linh Căn), linh lực +20%, đột phá +10%, giảm 50% phản phệ, mỗi lượt hồi 3% khí huyết.'
         }),
         Object.assign({}, mauGoc, {
           id: TC_HON_DON, ten: 'Hỗn Độn Thần Thể', golden_core: 'Hỗn Độn Nguyên Đan',
           ti_le: 3, gia_chon: 200, khuon: kHonDon, vung: undefined,
           dac_tinh: { toc_do: 0.4, khi_huyet: 2.0, ho_the: 0.1, khang_tam_ma: 0.3, khang_hieu_ung: 0.15, uy_luc_he: { kim: 0.15, moc: 0.15, thuy: 0.15, hoa: 0.15, tho: 0.15, bang: 0.15, loi: 0.15, phong: 0.15, am: 0.15 } },
-          net: [{ on: 'struck', chance: 0.3, do: 'shield', to: 'self', ratio: 0.03 }, { on: 'hit', dang: ['cong'], chance: 0.25, do: 'nextUy', ratio: 0.15 }],
-          mo_ta: 'Bản nguyên Hỗn Độn, kinh mạch 11×11, khí huyết +200%, linh lực +35%, đột phá +15%, uy lực 9 hệ +15%, chịu đòn có tỷ lệ tạo thuẫn & đánh trúng tăng uy lực chiêu kế.'
+          mo_ta: 'Bản nguyên Hỗn Độn, kinh mạch 11×11, khí huyết +200%, linh lực +35%, đột phá +15%, uy lực 9 hệ +15%, hộ thể tạo thuẫn & đánh trúng tăng uy lực chiêu kế.'
         })
-      ] });
+      ) });
     }
     var lcMau = mod.original('linh_can.ngu_hanh') || mod.original('linh_can.song');
     if (lcMau) {
@@ -3628,6 +3633,8 @@
             if (dot > 0) r.tran.dich.forEach(function (u) { if (u && u.khiHuyet > 1) u.khiHuyet = Math.max(1, Math.round(u.khiHuyet * (1 - dot))); });
                         var reg = kvs.reduce(function (a, x) { return a + (x.combatRegen || 0); }, 0);
             if (reg > 0 && r.tran.ta && r.tran.ta.khiHuyet > 0 && r.tran.ta.khiHuyetToiDa && r.tran.ta.khiHuyet < r.tran.ta.khiHuyetToiDa * 0.65) r.tran.ta.khiHuyet = Math.min(r.tran.ta.khiHuyetToiDa, Math.round(r.tran.ta.khiHuyet + r.tran.ta.khiHuyetToiDa * reg));
+            if (nv.theChat === TC_VO_CAU && r.tran.ta && r.tran.ta.khiHuyet > 0 && r.tran.ta.khiHuyetToiDa) r.tran.ta.khiHuyet = Math.min(r.tran.ta.khiHuyetToiDa, Math.round(r.tran.ta.khiHuyet + r.tran.ta.khiHuyetToiDa * 0.03));
+            if (nv.theChat === TC_HON_DON && r.tran.ta && r.tran.ta.khiHuyetToiDa && Math.random() < 0.3) r.tran.ta.thuon = (Number(r.tran.ta.thuon) || 0) + Math.max(5, Math.round(r.tran.ta.khiHuyetToiDa * 0.03));
             if (r.tran._dhPtTurns > 0) {
               r.tran._dhPtTurns -= 1;
               var ptId = r.tran._dhPtId, lvPt = r.tran._dhPtLv || 1, taU = r.tran.ta;
